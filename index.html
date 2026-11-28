@@ -1294,6 +1294,16 @@ body.live{--above-nav:calc(var(--nav-bottom) + var(--nav-h) + 54px)}
 .sa-w{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.ctab-i,.ctab-i i,.nav a.ctab svg,.nav a.fab.live .fab-c,.nav a.fab.live .fab-t::before{animation:none}.ch-card{transition:opacity .2s}.ch-bar{animation:none;opacity:0}}
 
+/* 4.7: דופק באימון וכפתור רכיבה */
+.hr-win + .hr-win{margin-top:18px;padding-top:16px;border-top:1px solid var(--sep)}
+.hr-wh{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.hr-tag{background:var(--accent-tint);color:var(--accent-text);font-weight:900;font-size:15px;padding:4px 12px;border-radius:999px}
+.hr-tag.sp{background:rgba(255,59,92,.14);color:#FF3B5C}
+.hr-wt{font-size:16px;font-weight:700;color:var(--muted)}
+.rt-card{text-align:center;margin:0 0 14px}
+.rt-l{font-size:18px;font-weight:800;color:var(--muted)}
+.rt-clock{font:900 64px/1.1 var(--round);letter-spacing:-1px;margin:6px 0 14px}
+.rt-start{margin:0 0 14px}
 /* 4.5: דופק מהשעון */
 .hr-now{display:flex;align-items:baseline;gap:10px;margin-top:12px}
 .hr-ic{color:#FF3B5C;align-self:center;display:inline-flex}
@@ -1370,7 +1380,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '4.6';
+const APP_VERSION = '4.7';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -1746,7 +1756,7 @@ async function fetchAll() {
     S.queue.forEach(applyLocal);
     S.loaded = true;
     applyTheme(); saveCache(); maybeResume(); render();
-    refreshPhotos(); coachAfterLoad(); loadHealth(); needHr(today(), true);
+    refreshPhotos(); coachAfterLoad(); loadHealth(true);
   } catch (e) {
     log('טעינת נתונים נכשלה:', errInfo(e));
     if (navigator.onLine) toast(e.code === '42501' ? 'אין הרשאה לטבלאות. צריך להריץ שוב את קובץ ה SQL' : 'טעינת הנתונים מהשרת נכשלה', 5000);
@@ -1776,40 +1786,33 @@ async function fetchDay(date) {
 }
 
 
-/* ---------- 4.5: דופק מהשעון. מגיע מ Apple Health דרך הקיצור סנכרון כוח ---------- */
-S.hr = {}; S.hrAt = {}; S.hrLoading = {}; S.hrDaily = []; S.hrSessions = []; S.hrOk = null;
-const HR_C = '#FF3B5C';
+/* ---------- 4.7: דופק מהשעון, רק בזמן אימון כוח או רכיבה ---------- */
+/* החלון של אימון כוח: מהלחיצה על התחלת אימון ועד הסיום. החלון של רכיבה: מכפתור התחל רכיבה ועד סיים רכיבה */
+S.hrPts = []; S.hrOk = null; S.hrAt = 0; S.hrLoading = false; S.rtCol = null;
+const HR_C = '#FF3B5C', RK = 'koach-ride-run-v1', HR_PAD = 60000;
 const hhmm = ms => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-function needHr(date, force) {
-  if (!S.user || S.hrLoading[date]) return;
-  const at = S.hrAt[date] || 0;
-  if (!force && at && (date !== today() || Date.now() - at < 120000)) return;
-  fetchHrDay(date);
-}
-async function fetchHrDay(date) {
-  S.hrLoading[date] = true; S.hrAt[date] = Date.now();
+S.rideRun = (() => { try { return JSON.parse(localStorage.getItem(RK)) || null; } catch (e) { return null; } })();
+function saveRideRun() { try { if (S.rideRun) localStorage.setItem(RK, JSON.stringify(S.rideRun)); else localStorage.removeItem(RK); } catch (e) {} }
+
+async function loadHealth(force) {
+  if (!S.user || S.hrLoading) return;
+  if (!force && S.hrAt && Date.now() - S.hrAt < 120000) return;
+  S.hrLoading = true; S.hrAt = Date.now();
   try {
-    const a = parseYmd(date).toISOString(), b = parseYmd(addDays(date, 1)).toISOString();
-    const rows = await fetchPaged('health_hr', q => q.gte('ts', a).lt('ts', b), ['ts']);
-    S.hr[date] = rows.map(r => ({ t: Date.parse(r.ts), v: Number(r.bpm) })).filter(p => p.v > 0);
+    const since = parseYmd(addDays(today(), -30)).toISOString();
+    const [rows, rc] = await Promise.all([
+      fetchPaged('health_hr', q => q.gte('ts', since), ['ts']),
+      sb.from('rides').select('started_at').limit(1)
+    ]);
+    S.rtCol = !rc.error ? true : rc.error.code ? false : S.rtCol;
+    S.hrPts = rows.map(r => ({ t: Date.parse(r.ts), v: Number(r.bpm) })).filter(p => p.v > 0).sort((a, b) => a.t - b.t);
     S.hrOk = true;
+    hrAutoFill();
   } catch (e) {
     log('טעינת דופק נכשלה:', errInfo(e));
     if (S.hrOk == null) S.hrOk = false;
-    if (!S.hr[date]) S.hr[date] = [];
   }
-  S.hrLoading[date] = false;
-  render();
-}
-async function loadHealth() {
-  if (!S.user) return;
-  const since = addDays(today(), -30);
-  const [d, s] = await Promise.all([
-    sb.from('health_hr_daily').select('*').gte('day', since).order('day'),
-    sb.from('health_sessions').select('*').gte('day', since).order('started_at')
-  ]);
-  if (d.error || s.error) { log('סיכומי דופק לא נטענו:', errInfo(d.error || s.error)); return; }
-  S.hrDaily = d.data || []; S.hrSessions = s.data || []; S.hrOk = true;
+  S.hrLoading = false;
   render();
 }
 function hrStats(pts) {
@@ -1818,131 +1821,123 @@ function hrStats(pts) {
   for (const p of pts) { if (p.v < mn) mn = p.v; if (p.v > mx) mx = p.v; sum += p.v; }
   return { min: mn, max: mx, avg: Math.round(sum / pts.length), n: pts.length };
 }
-const hrIn = (pts, a, b) => pts.filter(p => p.t >= a && p.t <= b);
-function workoutWindow(date) {
+const hrIn = (a, b) => S.hrPts.filter(p => p.t >= a - HR_PAD && p.t <= b + HR_PAD);
+function strengthWin(date) {
   const d = S.days[date];
   if (!d || !d.started_at) return null;
   const a = Date.parse(d.started_at);
-  const b = d.finished_at ? Date.parse(d.finished_at) : date === today() ? Date.now() : a + 90 * 60000;
+  const b = d.finished_at ? Date.parse(d.finished_at) : date === today() ? Date.now() : a + 3 * 3600e3;
   return b > a ? [a, b] : null;
 }
-function hrChart(pts, win) {
-  if (pts.length < 2) return '';
-  const W = 340, H = 170, R = 8, L = 34, T = 14, B = 26;
-  let ds = pts;
-  if (pts.length > 360) {
-    const k = Math.ceil(pts.length / 360); ds = [];
-    for (let i = 0; i < pts.length; i += k) { const g = pts.slice(i, i + k); ds.push({ t: g[0].t, v: g.reduce((x, p) => x + p.v, 0) / g.length }); }
+function rideWin(r) {
+  if (r && r.started_at && r.finished_at) { const a = Date.parse(r.started_at), b = Date.parse(r.finished_at); if (b > a) return [a, b]; }
+  return null;
+}
+function winStats(w) {
+  if (!w) return null;
+  const pts = hrIn(w[0], w[1]), st = hrStats(pts);
+  return st && st.n >= 3 ? { ...st, pts } : null;
+}
+/* דופק של רכיבה: מהשעון לפי חלון הרכיבה, ואם אין, מה שהוזן ידנית */
+function rideHr(r) {
+  if (!r) return null;
+  const s = winStats(rideWin(r));
+  if (s) return { avg: s.avg, max: s.max, auto: true };
+  if (r.avg_hr) return { avg: Number(r.avg_hr), max: Number(r.max_hr) || null, auto: false };
+  return null;
+}
+/* כל החלונות מהתאריך הנתון, החדש קודם */
+function hrWindows(from) {
+  const out = [];
+  for (const d of Object.keys(S.days)) if (d >= from) { const w = strengthWin(d); if (w) out.push({ kind: 'כוח', date: d, w, live: d === today() && !S.days[d].finished_at }); }
+  for (const r of S.rides) if (r.ride_date >= from) { const w = rideWin(r); if (w) out.push({ kind: 'ספינינג', date: r.ride_date, w, r }); }
+  const R = S.rideRun;
+  if (R && R.date >= from) out.push({ kind: 'ספינינג', date: R.date, w: [R.start, R.end || Date.now()], live: !R.end });
+  return out.sort((a, b) => b.w[0] - a.w[0]);
+}
+/* ממלא דופק ממוצע ומרבי ברכיבות ובאימונים שבהם השדות ריקים, כדי שגם המאמן יראה אותם */
+function hrAutoFill() {
+  const from = addDays(today(), -14);
+  for (const r of S.rides) {
+    if (r.ride_date < from || r.avg_hr) continue;
+    const s = winStats(rideWin(r));
+    if (s && s.n >= 5) enqueue({ table: 'rides', op: 'upsert', row: { ...r, avg_hr: s.avg, max_hr: s.max } });
   }
-  const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + 3600e3);
-  const vs = ds.map(p => p.v);
+  for (const [d, x] of Object.entries(S.days)) {
+    if (d < from || x.avg_hr || !x.finished_at) continue;
+    const s = winStats(strengthWin(d));
+    if (s && s.n >= 5) enqueue({ table: 'workout_days', op: 'upsert', row: { ...x, workout_date: d, user_id: S.user.id, avg_hr: s.avg, max_hr: s.max } });
+  }
+}
+function hrChart(pts, t0, t1) {
+  if (pts.length < 2) return '';
+  const W = 340, H = 160, R = 8, L = 34, T = 14, B = 26;
+  if (t1 - t0 < 600000) t1 = t0 + 600000;
+  const vs = pts.map(p => p.v);
   const lo = Math.floor((Math.min(...vs) - 4) / 10) * 10, hi = Math.ceil((Math.max(...vs) + 4) / 10) * 10;
   /* הזמן זורם מימין לשמאל, כמו בשאר הגרפים באפליקציה */
-  const x = t => W - R - (t - t0) / (t1 - t0) * (W - R - L), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const x = t => W - R - (Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0) * (W - R - L), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   let path = '', prev = null;
-  for (const p of ds) { path += `${prev && p.t - prev.t <= 20 * 60000 ? 'L' : 'M'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`; prev = p; }
-  let shade = '';
-  if (win && win[1] > t0 && win[0] < t1) {
-    const xa = x(Math.min(win[1], t1)), xb = x(Math.max(win[0], t0));
-    shade = `<rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(2, xb - xa).toFixed(1)}" height="${H - T - B}" rx="6" fill="var(--accent-tint)"/>`
-      + `<text x="${((xa + xb) / 2).toFixed(1)}" y="${T + 16}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent-text)">כוח</text>`;
-  }
+  for (const p of pts) { path += `${prev && p.t - prev.t <= 5 * 60000 ? 'L' : 'M'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`; prev = p; }
   const grid = [hi, Math.round((hi + lo) / 2), lo].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--sep)" stroke-width="1" stroke-dasharray="3 5"/>`
     + `<text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="var(--muted)" style="font-family:var(--round)">${v}</text>`).join('');
-  const hrs = (t1 - t0) / 3600e3, step = Math.max(1, Math.ceil(hrs / 5)) * 3600e3;
-  const first = new Date(t0); first.setMinutes(0, 0, 0);
+  const mins = (t1 - t0) / 60000, step = [5, 10, 15, 20, 30, 60].find(s => mins / s <= 5) || 60;
+  const first = new Date(t0); first.setSeconds(0, 0); first.setMinutes(Math.ceil(first.getMinutes() / step) * step);
   let ticks = '';
-  for (let t = first.getTime() + 3600e3; t <= t1; t += step) ticks += `<text x="${x(t).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)" style="font-family:var(--round)">${hhmm(t)}</text>`;
-  const last = ds[ds.length - 1];
-  return `<div class="hr-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="דופק לאורך היום">${shade}${grid}${ticks}<path d="${path}" fill="none" stroke="${HR_C}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(last.t).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="5.5" fill="${HR_C}" stroke="var(--surface)" stroke-width="2.5"/></svg></div>`;
+  for (let t = first.getTime(); t <= t1; t += step * 60000) ticks += `<text x="${x(t).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)" style="font-family:var(--round)">${hhmm(t)}</text>`;
+  const last = pts[pts.length - 1];
+  return `<div class="hr-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="דופק לאורך האימון">${grid}${ticks}<path d="${path}" fill="none" stroke="${HR_C}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(last.t).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="5" fill="${HR_C}" stroke="var(--surface)" stroke-width="2.5"/></svg></div>`;
 }
 const hrTrio = st => `<div class="sp4-s"><div class="sp4-m"><span class="l">הנמוך</span><span class="v num">${st.min}</span></div><div class="sp4-m"><span class="l">ממוצע</span><span class="v num">${st.avg}</span></div><div class="sp4-m"><span class="l">הגבוה</span><span class="v num">${st.max}</span></div></div>`;
-function heartCard() {
-  const t = today();
-  needHr(t);
-  if (S.hrOk === false) return '';
-  const pts = S.hr[t] || [];
-  const head = `<div class="dash-h"><h2>דופק</h2><a class="link" href="#/heart">פירוט</a></div>`;
-  if (!pts.length) {
-    return `<section class="card" aria-label="דופק">${head}<div class="sub" style="margin-top:8px">${S.hrLoading[t] && !S.hr[t] ? 'טוען' : 'עוד אין נתוני דופק מהיום. הם מגיעים מהשעון דרך הקיצור סנכרון כוח.'}</div></section>`;
-  }
-  const last = pts[pts.length - 1], st = hrStats(pts), win = workoutWindow(t), w = win ? hrStats(hrIn(pts, win[0], win[1])) : null;
-  const mins = Math.round((Date.now() - last.t) / 60000);
-  const ago = mins < 2 ? 'ממש עכשיו' : mins < 60 ? `לפני ${mins} דקות` : `בשעה ${hhmm(last.t)}`;
-  return `<section class="card" aria-label="דופק">${head}
-    <div class="hr-now"><span class="hr-ic">${svg(I.heart, 34, 2.4)}</span><span class="hr-v num">${last.v}</span><span class="hr-u">פעימות לדקה</span></div>
-    <div class="dash-sub">מדידה אחרונה ${ago}</div>
-    ${hrChart(pts, win)}${hrTrio(st)}
-    ${w ? `<div class="hr-note">באימון הכוח היום: ממוצע <b>${w.avg}</b>, הגבוה <b>${w.max}</b></div>` : ''}</section>`;
+function hrWinBlock(x, withChart) {
+  const st = winStats(x.w), min = Math.round((x.w[1] - x.w[0]) / 60000);
+  const when = `${x.date === today() ? 'היום' : `${DAY_NAMES[parseYmd(x.date).getDay()]} ${shortDate(x.date)}`}, ${hhmm(x.w[0])} עד ${x.live ? 'עכשיו' : hhmm(x.w[1])}, ${min} דקות`;
+  const watts = x.r && x.r.avg_watts ? `, ${Math.round(x.r.avg_watts)} וואט` : '';
+  return `<div class="hr-win"><div class="hr-wh"><span class="hr-tag${x.kind === 'כוח' ? '' : ' sp'}">${x.kind}</span><span class="hr-wt">${when}${watts}</span></div>
+    ${st ? `${withChart ? hrChart(st.pts, x.w[0], x.w[1]) : ''}${hrTrio(st)}` : `<div class="sub" style="margin-top:8px">${x.live ? 'האימון עדיין פעיל. הדופק יופיע אחרי הסנכרון.' : 'עוד אין דופק לחלון הזה. פותחים את Zepp, מחכים לסנכרון וסוגרים.'}</div>`}</div>`;
 }
-function vHeart(date) {
-  const t = today();
-  if (!isDate(date) || date > t) date = t;
-  needHr(date);
-  const pts = S.hr[date] || [], loading = !S.hr[date];
-  const next = date < t ? addDays(date, 1) : null;
-  let h = pageHead('דופק', { back: '#/', backLabel: 'בית', sub: date === t ? 'היום' : fmtDate(date), small: true });
-  h += `<div class="hr-days"><a class="btn btn-gray" href="#/heart/${addDays(date, -1)}">יום קודם</a><a class="btn btn-gray" href="${next ? '#/heart/' + next : '#/heart'}" aria-disabled="${next ? 'false' : 'true'}">יום הבא</a></div>`;
+function heartCard() {
+  loadHealth();
+  if (S.hrOk === false) return '';
+  const head = `<div class="dash-h"><h2>דופק באימון</h2><a class="link" href="#/heart">כל האימונים</a></div>`;
+  const ws = hrWindows(addDays(today(), -14));
+  const todays = ws.filter(x => x.date === today()), show = (todays.length ? todays : ws.slice(0, 1)).slice(0, 2);
+  if (!show.length) return `<section class="card" aria-label="דופק באימון">${head}<div class="sub" style="margin-top:8px">הדופק נשמר רק בזמן אימון כוח, מהתחלת האימון ועד הסיום, או בזמן רכיבה שהתחילה בכפתור התחל רכיבה.</div></section>`;
+  return `<section class="card" aria-label="דופק באימון">${head}${show.map(x => hrWinBlock(x, true)).join('')}</section>`;
+}
+function vHeart() {
+  let h = pageHead('דופק באימונים', { back: '#/', backLabel: 'בית', small: true, after: '14 הימים האחרונים' });
   if (S.hrOk === false) return h + `<div class="empty">אין גישה לנתוני הדופק. צריך להריץ בתוך Supabase את קובץ ה SQL של הדופק.</div>` + nav('home');
-  if (loading) return h + '<div class="empty">טוען</div>' + nav('home');
-  if (!pts.length) return h + '<div class="empty">אין נתוני דופק ליום הזה.</div>' + nav('home');
-
-  const st = hrStats(pts), win = workoutWindow(date);
-  h += `<section class="card" aria-label="דופק לאורך היום"><div class="dash-h"><h2>לאורך היום</h2></div>
-    <div class="dash-sub">${st.n} מדידות, משעה ${hhmm(pts[0].t)} עד ${hhmm(pts[pts.length - 1].t)}</div>
-    ${hrChart(pts, win)}${hrTrio(st)}</section>`;
-
-  if (win) {
-    const w = hrStats(hrIn(pts, win[0], win[1])), min = Math.round((win[1] - win[0]) / 60000);
-    h += `<section class="card" aria-label="אימון כוח"><div class="dash-h"><h2>אימון כוח</h2></div>
-      <div class="dash-sub">משעה ${hhmm(win[0])} עד ${hhmm(win[1])}, ${min} דקות</div>
-      ${w ? hrTrio(w) : '<div class="sub" style="margin-top:8px">אין מדידות דופק מזמן האימון.</div>'}</section>`;
-  }
-
-  const ses = S.hrSessions.filter(x => x.day === date);
-  if (ses.length) {
-    h += `<section class="card" aria-label="מקטעי מאמץ"><div class="dash-h"><h2>מקטעי מאמץ</h2></div>
-      <div class="dash-sub">רצפים שבהם הדופק היה מעל 100</div>
-      ${ses.map(x => `<div class="hr-row"><span class="tm ltr">${hhmm(Date.parse(x.started_at))}</span><span>דקות<b>${Math.round(x.minutes)}</b></span><span>ממוצע<b>${x.avg_bpm}</b></span><span>הגבוה<b>${x.max_bpm}</b></span></div>`).join('')}</section>`;
-  }
-
-  const days = Array.from({ length: 14 }, (_, i) => addDays(t, i - 13));
-  const byDay = Object.fromEntries(S.hrDaily.map(x => [x.day, x]));
-  const vals = days.map(d => byDay[d] ? Number(byDay[d].min_bpm) : null), nums = vals.filter(v => v != null);
-  if (nums.length > 1) {
-    const lo = Math.min(...nums) - 5, hi = Math.max(...nums);
-    const cols = days.map((d, i) => {
-      const v = vals[i];
-      const hgt = v == null ? 0 : 18 + (v - lo) / Math.max(1, hi - lo) * 82;
-      return `<a class="c${d === date ? ' td' : ''}" href="#/heart/${d}" style="text-decoration:none">${v == null ? '' : `<span class="n">${v}</span>`}<span class="b" style="height:${hgt.toFixed(0)}%${v == null ? ';background:var(--fill)' : ''}"></span><span class="d ltr">${shortDate(d)}</span></a>`;
-    }).join('');
-    h += `<section class="card" aria-label="הדופק הנמוך ביום"><div class="dash-h"><h2>הדופק הנמוך ביום</h2></div>
-      <div class="dash-sub">14 ימים אחרונים. ירידה לאורך זמן היא בדרך כלל סימן לשיפור בכושר</div>
-      <div class="hr-bars">${cols}</div></section>`;
-  }
+  if (!S.hrAt || (S.hrLoading && !S.hrPts.length)) { loadHealth(); return h + '<div class="empty">טוען</div>' + nav('home'); }
+  loadHealth();
+  const ws = hrWindows(addDays(today(), -13));
+  if (!ws.length) return h + '<div class="empty">אין אימונים עם זמני התחלה וסיום ב 14 הימים האחרונים.</div>' + nav('home');
+  h += ws.map(x => `<section class="card">${hrWinBlock(x, true)}${x.r ? rideHrCmp(x.r) : ''}</section>`).join('');
   return h + nav('home');
 }
 
-
-/* ---------- 4.6: דופק ברכיבות, בהתקדמות הספינינג ובמאמן ---------- */
-/* מצמיד לכל רכיבה את מקטע המאמץ מאותו יום שהאורך שלו הכי קרוב לאורך הרכיבה, ולא חופף לאימון הכוח */
-function rideHr(r) {
-  if (!r || !S.hrSessions.length) return null;
-  const ses = S.hrSessions.filter(x => x.day === r.ride_date);
-  if (!ses.length) return null;
-  const win = workoutWindow(r.ride_date), dur = (Number(r.duration_sec) || 0) / 60;
-  const made = r.created_at ? Date.parse(r.created_at) : null;
-  let best = null, bs = Infinity;
-  for (const x of ses) {
-    const a = Date.parse(x.started_at), b = Date.parse(x.ended_at), mn = Number(x.minutes);
-    if (dur && (mn < dur * 0.5 || mn > dur * 1.6)) continue;
-    if (win) { const ov = Math.max(0, Math.min(b, win[1]) - Math.max(a, win[0])); if (ov > (b - a) * 0.5) continue; }
-    let sc = dur ? Math.abs(mn - dur) / dur : 0.5;
-    if (made && b <= made + 15 * 60000 && made - b < 3 * 3600e3) sc -= 0.3;
-    if (sc < bs) { bs = sc; best = x; }
-  }
-  return best ? { avg: Number(best.avg_bpm), max: Number(best.max_bpm), at: best.started_at } : null;
+/* ---------- כפתור התחל רכיבה וסיים רכיבה ---------- */
+function runDur(date) { const R = S.rideRun; return R && R.date === date && R.end ? Math.round((R.end - R.start) / 1000) : null; }
+function rideTimerCard(date) {
+  if (date !== today()) return '';
+  const R = S.rideRun && S.rideRun.date === date ? S.rideRun : null, r = rideOn(date);
+  const colNote = S.rtCol === false ? `<div class="sub sm" style="margin-top:8px">כדי לשמור את שעות הרכיבה, צריך להריץ פעם אחת את קובץ ה SQL של גרסה 4.7.</div>` : '';
+  if (R && !R.end) return `<section class="card rt-card" aria-label="רכיבה פעילה"><div class="rt-l">רכיבה פעילה מהשעה ${hhmm(R.start)}</div>
+    <div class="rt-clock num ltr" id="rideClock">${fmtClock(Date.now() - R.start)}</div>
+    <button class="btn btn-primary btn-big btn-block" data-a="rideStop">סיים רכיבה</button>
+    <button class="btn btn-gray btn-block" data-a="rideCancel" style="margin-top:10px">ביטול הרכיבה</button>${colNote}</section>`;
+  if (R && R.end) return `<section class="card rt-card" aria-label="רכיבה שהסתיימה"><div class="rt-l">רכיבה מ ${hhmm(R.start)} עד ${hhmm(R.end)}</div>
+    <div class="sub" style="margin-top:4px">הזמן מולא לבד. משלימים את שאר הנתונים ושומרים.</div>${colNote}</section>`;
+  if (r && rideWin(r)) return `<div class="sub" style="margin:0 8px 12px">נמדדה מ ${hhmm(Date.parse(r.started_at))} עד ${hhmm(Date.parse(r.finished_at))}</div>`;
+  return `<button class="btn btn-primary btn-big btn-block rt-start" data-a="rideStart">${svg(I.play, 26, 2.4)}התחל רכיבה</button>${colNote}`;
 }
+function rideTimes(date, r) {
+  const R = S.rideRun;
+  if (R && R.date === date && R.end) return { started_at: new Date(R.start).toISOString(), finished_at: new Date(R.end).toISOString() };
+  return r && r.started_at ? { started_at: r.started_at, finished_at: r.finished_at } : {};
+}
+
+/* ---------- דופק בהתקדמות הספינינג ובמאמן ---------- */
 /* כמה פעימות יותר או פחות עלו אותם וואטים, מול 14 הימים שלפני תחילת התקופה */
 function spinHrDelta(rides, periodStart) {
   const now = rides.map(r => ({ r, h: rideHr(r) })).filter(x => x.h);
@@ -1964,30 +1959,32 @@ function spinHrStrain(last3) {
     return h.avg >= base.reduce((a, x) => a + x.avg, 0) / base.length + 6;
   });
 }
+function rideHrCmp(r) {
+  const h = rideHr(r);
+  if (!h || !r.avg_watts) return '';
+  const base = S.rides.filter(x => x !== r && x.ride_date < r.ride_date && x.ride_date >= addDays(r.ride_date, -21) && x.avg_watts && Math.abs(x.avg_watts - r.avg_watts) <= 6)
+    .map(x => rideHr(x)).filter(Boolean);
+  if (base.length < 2) return '';
+  const d = Math.round(h.avg - base.reduce((a, x) => a + x.avg, 0) / base.length);
+  return `<div class="hr-note">${d <= -2 ? `דופק נמוך ב <b>${-d}</b> מהרגיל שלך באותם וואטים` : d >= 2 ? `דופק גבוה ב <b>${d}</b> מהרגיל שלך באותם וואטים` : 'דופק כמו הרגיל שלך באותם וואטים'}</div>`;
+}
 function rideHrNote(date) {
   const r = rideOn(date), h = rideHr(r);
   if (!h) return '';
-  const base = S.rides.filter(x => x !== r && x.ride_date < date && x.ride_date >= addDays(date, -21) && x.avg_watts && r.avg_watts && Math.abs(x.avg_watts - r.avg_watts) <= 6)
-    .map(x => rideHr(x)).filter(Boolean);
-  let cmp = '';
-  if (base.length >= 2) {
-    const d = Math.round(h.avg - base.reduce((a, x) => a + x.avg, 0) / base.length);
-    cmp = d <= -2 ? `. נמוך ב ${-d} מהרגיל שלך באותם וואטים` : d >= 2 ? `. גבוה ב ${d} מהרגיל שלך באותם וואטים` : '. כמו הרגיל שלך באותם וואטים';
-  }
-  return `<div class="hr-note" style="margin:0 8px 14px"><span class="hr-ic" style="display:inline-flex;vertical-align:-5px;margin-inline-end:6px">${svg(I.heart, 22, 2.4)}</span>דופק ברכיבה: ממוצע <b>${h.avg}</b>, הגבוה <b>${h.max}</b>${cmp}</div>`;
+  return `<div class="hr-note" style="margin:0 8px 14px"><span class="hr-ic" style="display:inline-flex;vertical-align:-5px;margin-inline-end:6px">${svg(I.heart, 22, 2.4)}</span>דופק ברכיבה: ממוצע <b>${h.avg}</b>${h.max ? `, הגבוה <b>${h.max}</b>` : ''}${h.auto ? '' : ', לפי מה שהוזן ידנית'}</div>${rideHrCmp(r)}`;
 }
 /* סיכום קצר שנשלח למאמן עם כל שאלה */
 function healthNote() {
-  const t = today(), since = addDays(t, -14);
-  const rides = S.rides.filter(r => r.ride_date >= since && r.ride_date <= t).map(r => ({ r, h: rideHr(r) })).filter(x => x.h);
-  const lines = rides.map(({ r, h }) => `${shortDate(r.ride_date)}: ${r.avg_watts ? Math.round(r.avg_watts) + ' וואט, ' : ''}${Math.round((r.duration_sec || 0) / 60)} דקות, דופק ממוצע ${h.avg}, הגבוה ${h.max}`);
-  const lows = S.hrDaily.filter(x => x.day >= since).map(x => `${shortDate(x.day)}: ${x.min_bpm}`);
-  if (!lines.length && !lows.length) return '';
+  const t = today(), ws = hrWindows(addDays(t, -14)).filter(x => !x.live);
+  const lines = ws.map(x => {
+    const st = winStats(x.w); if (!st) return '';
+    const min = Math.round((x.w[1] - x.w[0]) / 60000);
+    return `${shortDate(x.date)}, ${x.kind}: ${min} דקות${x.r && x.r.avg_watts ? `, ${Math.round(x.r.avg_watts)} וואט` : ''}, דופק ממוצע ${st.avg}, הגבוה ${st.max}`;
+  }).filter(Boolean);
+  if (!lines.length) return '';
   const sp = coachOn() ? spinTarget(t) : null;
-  return ['נתוני דופק מהשעון (Amazfit דרך Apple Health):',
-    lines.length ? 'רכיבות אחרונות עם דופק:\n' + lines.join('\n') : '',
-    lows.length ? 'הדופק הנמוך שנקלט בכל יום: ' + lows.join(', ') : '',
-    sp && sp.hrDelta != null ? `שינוי הדופק באותם וואטים מול השבועיים הקודמים: ${sp.hrDelta > 0 ? '+' : ''}${sp.hrDelta} פעימות.` : '',
+  return ['נתוני דופק מהשעון בזמן האימונים (Amazfit דרך Apple Health), 14 ימים אחרונים:', lines.join('\n'),
+    sp && sp.hrDelta != null ? `שינוי הדופק בספינינג באותם וואטים מול השבועיים הקודמים: ${sp.hrDelta > 0 ? '+' : ''}${sp.hrDelta} פעימות.` : '',
     'כלל ההתקדמות בספינינג: היעד עולה ב 5 וואט כל שבועיים רק אם רוב הרכיבות עמדו ביעד, לא הרגישו קשות, והדופק באותם וואטים לא עלה ב 5 פעימות או יותר. דופק שיורד באותם וואטים הוא סימן לשיפור בכושר.'
   ].filter(Boolean).join('\n');
 }
@@ -2580,7 +2577,7 @@ function workoutOrder(list, t) {
 function rideCard(t) {
   const r = rideOn(t);
   return `<section class="card ride-card" style="margin-top:22px" aria-label="ספינינג היום"><div class="ic" style="--c:var(--a-shoulders)">${svg(I.bike, 32, 2)}</div>
-    <div class="grow"><div class="h3">ספינינג</div><div class="sub">${r ? rideSummary(r) : 'טרם נרשמה היום'}</div>${spinTgtLine(t, r)}</div>
+    <div class="grow"><div class="h3">ספינינג</div><div class="sub">${r ? rideSummary(r) : (S.rideRun && S.rideRun.date === t && !S.rideRun.end ? 'רכיבה פעילה, נגיעה לסיום' : 'טרם נרשמה היום')}</div>${spinTgtLine(t, r)}</div>
     <a class="btn btn-tinted btn-sm" href="#/ride/${t}">${r ? 'עריכה' : 'רשום'}</a></section>`;
 }
 /* 2.7: רשימת המכשירים של אזור. מה שבוצע מתקפל לשורה אחת, ובאזור שהושלם השאר הם רשות */
@@ -3252,12 +3249,12 @@ function vRide(date) {
   const val = v => (v == null ? '' : esc(v));
   const pm = p ? Math.floor(p.duration_sec / 60) : 30, ps = p ? p.duration_sec % 60 : 0;
   let h = pageHead('ספינינג', { back: date === today() ? '#/workout' : '#/history/' + date, backLabel: date === today() ? 'אימון' : shortDate(date), sub: fmtDate(date) });
-  h += spinTgtCard(date) + rideHrNote(date);
+  h += spinTgtCard(date) + rideTimerCard(date) + rideHrNote(date);
   h += `<div class="stack">
     ${r ? '' : `<div class="sub sm">${p ? 'הערכים באפור הם מהרכיבה הקודמת. ממלאים רק מה שהשתנה, שדה ריק יישמר כמו בפעם הקודמת.' : 'ממלאים את הנתונים מהצג של האופניים.'}</div>`}
     <div class="field"><span class="flabel">זמן</span><div class="grid2">
-      <div class="field"><label for="rmin" class="sub sm">דקות</label><input class="input big-input num" id="rmin" inputmode="numeric" dir="ltr" value="${r ? Math.floor(r.duration_sec / 60) : ''}" placeholder="${pm}"></div>
-      <div class="field"><label for="rsec" class="sub sm">שניות</label><input class="input big-input num" id="rsec" inputmode="numeric" dir="ltr" value="${r ? pad(r.duration_sec % 60) : ''}" placeholder="${pad(ps)}"></div></div></div>
+      <div class="field"><label for="rmin" class="sub sm">דקות</label><input class="input big-input num" id="rmin" inputmode="numeric" dir="ltr" value="${runDur(date) != null ? Math.floor(runDur(date) / 60) : r ? Math.floor(r.duration_sec / 60) : ''}" placeholder="${pm}"></div>
+      <div class="field"><label for="rsec" class="sub sm">שניות</label><input class="input big-input num" id="rsec" inputmode="numeric" dir="ltr" value="${runDur(date) != null ? pad(runDur(date) % 60) : r ? pad(r.duration_sec % 60) : ''}" placeholder="${pad(ps)}"></div></div></div>
     <div class="grid2">
       <div class="field"><label for="rdist">מרחק, ק״מ</label><input class="input big-input num" id="rdist" inputmode="decimal" dir="ltr" value="${r ? val(r.distance_km) : ''}" placeholder="${ph(p?.distance_km, '0')}"></div>
       <div class="field"><label for="rcal">קלוריות, לפי המכשיר</label><input class="input big-input num" id="rcal" inputmode="numeric" dir="ltr" value="${r ? val(r.calories) : ''}" placeholder="${ph(p?.calories, '0')}"></div></div>
@@ -3413,7 +3410,7 @@ function render() {
     case 'ride': h = vRide(r.a); break;
     case 'settings': h = vSettings(r.a); break;
     case 'coach': h = vCoach(r.a, r.b); break;
-    case 'heart': h = vHeart(r.a); break;
+    case 'heart': h = vHeart(); break;
     default: h = vToday();
   }
   app.innerHTML = h;
@@ -3461,6 +3458,7 @@ function tick() {
   if (el) { const st = S.days[today()]?.started_at; el.textContent = st ? fmtClock(Date.now() - Date.parse(st)) : ''; }
   const sc = document.getElementById('sessClock'), fc = document.getElementById('fabClock');
   if (sc || fc) { const dy = S.days[today()] || {}; const v = dy.started_at && !dy.finished_at ? fmtClock(Date.now() - Date.parse(dy.started_at)) : ''; if (sc) sc.textContent = v; if (fc) fc.textContent = v; }
+  const rcl = document.getElementById('rideClock'); if (rcl && S.rideRun) rcl.textContent = fmtClock((S.rideRun.end || Date.now()) - S.rideRun.start);
   const tb = $('#tb'), tf = $('#tf');
   if (!S.timer || !S.user) { tb.hidden = true; document.body.classList.remove('has-timer'); return; }
   const rem = Math.max(0, S.timer.end - Date.now()), frac = S.timer.total ? rem / (S.timer.total * 1000) : 0;
@@ -4019,6 +4017,9 @@ const A = {
     enqueue({ table: 'machines', op: 'upsert', row: { ...m, archived: !m.archived } });
     toast(m.archived ? 'המכשיר הוחזר' : 'המכשיר הועבר לארכיון'); S.edit = null; go('#/machines');
   },
+  rideStart() { S.rideRun = { date: today(), start: Date.now(), end: null }; saveRideRun(); render(); },
+  rideStop() { if (!S.rideRun) return; S.rideRun.end = Date.now(); saveRideRun(); render(); toast('הזמן מולא. משלימים את הנתונים ושומרים', 3600); },
+  rideCancel() { S.rideRun = null; saveRideRun(); render(); },
   saveRide(el) {
     const date = el.dataset.date, r = rideOn(date), p = lastRideBefore(date);
     const sec = rideDuration(date);
@@ -4031,7 +4032,9 @@ const A = {
     enqueue({ table: 'rides', op: 'upsert', row: { id: r?.id || uuid(), user_id: S.user.id, ride_date: date, duration_sec: sec,
       distance_km: rideFieldVal('rdist', p?.distance_km), calories: cal == null ? null : Math.round(cal), avg_watts: watts == null ? null : Math.round(watts),
       watts_estimated: est, bike_no: bike, avg_hr: iv('rhr'), max_hr: iv('rhrm'), watch_kcal: iv('rwk'), ...(S.btCol === true && $('#rtype') ? { bike_type: $('#rtype').value || null } : {}),
-      ...(S.feelCol === true && $('#rfeel') ? { feel: $('#rfeel').value ? Number($('#rfeel').value) : null } : {}) } });
+      ...(S.feelCol === true && $('#rfeel') ? { feel: $('#rfeel').value ? Number($('#rfeel').value) : null } : {}),
+      ...(S.rtCol === true ? rideTimes(date, r) : {}) } });
+    if (S.rideRun && S.rideRun.date === date && S.rideRun.end && S.rtCol === true) { S.rideRun = null; saveRideRun(); }
     toast('הרכיבה נשמרה'); go(date === today() ? '#/workout' : '#/history/' + date);
   },
   delRide(el) {
