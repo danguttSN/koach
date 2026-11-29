@@ -1417,6 +1417,9 @@ button.hx:active,.hx.on{background:var(--fill);margin:0 -14px;padding-inline:14p
 .hs-st b{font:900 30px/1.05 var(--round);letter-spacing:-.8px}
 .hs-st b.na{color:var(--faint)}
 .hs-st span{font-size:14px;font-weight:700;color:var(--muted)}
+.hs-st.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hs-st.k4 b{font-size:25px}
+.hs-st.k4 span{font-size:13px}
 .hs-bar{display:flex;gap:3px;height:12px;border-radius:6px;overflow:hidden;margin-bottom:12px}
 .hs-bar i{display:block;min-width:6px}
 .hs-ag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1535,7 +1538,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '4.8';
+const APP_VERSION = '4.9';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -2017,12 +2020,12 @@ function hrAutoFill() {
   for (const r of S.rides) {
     if (r.ride_date < from || r.avg_hr) continue;
     const s = winStats(rideWin(r));
-    if (s && s.n >= 5) enqueue({ table: 'rides', op: 'upsert', row: { ...r, avg_hr: s.avg, max_hr: s.max } });
+    if (s && s.n >= 5) { const row = { ...r, avg_hr: s.avg, max_hr: s.max }; delete row.watch_kcal; enqueue({ table: 'rides', op: 'upsert', row }); }
   }
   for (const [d, x] of Object.entries(S.days)) {
     if (d < from || x.avg_hr || !x.finished_at) continue;
     const s = winStats(strengthWin(d));
-    if (s && s.n >= 5) enqueue({ table: 'workout_days', op: 'upsert', row: { ...x, workout_date: d, user_id: S.user.id, avg_hr: s.avg, max_hr: s.max } });
+    if (s && s.n >= 5) { const row = { ...x, workout_date: d, user_id: S.user.id, avg_hr: s.avg, max_hr: s.max }; delete row.watch_kcal; enqueue({ table: 'workout_days', op: 'upsert', row }); }
   }
 }
 function hrChart(pts, t0, t1) {
@@ -2068,7 +2071,8 @@ function hrSpark(pts, w) {
 }
 function hrTile(x) {
   const st = winStats(x.w), m = Math.round((x.w[1] - x.w[0]) / 60000), sp = x.kind !== 'כוח';
-  const w = x.r && x.r.avg_watts ? `<span><b>${Math.round(x.r.avg_watts)}</b> וואט</span>` : '';
+  const kc = sp ? x.r?.watch_kcal : S.days[x.date]?.watch_kcal;
+  const w = (x.r && x.r.avg_watts ? `<span><b>${Math.round(x.r.avg_watts)}</b> וואט</span>` : '') + (kc ? `<span><b>${Math.round(kc)}</b> קלוריות</span>` : '');
   const lab = `${x.kind}, ${hrDayLbl(x.date)} ב ${hhmm(x.w[0])}, ${st ? `דופק ממוצע ${st.avg}, הגבוה ${st.max}` : 'עוד אין דופק'}`;
   return `<a class="hrt${sp ? ' sp' : ''}" href="#/heart" aria-label="${lab}">
     <span class="hrt-h"><span class="hrt-k">${svg(sp ? I.bike : I.dumbbell, 18, 2.4)}${x.kind}</span><span class="ltr num">${hhmm(x.w[0])}</span></span>
@@ -2186,7 +2190,8 @@ function healthNote() {
   const lines = ws.map(x => {
     const st = winStats(x.w); if (!st) return '';
     const min = Math.round((x.w[1] - x.w[0]) / 60000);
-    return `${shortDate(x.date)}, ${x.kind}: ${min} דקות${x.r && x.r.avg_watts ? `, ${Math.round(x.r.avg_watts)} וואט` : ''}, דופק ממוצע ${st.avg}, הגבוה ${st.max}`;
+    const kc = x.r ? x.r.watch_kcal : S.days[x.date]?.watch_kcal;
+    return `${shortDate(x.date)}, ${x.kind}: ${min} דקות${x.r && x.r.avg_watts ? `, ${Math.round(x.r.avg_watts)} וואט` : ''}, דופק ממוצע ${st.avg}, הגבוה ${st.max}${kc ? `, קלוריות פעילות ${Math.round(kc)}` : ''}`;
   }).filter(Boolean);
   if (!lines.length) return '';
   const sp = coachOn() ? spinTarget(t) : null;
@@ -3404,7 +3409,7 @@ function histSummary(date, sets, counts, tpl, day) {
   return `<section class="card hs" aria-label="סיכום האימון">
     <div class="hs-top">${tpl ? `<span class="tbadge" style="--c:${tplColor(tpl)}">${esc(TPL_SHORT[tpl] || '')}</span>` : ''}<div class="grow"><div class="hs-t">${tpl ? 'אימון ' + esc(TPL_NAME[tpl]) : 'אימון כוח'}</div><div class="hs-r">${range}</div></div>
       ${running ? '<span class="pill warn">פעיל</span>' : `<button type="button" class="hs-ed" data-a="sessFix" data-date="${date}" aria-label="עריכת זמני האימון">${svg(I.timer, 18, 2.2)}<span>זמן</span></button>`}</div>
-    <div class="hs-st"><div>${dur}<span>משך</span></div><div><b class="num">${sets.length}</b><span>סטים</span></div><div><b class="num ltr">${kgTxt(vol)}</b><span>ק״ג נפח</span></div></div>
+    <div class="hs-st${day.watch_kcal ? ' k4' : ''}"><div>${dur}<span>משך</span></div><div><b class="num">${sets.length}</b><span>סטים</span></div><div><b class="num ltr">${kgTxt(vol)}</b><span>ק״ג נפח</span></div>${day.watch_kcal ? `<div><b class="num">${Math.round(day.watch_kcal)}</b><span>קלוריות</span></div>` : ''}</div>
     ${bar ? `<div class="hs-bar" aria-hidden="true">${bar}</div>` : ''}
     <div class="hs-ag">${tiles}</div></section>`;
 }
@@ -3432,6 +3437,7 @@ function spinHistCard(date, r) {
   const hr = rideHr(r), it = [['זמן', `<span class="ltr">${fmtDur(r.duration_sec)}</span>`]];
   if (r.distance_km != null) it.push(['ק״מ', fmtW(r.distance_km)]);
   if (r.calories != null) it.push(['קלוריות', esc(r.calories)]);
+  if (r.watch_kcal) it.push(['קלוריות שעון', Math.round(r.watch_kcal)]);
   if (r.bike_no != null && r.bike_no !== '') it.push(['רמת קושי', esc(r.bike_no)]);
   if (hr) { it.push(['דופק ממוצע', hr.avg]); if (hr.max) it.push(['דופק גבוה', hr.max]); }
   const w = r.avg_watts != null ? Math.round(r.avg_watts) : null, rw = rideWin(r);
@@ -4060,7 +4066,7 @@ const A = {
     const t = today(), day = S.days[t] || {};
     const iv = id => { const v = num($('#' + id).value); return v == null ? null : Math.round(v); };
     const la = lastSetAt(t), end = S.finEnd === 'last' && la ? new Date(la) : new Date();
-    enqueue({ table: 'workout_days', op: 'upsert', row: { user_id: S.user.id, workout_date: t, started_at: day.started_at || new Date().toISOString(), finished_at: end.toISOString(), avg_hr: iv('whr'), max_hr: iv('whrm'), watch_kcal: iv('wkc') } });
+    enqueue({ table: 'workout_days', op: 'upsert', row: { user_id: S.user.id, workout_date: t, started_at: day.started_at || new Date().toISOString(), finished_at: end.toISOString(), ...Object.fromEntries(Object.entries({ avg_hr: iv('whr'), max_hr: iv('whrm'), watch_kcal: iv('wkc') }).filter(([, v]) => v != null)) } });
     closeModal(); stopTimer(); go('#/');
     if (S.settings.backupAsk !== false) setTimeout(() => backupSheet(), 350); else toast('האימון נשמר');
     setTimeout(() => coachSummary(t), 600);
