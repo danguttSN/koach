@@ -1712,6 +1712,50 @@ button.hx:active,.hx.on{background:var(--fill);margin:0 -14px;padding-inline:14p
 .hm-leg .hm-c{width:14px;height:14px;border-radius:4px}
 .hm-leg .hm-c > i{width:5px;height:5px;bottom:2px;left:2px}
 .app-home .more-link{margin-top:4px}
+
+/* ===================== 5.5: כותרות לכל חלק, היום כאריחים ===================== */
+.section-title small{font-size:15px;font-weight:700;color:var(--muted)}
+.section-title small b{color:var(--text);font-family:var(--round);font-weight:900}
+.section-title.dash-first{margin-top:10px}
+.st-pill{padding:6px 12px;border-radius:999px;background:var(--accent-tint);color:var(--accent);font-size:15px;font-weight:800}
+.dtoday{padding:12px;margin-bottom:4px}
+.dta-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dta{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:14px 10px 14px;border-radius:20px;background:var(--surface2);color:var(--text);text-decoration:none;text-align:center}
+.dta:active{transform:scale(.98)}
+.dta-t{align-self:stretch;display:flex;align-items:center;gap:7px;font-size:17px;font-weight:900}
+.dta-t svg{color:var(--c)}
+.dta-ok{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#1b1305;margin-inline-start:auto}
+.dta-ok svg{color:#1b1305}
+.dta-r{position:relative;width:96px;height:96px;margin:2px 0}
+.dta-r svg{width:100%;height:100%;display:block}
+.dta-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dta-in b{font:900 30px/1 var(--round);letter-spacing:-.8px}
+.dta-in small{font:800 13px var(--round);color:var(--muted);margin-top:3px}
+.dta-e{color:rgba(255,255,255,.22)}
+.dta-m{font-size:16px;font-weight:700;color:var(--muted)}
+.dta-m b{color:var(--text);font-family:var(--round);font-weight:900}
+.dta.on .dta-m{color:var(--text)}
+.dta-s{font-size:13px;font-weight:700;color:var(--faint);min-height:17px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dta-k{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--surface2);color:var(--muted);font-size:15px;font-weight:700;text-decoration:none}
+.dta-k svg{color:#FF5C78}
+.dta-k b{color:var(--text);font:900 20px var(--round)}
+.dhero{margin-top:0}
+.dh-sum{margin-top:2px}
+
+/* ===================== 5.6: קליפר ===================== */
+.bfc{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:18px;background:var(--surface2)}
+.bfc-m{display:flex;flex-direction:column;gap:2px}
+.bfc-m b{font:900 36px/1 var(--round);letter-spacing:-1px;color:var(--accent)}
+.bfc-m span{font-size:14px;font-weight:700;color:var(--muted)}
+.bfc-s{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:700;color:var(--muted)}
+.bfc-s b{color:var(--text);font-family:var(--round);font-weight:900}
+.bm-cal{display:flex;flex-direction:column;gap:10px;padding:14px 12px;border-radius:18px;background:var(--fill)}
+.bm-cal-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-inline:4px}
+.bm-cal-h > b{font-size:17px;font-weight:900}
+.bm-cal-h span{font-size:14px;font-weight:700;color:var(--muted)}
+.bm-cal-h span b{color:var(--accent);font:900 18px var(--round)}
+.bm-cal .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bm-cal .big-input{font-size:22px;padding-inline:10px}
 </style>
 </head>
 <body>
@@ -1766,7 +1810,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '5.4';
+const APP_VERSION = '5.6';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -2114,7 +2158,7 @@ async function fetchAll() {
   if (!S.user) return;
   const since = addDays(today(), -120);
   try {
-    const [m, d, r, st, mx, sets, rc, bc, pc, fc, bm] = await Promise.all([
+    const [m, d, r, st, mx, sets, rc, bc, pc, fc, bm, sfc] = await Promise.all([
       sb.from('machines').select('*').order('sort_order').order('name'),
       sb.from('workout_days').select('*').gte('workout_date', since),
       sb.from('rides').select('*').gte('ride_date', addDays(today(), -400)).order('ride_date'),
@@ -2125,7 +2169,8 @@ async function fetchAll() {
       sb.from('rides').select('bike_type').limit(1),
       sb.from('sets').select('pain').limit(1),
       sb.from('rides').select('feel').limit(1),
-      sb.from('body_measurements').select('*').order('measured_on')
+      sb.from('body_measurements').select('*').order('measured_on'),
+      sb.from('body_measurements').select('sf_chest_mm').limit(1)
     ]);
     for (const x of [m, d, r, st, mx]) if (x.error) throw x.error;
     S.machines = m.data.map(normMachine);
@@ -2140,6 +2185,7 @@ async function fetchAll() {
     S.btCol = !bc.error ? true : bc.error.code ? false : S.btCol;
     S.painCol = !pc.error ? true : pc.error.code ? false : S.painCol;
     S.feelCol = !fc.error ? true : fc.error.code ? false : S.feelCol;
+    S.sfCol = !sfc.error ? true : sfc.error.code ? false : S.sfCol;
     if (!bm.error) { S.body = bm.data.map(normBody); S.bmCol = true; } else if (bm.error.code) { S.bmCol = false; log('טבלת מדידות הגוף עוד לא קיימת:', errInfo(bm.error)); }
     if (had !== S.rirCol) log('עמודת RIR בטבלת הסטים:', S.rirCol ? 'קיימת' : 'עוד לא נוספה');
     S.queue.forEach(applyLocal);
@@ -2336,11 +2382,37 @@ const BM = [
   { k: 'arm_flexed_cm', n: 'זרוע מכווצת', s: 'זרוע', u: 'ס״מ', good: 1, lo: 15, hi: 75 },
   { k: 'thigh_cm', n: 'ירך', s: 'ירך', u: 'ס״מ', good: 1, lo: 30, hi: 100 },
   { k: 'neck_cm', n: 'צוואר', s: 'צוואר', u: 'ס״מ', good: 0, lo: 20, hi: 70 },
-  { k: 'weight_kg', n: 'משקל', s: 'משקל', u: 'ק״ג', good: 0, lo: 30, hi: 250, kg: true }
+  { k: 'weight_kg', n: 'משקל', s: 'משקל', u: 'ק״ג', good: 0, lo: 30, hi: 250, kg: true },
+  /* 5.6: קליפר, קפלי עור במילימטרים. שלוש הנקודות של Jackson Pollock לגברים */
+  { k: 'sf_chest_mm', n: 'קפל חזה', s: 'קפל חזה', u: 'מ״מ', good: -1, lo: 2, hi: 80, mm: true, sf: true },
+  { k: 'sf_abdomen_mm', n: 'קפל בטן', s: 'קפל בטן', u: 'מ״מ', good: -1, lo: 2, hi: 80, mm: true, sf: true },
+  { k: 'sf_thigh_mm', n: 'קפל ירך', s: 'קפל ירך', u: 'מ״מ', good: -1, lo: 2, hi: 80, mm: true, sf: true },
+  /* מחושבים, לא נשמרים בטבלה */
+  { k: 'bf_pct', n: 'אחוז שומן', s: 'אחוז שומן', u: '%', good: -1, calc: true },
+  { k: 'lean_kg', n: 'מסה רזה', s: 'מסה רזה', u: 'ק״ג', good: 1, calc: true, kg: true },
+  { k: 'fat_kg', n: 'מסת שומן', s: 'מסת שומן', u: 'ק״ג', good: -1, calc: true, kg: true }
 ];
-const BM_KEYS = BM.map(m => m.k);
+const BM_KEYS = BM.filter(m => !m.calc).map(m => m.k);
+const SF_KEYS = BM.filter(m => m.sf).map(m => m.k);
+/* עמודות שאפשר לשלוח לשרת. בלי עמודות הקליפר, עד שמריצים את ה SQL של 5.6 */
+const bmCols = () => BM_KEYS.filter(k => S.sfCol !== false || !SF_KEYS.includes(k));
+/* אחוז שומן לפי 3 קפלי עור, Jackson Pollock 1978 לגברים, והמרה לאחוז לפי Siri */
+function bfFromSkinfolds(r, date) {
+  const b = S.settings.body || {};
+  if (b.sex !== 'm' || !b.birthYear || SF_KEYS.some(k => r[k] == null)) return null;
+  const S3 = r.sf_chest_mm + r.sf_abdomen_mm + r.sf_thigh_mm, age = parseYmd(date).getFullYear() - Number(b.birthYear);
+  const bd = 1.10938 - 0.0008267 * S3 + 0.0000016 * S3 * S3 - 0.0002574 * age;
+  const bf = 495 / bd - 450;
+  return bf > 2 && bf < 60 ? Math.round(bf * 10) / 10 : null;
+}
+function enrichBody(r) {
+  const o = { ...r }, bf = bfFromSkinfolds(r, r.measured_on);
+  o.bf_pct = bf; o.lean_kg = null; o.fat_kg = null;
+  if (bf != null) { const w = r.weight_kg ?? weightOnRaw(r.measured_on); if (w) { o.fat_kg = Math.round(w * bf / 10) / 10; o.lean_kg = Math.round((w - o.fat_kg) * 10) / 10; } }
+  return o;
+}
 const bmById = k => BM.find(m => m.k === k);
-const BM_STABLE = m => m.kg ? 0.3 : 0.5; /* שינוי קטן מזה הוא בתחום הטעות של סרט מדידה או של המשקל */
+const BM_STABLE = m => m.mm ? 1 : m.kg ? 0.3 : 0.5; /* שינוי קטן מזה הוא בתחום הטעות של סרט מדידה או של המשקל */
 function normBody(r) {
   const o = { ...r };
   BM_KEYS.forEach(k => { o[k] = r[k] == null || r[k] === '' ? null : Number(r[k]); });
@@ -2351,10 +2423,15 @@ function normBody(r) {
 const legacyRow = x => normBody({ id: 'legacy-' + x.d, measured_on: x.d, weight_kg: x.w, waist_cm: x.waist, arm_relaxed_cm: x.arm, chest_cm: x.chest, thigh_cm: x.thigh, standard: true, legacy: true });
 const byDate = (a, b) => a.measured_on < b.measured_on ? -1 : a.measured_on > b.measured_on ? 1 : 0;
 /* כל המדידות, הישנה קודם. כל עוד הטבלה לא קיימת, מציגים את מה ששמור מגרסה 5.0 */
-function bodyRows() {
+function bodyRowsRaw() {
   if ((S.body || []).length) return S.body.slice().sort(byDate);
   if (S.bmCol === true) return [];
   return (S.settings.bodyLog || []).filter(x => isDate(x.d)).map(legacyRow).sort(byDate);
+}
+const bodyRows = () => bodyRowsRaw().map(enrichBody);
+function weightOnRaw(date) {
+  const l = bodyRowsRaw().filter(x => x.weight_kg != null && x.measured_on <= date);
+  return l.length ? Number(l[l.length - 1].weight_kg) : null;
 }
 function weightOn(date) {
   const l = bodyRows().filter(x => x.weight_kg != null);
@@ -2417,6 +2494,8 @@ function recompSignal(rows, start) {
 /* יחס מותניים לגובה, ואחוז שומן לפי נוסחת הצבא האמריקאי לגברים. שתיהן הערכה */
 function bodyIndex(rows) {
   const b = S.settings.body || {}, h = Number(b.height) || 0, out = {};
+  const cal = rows.filter(x => x.bf_pct != null).pop();
+  if (cal) out.cal = { v: cal.bf_pct, d: cal.measured_on, lean: cal.lean_kg, fat: cal.fat_kg };
   const lw = seriesOf(rows, 'waist_cm').pop();
   if (lw && h) out.whtr = lw.v / h;
   if (b.sex === 'm' && h) {
@@ -2522,13 +2601,13 @@ const syncBtn = () => `<button type="button" class="btn btn-ghost btn-block hr-s
 function heartCard() {
   loadHealth();
   if (S.hrOk === false) return '';
-  const head = `<div class="dash-h"><h2>דופק באימון</h2><a class="link" href="#/heart">כל האימונים</a></div>`;
+  const head = '';
   const ws = hrWins(addDays(today(), -14));
   const todays = ws.filter(x => x.date === today()), show = (todays.length ? todays : ws).slice(0, 2).sort((a, b) => a.w[0] - b.w[0]);
   if (!S.hrPts.length && (S.hrLoading || !S.hrAt) && show.length) {
     return `<section class="card hrc" aria-label="דופק באימון" aria-busy="true">${head}<div class="hrc-sub"><span class="ld" aria-hidden="true"></span>טוען את הדופק</div><div class="hrt-g">${show.map(() => '<div class="hrt sk" aria-hidden="true"></div>').join('')}</div></section>`;
   }
-  if (!show.length) return `<section class="card hrc" aria-label="דופק באימון">${head}${syncBtn()}<div class="sub" style="margin-top:8px">הדופק נשמר רק בזמן אימון כוח, מהתחלת האימון ועד הסיום, או בזמן רכיבה שהתחילה בכפתור התחל רכיבה.</div></section>`;
+  if (!show.length) return `<section class="card hrc" aria-label="דופק באימון">${syncBtn()}<div class="sub" style="margin-top:8px">הדופק נשמר רק בזמן אימון כוח, מהתחלת האימון ועד הסיום, או בזמן רכיבה שהתחילה בכפתור התחל רכיבה.</div></section>`;
   const lbl = todays.length ? 'היום' : show.every(x => x.date === show[0].date) ? hrDayLbl(show[0].date) : 'האימונים האחרונים';
   const miss = show.some(x => !x.live && !winStats(x.w));
   const prof = kcalProfile(today()) ? '' : `<a class="hr-miss hr-prof" href="#/body">${svg(I.user, 20, 2.2)}<span>כדי להעריך קלוריות לפי הדופק, ממלאים מין, שנת לידה ומשקל ב <b>הגוף שלי</b>.</span></a>`;
@@ -2595,13 +2674,25 @@ function bmSheet(row) {
       <div class="field"><label for="bm_date">תאריך</label><input class="input" type="date" id="bm_date" value="${row ? row.measured_on : today()}" max="${today()}"></div>
       <label class="bstd"><span class="grow">בבוקר, לפני אוכל ואימון<small>ההשוואה הכי מדויקת כשמודדים תמיד באותם תנאים</small></span><span class="toggle"><input type="checkbox" id="bm_std" ${!row || row.standard ? 'checked' : ''}><span></span></span></label>
       <div class="grid2">${['waist_cm', 'chest_cm', armMain, 'thigh_cm', 'weight_kg'].map(field).join('')}</div>
+      ${(S.settings.body || {}).sex === 'f' ? '' : S.sfCol === false ? `<div class="hr-miss">${svg(I.data, 20, 2.2)}<span>כדי לשמור מדידות קליפר, מריצים פעם אחת ב Supabase את קובץ ה SQL של גרסה 5.6.</span></div>` : `<div class="bm-cal"><div class="bm-cal-h"><b>קליפר, מ״מ</b><span id="bm_bf" aria-live="polite">${row && row.bf_pct != null ? `אחוז שומן <b class="ltr num">${fmtW(row.bf_pct)}%</b>` : 'שלושת הקפלים מחשבים אחוז שומן'}</span></div>
+        <div class="grid3">${SF_KEYS.map(field).join('')}</div></div>`}
       <details class="more card bm-more" ${more ? 'open' : ''}><summary><span class="grow">עוד מדדים והערה</span>${svg(I.down, 20)}</summary>
         <div class="grid2" style="margin-top:8px">${[armOther, 'neck_cm'].map(field).join('')}</div>
         <div class="field" style="margin-top:10px"><label for="bm_note">הערה, רשות</label><input class="input" id="bm_note" maxlength="140" value="${row && row.note ? esc(row.note) : ''}" placeholder="למשל: אחרי שבוע של שינה גרועה"></div></details>
-      <details class="bm-how"><summary>איך מודדים</summary><ul>${['waist_cm', 'chest_cm', armMain, 'thigh_cm', 'neck_cm', 'weight_kg'].map(k => `<li><b>${bmById(k).n}:</b> ${bHow(k, b)}</li>`).join('')}<li>תמיד אותו סרט, בלי למתוח אותו, ובאותו צד.</li></ul></details>
+      <details class="bm-how"><summary>איך מודדים</summary><ul>${['waist_cm', 'chest_cm', armMain, 'thigh_cm', 'neck_cm', 'weight_kg'].map(k => `<li><b>${bmById(k).n}:</b> ${bHow(k, b)}</li>`).join('')}<li>תמיד אותו סרט, בלי למתוח אותו, ובאותו צד.</li>
+        <li><b>קליפר, כללי:</b> צד ימין, בבוקר, עור יבש. צובטים קפל עור ושומן בין אגודל לאצבע, מושכים מעט מהשריר, ומניחים את הקליפר סנטימטר מתחת לאצבעות. קוראים אחרי 2 שניות. מודדים כל נקודה פעמיים, ואם יש הפרש של יותר מ 2 מ״מ, פעם שלישית, ורושמים את הממוצע.</li>
+        <li><b>קפל חזה:</b> קפל אלכסוני, באמצע הדרך בין קפל בית השחי לפטמה.</li>
+        <li><b>קפל בטן:</b> קפל אנכי, 2 ס״מ מימין לטבור.</li>
+        <li><b>קפל ירך:</b> קפל אנכי בקדמת הירך, באמצע בין קפל המפשעה לקצה העליון של הברך. המשקל על הרגל השנייה.</li></ul></details>
       <button type="button" class="btn btn-primary btn-big btn-block" data-a="bmSave" data-id="${row ? row.id : ''}">${row ? 'שמירת השינויים' : 'שמירת מדידה'}</button>
       ${row ? `<button type="button" class="btn btn-danger btn-block" data-a="bmDel" data-id="${row.id}" data-sheet="1">${svg(I.trash, 20)}<span>מחיקת המדידה</span></button>` : ''}
       <button class="link" style="align-self:center" data-a="closeModal">ביטול</button></div>`;
+}
+function updBfPreview() {
+  const el = document.getElementById('bm_bf'); if (!el) return;
+  const r = {}; SF_KEYS.forEach(k => { const i = document.getElementById('bm_' + k); r[k] = i ? num(i.value) : null; });
+  const d = ($('#bm_date') || {}).value || today(), bf = bfFromSkinfolds(r, d);
+  el.innerHTML = bf != null ? `אחוז שומן <b class="ltr num">${fmtW(bf)}%</b>` : 'שלושת הקפלים מחשבים אחוז שומן';
 }
 function updBmDelta(t) {
   const m = bmById(t.dataset.bm), el = document.getElementById('bmd_' + t.dataset.bm);
@@ -2647,8 +2738,9 @@ function vBody() {
     <div class="bs-top"><div><div class="bs-l">מדידה אחרונה</div><div class="bs-d">${fmtDate(last.measured_on)}</div></div><span class="pill ${days >= 28 ? 'warn' : 'neutral'}">${days === 0 ? 'היום' : days === 1 ? 'אתמול' : `לפני ${days} ימים`}</span></div>
     ${sig ? `<div class="bsig ${sig.tone}"><b>${sig.title}</b><span>${sig.text}</span><small>מאז ${shortDate(sig.from)}</small></div>`
       : `<div class="bsig"><span>${rows.length < 2 ? 'אחרי המדידה הבאה תופיע כאן המגמה.' : 'כדי לזהות מגמה צריך מדידת מותניים בשתי מדידות לפחות.'}</span></div>`}
-    ${idx.whtr || idx.bf ? `<div class="bc-facts">${idx.whtr ? `<span>מותניים לגובה <b class="ltr num">${idx.whtr.toFixed(2)}</b></span>` : ''}${idx.bf ? `<span>אחוז שומן, הערכה <b class="ltr num">${Math.round(idx.bf.v)}%</b></span>` : ''}</div>
-      <p class="sub sm">${idx.whtr ? 'יחס מתחת ל 0.5 נחשב תקין. ' : ''}${idx.bf ? 'אחוז השומן הוא הערכה גסה, לפי מותניים, צוואר וגובה.' : ''}</p>` : ''}
+    ${idx.cal ? `<div class="bfc"><div class="bfc-m"><b class="ltr num">${fmtW(idx.cal.v)}%</b><span>אחוז שומן לפי קליפר</span></div>${idx.cal.lean ? `<div class="bfc-s"><span>מסה רזה <b class="ltr num">${fmtW(idx.cal.lean)}</b> ק״ג</span><span>שומן <b class="ltr num">${fmtW(idx.cal.fat)}</b> ק״ג</span></div>` : ''}</div>` : ''}
+    ${idx.whtr || (idx.bf && !idx.cal) ? `<div class="bc-facts">${idx.whtr ? `<span>מותניים לגובה <b class="ltr num">${idx.whtr.toFixed(2)}</b></span>` : ''}${idx.bf && !idx.cal ? `<span>אחוז שומן, הערכה <b class="ltr num">${Math.round(idx.bf.v)}%</b></span>` : ''}</div>
+      <p class="sub sm">${idx.whtr ? 'יחס מתחת ל 0.5 נחשב תקין. ' : ''}${idx.cal ? 'אחוז השומן לפי 3 קפלי עור, שיטת Jackson Pollock. הכי חשובה המגמה, לא המספר הבודד.' : idx.bf ? 'אחוז השומן הוא הערכה גסה, לפי מותניים, צוואר וגובה.' : ''}</p>` : ''}
   </section>`;
   h += `<section class="card bcmp" aria-label="השוואה בין המדידות"><div class="bx bx-h" aria-hidden="true"><span>מדד</span><span>אחרון</span><span>מהקודמת</span><span>בתקופה</span></div>
     ${ms.map(m => { const s = seriesOf(rows, m.k), lv = s[s.length - 1], pv = s[s.length - 2], pd = periodDelta(rows, m.k, start);
@@ -3387,17 +3479,35 @@ function dashHero() {
   const sTot = tot.reduce((a, b) => a + b, 0), sPlan = plan.reduce((a, b) => a + b, 0);
   const done = days.filter(d => d <= t && setsOn(d).length).length, planned = days.filter(d => !!templateFor(d)).length;
   const rides = days.filter(d => d <= t && rideOn(d)).length, sofar = parseYmd(t).getDay() + 1;
-  /* היום */
-  const tpl = templateFor(t), n = setsOn(t).length, rd = rideOn(t), dy = S.days[t] || {};
-  const dur = dy.started_at && dy.finished_at ? Math.round((Date.parse(dy.finished_at) - Date.parse(dy.started_at)) / 60000) : null;
-  const kS = n ? kcalOf('strength', t) : null, kR = rd ? kcalOf('ride', t, rd) : null, kT = (kS ? kS.v : 0) + (kR ? kR.v : 0);
-  const chip = (ok, ic, txt) => `<span class="dt-c${ok ? ' ok' : ''}">${svg(ok ? I.check : ic, 16, ok ? 3 : 2.4)}${txt}</span>`;
-  const today_ = `<div class="dt"><div class="dt-h"><b>${tpl ? `היום אימון ${esc(TPL_NAME[tpl])}` : 'היום מנוחה'}</b>${tpl && tpl !== 'F' ? `<small>${TEMPLATES[tpl].map(areaName).join(', ')}</small>` : ''}</div>
-    <div class="dt-cs">${tpl || n ? chip(n > 0, I.dumbbell, n ? `כוח, <b class="num">${n}</b> סטים${dur ? `, <b class="num">${dur}</b> דקות` : ''}` : 'כוח, עוד לא') : ''}${chip(!!rd, I.bike, rd ? `ספינינג${rd.duration_sec ? `, <b class="num">${Math.round(rd.duration_sec / 60)}</b> דקות` : ''}${rd.avg_watts ? `, <b class="num">${Math.round(rd.avg_watts)}</b> וואט` : ''}` : 'ספינינג, עוד לא')}${kT ? `<span class="dt-c dt-k">${hrHeart(15)}<b class="ltr num">${(kS && kS.est) || (kR && kR.est) ? '≈' : ''}${kT}</b> קלוריות</span>` : ''}</div></div>`;
-  return `<section class="card dhero" aria-label="היום והשבוע">${today_}
+  return `<section class="card dhero" aria-label="השבוע">
     <div class="dh-sum"><div><b class="num">${sTot}</b><span>מתוך <span class="num">${sPlan}</span> סטים</span></div><div><b class="num">${done}/${planned}</b><span>אימוני כוח</span></div><div><b class="num">${rides}/${sofar}</b><span>ימים עם רכיבה</span></div></div>
     <div class="dh-g">${cols}</div>
     <div class="dh-leg">${AREAS.filter(a => per.some(c => c[a.k])).map(a => `<span><i style="background:${a.c}"></i>${a.n}</span>`).join('')}<span><i class="pl"></i>מתוכנן</span></div></section>`;
+}
+/* 5.5: היום, שני אריחים עם טבעת: כוח וספינינג */
+function dashToday() {
+  const t = today(), tpl = templateFor(t), n = setsOn(t).length, rd = rideOn(t), dy = S.days[t] || {};
+  const plan = AREAS.reduce((x, a) => x + (minFor(a.k, t) || 0), 0);
+  const dur = dy.started_at && dy.finished_at ? Math.round((Date.parse(dy.finished_at) - Date.parse(dy.started_at)) / 60000) : dy.started_at && !dy.finished_at ? null : null;
+  const live = dy.started_at && !dy.finished_at;
+  const kS = n ? kcalOf('strength', t) : null, kR = rd ? kcalOf('ride', t, rd) : null, kT = (kS ? kS.v : 0) + (kR ? kR.v : 0), est = (kS && kS.est) || (kR && kR.est);
+  const ring = (f, c, inner) => { const R = 30, C = 2 * Math.PI * R;
+    return `<span class="dta-r"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="${R}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7"/>${f > 0 ? `<circle cx="36" cy="36" r="${R}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - Math.min(1, f))).toFixed(2)}" transform="rotate(-90 36 36)"/>` : ''}</svg><span class="dta-in">${inner}</span></span>`; };
+  const sDone = n > 0 && (!plan || n >= plan);
+  const strength = `<a class="dta${n ? ' on' : ''}" href="${n ? `#/history/${t}` : '#/workout'}" style="--c:var(--accent)" aria-label="כוח היום: ${n} סטים${plan ? ` מתוך ${plan}` : ''}">
+      <span class="dta-t">${svg(I.dumbbell, 18, 2.4)}כוח${sDone ? `<span class="dta-ok">${svg(I.check, 13, 3.4)}</span>` : ''}</span>
+      ${ring(plan ? n / plan : n ? 1 : 0, 'var(--accent)', `<b class="num">${n}</b>${plan ? `<small class="ltr num">/${plan}</small>` : ''}`)}
+      <span class="dta-m">${!tpl && !n ? 'מנוחה היום' : n ? `${dur ? `<b class="num">${dur}</b> דקות` : live ? 'האימון פעיל' : 'סטים היום'}` : 'עוד לא התחלת'}</span>
+      <span class="dta-s">${tpl && tpl !== 'F' ? TEMPLATES[tpl].map(areaName).join(', ') : tpl ? 'אימון חופשי' : ''}</span></a>`;
+  const rmin = rd && rd.duration_sec ? Math.round(rd.duration_sec / 60) : null;
+  const spin = `<a class="dta${rd ? ' on' : ''}" href="${rd ? `#/ride/${t}` : '#/workout'}" style="--c:var(--a-shoulders)" aria-label="ספינינג היום${rd ? `: ${rmin || ''} דקות` : ', עוד לא'}">
+      <span class="dta-t">${svg(I.bike, 18, 2.4)}ספינינג${rd ? `<span class="dta-ok">${svg(I.check, 13, 3.4)}</span>` : ''}</span>
+      ${ring(rd ? 1 : 0, 'var(--a-shoulders)', rd ? `<b class="num">${rmin ?? '-'}</b><small>דקות</small>` : `<span class="dta-e">${svg(I.bike, 24, 2.2)}</span>`)}
+      <span class="dta-m">${rd ? (rd.avg_watts ? `<b class="num">${Math.round(rd.avg_watts)}</b> וואט` : 'רכיבה נרשמה') : 'עוד לא רכבת'}</span>
+      <span class="dta-s">${rd && rd.distance_km ? `<span class="ltr num">${fmtW(rd.distance_km)}</span> ק״מ` : ''}</span></a>`;
+  const kcal = kT ? `<a class="dta-k" href="${kcalProfile(t) ? '#/heart' : '#/body'}">${svg(I.flame, 18, 2.4)}<span class="grow">קלוריות באימונים היום</span><b class="ltr num">${est ? '≈' : ''}${kT.toLocaleString('en-US')}</b></a>` : '';
+  const tplPill = tpl ? `<span class="st-pill">אימון ${esc(TPL_NAME[tpl])}</span>` : '<span class="st-pill">מנוחה</span>';
+  return `<div class="section-title dash-first"><span>היום</span>${tplPill}</div><section class="card dtoday" aria-label="היום"><div class="dta-g">${strength}${spin}</div>${kcal}</section>`;
 }
 /* ארבעה מדדים עם גרף קטן */
 function dashKpis() {
@@ -3430,8 +3540,8 @@ function dashTrend() {
     return `<rect x="${x.toFixed(1)}" y="${(TOP + ph - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${cur ? 'var(--accent)' : 'rgba(255,255,255,.2)'}"/>${cur || (v === mx && v > 0) ? `<text x="${(x + bw / 2).toFixed(1)}" y="${(TOP + ph - h - 7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="${cur ? 'var(--accent)' : 'var(--muted)'}" direction="ltr">${fmtD(v, dec)}</text>` : ''}<text x="${(x + bw / 2).toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="${cur ? 'var(--accent)' : 'var(--faint)'}" direction="ltr">${cur ? 'השבוע' : shortDate(wk[i].a)}</text>`; }).join('');
   const al = avg ? `<line x1="6" x2="${W - 6}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 5"/>` : '';
   const cur = vals[vals.length - 1];
-  return `<section class="card dtr" aria-label="8 שבועות אחרונים">
-    <div class="dtr-h"><div><span class="dtr-t">8 שבועות</span><span class="dtr-n"><b class="num">${fmtD(cur, dec)}</b> ${unit} השבוע עד היום${avg ? `, ממוצע לשבוע <span class="num">${fmtD(avg, dec)}</span>` : ''}</span></div></div>
+  return `<div class="section-title"><span>8 שבועות אחרונים</span></div><section class="card dtr" aria-label="8 שבועות אחרונים">
+    <div class="dtr-h"><div><span class="dtr-n"><b class="num">${fmtD(cur, dec)}</b> ${unit} השבוע עד היום${avg ? `, ממוצע לשבוע <span class="num">${fmtD(avg, dec)}</span>` : ''}</span></div></div>
     <div class="spseg dtr-seg" role="radiogroup" aria-label="מדד">${DSH_TABS.map(([kk, l]) => `<button type="button" role="radio" aria-checked="${kk === k}" class="${kk === k ? 'on' : ''}" data-a="dTab" data-k="${kk}">${l}</button>`).join('')}</div>
     <svg class="dtr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tab[1]} ב 8 השבועות האחרונים">${al}${bars}</svg></section>`;
 }
@@ -3449,7 +3559,7 @@ function dashHeat() {
       return d <= t ? `<a class="${cls}" href="#/history/${d}" aria-label="${lab}">${r ? '<i></i>' : ''}</a>` : `<span class="${cls}"></span>`;
     }).join('')}</div>`);
   }
-  return `<section class="card dhm" aria-label="עקביות ב 8 שבועות"><div class="dash-h"><h2>עקביות</h2><span class="dash-sub" style="margin:0"><b class="num">${nS}</b> אימוני כוח, <b class="num">${nR}</b> רכיבות</span></div>
+  return `<div class="section-title"><span>עקביות</span><small><b class="num">${nS}</b> אימוני כוח, <b class="num">${nR}</b> רכיבות</small></div><section class="card dhm" aria-label="עקביות ב 8 שבועות">
     <div class="hm"><div class="hm-r hm-hd"><span class="hm-w"></span>${DAY_LETTERS.map(l => `<span class="hm-l">${l}</span>`).join('')}</div>${rows.join('')}</div>
     <div class="hm-leg"><span><i class="hm-c l1"></i><i class="hm-c l2"></i><i class="hm-c l3"></i>סטים ביום</span><span><i class="hm-c"><i></i></i>רכיבה</span><span><i class="hm-c miss"></i>פוספס</span></div></section>`;
 }
@@ -3460,7 +3570,7 @@ function dashAreas() {
   for (const d of days) { if (d <= t) for (const x of setsOn(d)) { const m = mm[x.machine_id]; if (m) C[m.area]++; } AREAS.forEach(a => { T[a.k] += minFor(a.k, d) || 0; }); }
   const rows = AREAS.filter(a => T[a.k] > 0 || C[a.k] > 0);
   if (!rows.length) return '';
-  return `<section class="card dar" aria-label="סטים לפי אזור השבוע"><div class="dash-h"><h2>אזורים השבוע</h2><a class="link" href="#/insights">לפי יום</a></div><div class="dar-g">${rows.map(a => { const c = C[a.k], tg = T[a.k], met = tg > 0 && c >= tg, w = tg ? Math.min(100, c / tg * 100) : 100;
+  return `<div class="section-title"><span>אזורים השבוע</span><a href="#/insights">לפי יום</a></div><section class="card dar" aria-label="סטים לפי אזור השבוע"><div class="dar-g">${rows.map(a => { const c = C[a.k], tg = T[a.k], met = tg > 0 && c >= tg, w = tg ? Math.min(100, c / tg * 100) : 100;
     return `<div class="dar-a${met ? ' met' : ''}" style="--c:${a.c}"><span class="nm"><i></i>${a.n}</span><span class="v"><span class="ltr num">${c}${tg ? `/${tg}` : ''}</span>${met ? svg(I.check, 13, 3.2) : ''}</span><span class="dbar" aria-hidden="true"><i style="width:${w.toFixed(0)}%"></i></span></div>`; }).join('')}</div></section>`;
 }
 function vToday() {
@@ -3480,7 +3590,13 @@ function vToday() {
       <div class="sub">צלם כל מכשיר, תן לו שם, בחר אזור בגוף וקבע משקל פתיחה. אחרי זה האימון כבר מסודר.</div>
       <a class="btn btn-primary btn-block" href="#/edit/new">הוסף מכשיר ראשון</a></section>`;
   }
-  h += dashHero() + dashKpis() + dashTrend() + heartCard() + dashAreas() + dashHeat();
+  const t0 = today(), w0 = weekStartOf(t0), hc = heartCard();
+  h += dashToday();
+  h += `<div class="section-title"><span>השבוע</span><small>${shortDate(w0)} עד ${shortDate(addDays(w0, 6))}</small></div>` + dashHero();
+  h += `<div class="section-title"><span>מדדים</span></div>` + dashKpis();
+  h += dashTrend();
+  if (hc) h += `<div class="section-title"><span>דופק באימון</span><a href="#/heart">כל האימונים</a></div>` + hc;
+  h += dashAreas() + dashHeat();
   h += `<a class="card more-link" href="#/insights"><span class="grow"><b>עוד נתונים ומגמות</b><small>סטים לפי יום, ספינינג, מאמץ לפי אזור ומכשירים שעלו במשקל</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   return h + nav('home');
 }
@@ -4883,16 +4999,19 @@ const A = {
     if (!isDate(d) || d > today()) { toast('תאריך לא תקין'); return; }
     const row = { measured_on: d, standard: $('#bm_std').checked, note: (($('#bm_note') || {}).value || '').trim().slice(0, 140) || null };
     let any = false;
-    for (const m of BM) {
+    for (const m of BM.filter(x => bmCols().includes(x.k))) {
       const inp = $('#bm_' + m.k), v = inp ? num(inp.value) : null;
       if (v == null) { row[m.k] = null; continue; }
       if (v < m.lo || v > m.hi) { toast(`${m.n}: בין ${m.lo} ל ${m.hi} ${m.u}`); inp.focus(); return; }
       row[m.k] = m.kg ? round2(v) : Math.round(v * 10) / 10; any = true;
     }
+    for (const k of BM_KEYS) if (!bmCols().includes(k)) delete row[k];
+    {
+    }
     if (!any) { toast('לא הוזנה אף מדידה'); return; }
     const editId = el.dataset.id || null, same = (S.body || []).find(r => r.measured_on === d && r.id !== editId);
     /* מדידה אחת ליום: אם כבר יש מדידה בתאריך הזה, ממזגים, ומה שהוזן עכשיו קובע */
-    if (same) { for (const k of BM_KEYS) if (row[k] == null) row[k] = same[k]; if (!row.note) row.note = same.note || null; }
+    if (same) { for (const k of bmCols()) if (row[k] == null) row[k] = same[k]; if (!row.note) row.note = same.note || null; }
     if (same && editId) enqueue({ table: 'body_measurements', op: 'delete', id: same.id });
     row.id = editId || (same ? same.id : uuid());
     row.user_id = S.user.id; row.updated_at = new Date().toISOString();
@@ -5720,7 +5839,7 @@ document.addEventListener('input', e => {
   if (t.closest('#app') && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) t.dataset.dirty = '1';
   if (t.dataset.draft && S.draft[S.route.a]) { const v = num(t.value); if (v != null) { S.draft[S.route.a][t.dataset.draft] = v; propagate(t.dataset.draft, v); } updCur(); touchDraft(); }
   if (['rmin', 'rsec', 'rcal', 'rwatt'].includes(t.id)) updateWattEstimate();
-  if (t.dataset.bm) updBmDelta(t);
+  if (t.dataset.bm) { updBmDelta(t); if (SF_KEYS.includes(t.dataset.bm)) updBfPreview(); }
 });
 document.addEventListener('change', async e => {
   const t = e.target;
