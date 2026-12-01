@@ -2091,6 +2091,29 @@ button.hs-row:active{background:var(--fill)}
 .due-chip b{font-size:15px;font-weight:800;color:var(--text)}
 .due-chip small{font-size:13px;font-weight:700;color:var(--muted)}
 .due-go{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;font-size:14px;font-weight:800;color:var(--accent)}
+
+/* ===================== 6.5 ===================== */
+.ab-in{display:grid!important;grid-template-columns:52px 1fr 52px;align-items:center}
+.ab-logo{justify-self:center}
+.ab-add{width:44px;height:44px;justify-self:end;border:0;border-radius:14px;background:var(--surface);color:var(--accent);display:grid;place-items:center;cursor:pointer}
+.ab-add:active{background:var(--fill)}
+.qa{display:flex;flex-direction:column;gap:8px}
+.qa-i{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:16px;background:var(--surface2);color:var(--text);font:inherit;text-align:right;cursor:pointer}
+.qa-i:active{background:var(--fill)}
+.qa-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent-tint);color:var(--accent);flex-shrink:0}
+.qa-i .grow{display:flex;flex-direction:column;gap:2px}
+.qa-i b{font-size:17px;font-weight:800}
+.qa-i small{font-size:13px;font-weight:600;color:var(--muted)}
+.qa-i > svg{color:var(--faint)}
+/* כרטיס היום: מסגרת צהובה ורקע חם, הכותרת בתוכו */
+.tcard{margin-top:12px!important;background:linear-gradient(165deg,rgba(252,193,0,.13),rgba(252,193,0,.03) 45%,var(--surface) 75%)!important;box-shadow:inset 0 0 0 1.5px rgba(252,193,0,.55),0 12px 34px rgba(252,193,0,.08)!important}
+.tc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.dtoday .tc-h{margin:2px 4px 12px}
+.tc-k{font-size:14px;font-weight:800;color:var(--accent)}
+.tcard .dta{background:rgba(23,24,28,.45)}
+.tcard .dp-meta{border-color:rgba(252,193,0,.18)}
+.kps.one{grid-template-columns:1fr!important;margin-top:12px}
+.kps.one .kp-sp{max-width:260px}
 </style>
 </head>
 <body>
@@ -2145,7 +2168,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '6.4';
+const APP_VERSION = '6.5';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -3083,6 +3106,7 @@ function vBody() {
   let h = pageHead('הגוף שלי', { small: true, after: 'היקפים, משקל ומגמות לאורך זמן' });
   if (S.bmCol === false) h += `<div class="hr-miss bm-sql">${svg(I.data, 20, 2.2)}<span>כדי לשמור מדידות, צריך להריץ פעם אחת ב Supabase את קובץ ה SQL של גרסה 5.2.${rows.length ? ' המדידות שכבר הוזנו מוצגות כאן.' : ''}</span></div>`;
   h += `<button type="button" class="btn btn-primary btn-big btn-block bm-new" data-a="bmNew">${svg(I.plus, 24, 2.6)}מדידה חדשה</button>`;
+  h += dashBody(true);
   if (!rows.length) {
     h += `<section class="card bcard bempty"><h2>עוד אין מדידות</h2><p class="sub">מודדים פעם בשבועיים עד ארבעה שבועות, בבוקר לפני אוכל ואימון. לא חייבים למלא את כל השדות. אחרי שתי מדידות יופיעו כאן המגמה וההשוואה.</p></section>`;
     return h + bodyProfile(prof) + nav('home');
@@ -3092,7 +3116,7 @@ function vBody() {
   const sig = recompSignal(rows, start), idx = bodyIndex(rows);
   const ms = BM.filter(m => rows.some(r => r[m.k] != null)), mk = ms.find(m => m.k === S.bMetric) || ms.find(m => m.k === 'waist_cm') || ms[0];
   const top = !prof ? bodyProfile(prof) : '';
-  h += top + weightTrendCard();
+  h += top;
   h += `<div class="chips bper" role="tablist" aria-label="תקופה">${BP.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === per}" class="chip ${k === per ? 'on' : ''}" data-a="bPer" data-k="${k}">${l}</button>`).join('')}</div>`;
   h += `<section class="card bsnap" aria-label="תמונת מצב">
     <div class="bs-top"><div><div class="bs-l">מדידה אחרונה</div><div class="bs-d">${fmtDate(last.measured_on)}</div></div><span class="pill ${days >= 28 ? 'warn' : 'neutral'}">${days === 0 ? 'היום' : days === 1 ? 'אתמול' : `לפני ${days} ימים`}</span></div>
@@ -3266,7 +3290,7 @@ function appBar() {
   return `<div class="appbar"><div class="ab-in">
     <button type="button" class="ab-menu" data-a="menu" aria-label="תפריט" aria-haspopup="dialog" aria-expanded="false">${svg(I.menu, 26, 2.4)}</button>
     <a class="ab-logo" href="#/" aria-label="כוח, מסך הבית"><span class="ab-mark">${svg(I.dumbbell, 22, 2.8)}</span><span class="ab-word">כוח</span></a>
-    <span class="grow"></span>${S.route?.name === 'history' && isDate(S.route.a) ? '' : hdrDate()}</div></div>`;
+    <button type="button" class="ab-add" data-a="quickAdd" aria-label="רישום מהיר: חלבון, שקילה, רכיבה" aria-haspopup="dialog">${svg(I.plus, 24, 2.8)}</button></div></div>`;
 }
 function pageHead(title, opts = {}) {
   const back = opts.back ? `<a class="nb-back" href="${opts.back}">${svg(I.back, 24, 2.6)}<span>${opts.backLabel || 'חזרה'}</span></a>` : '';
@@ -4004,7 +4028,7 @@ function vReport() {
   if (coachOn()) h += `<button type="button" class="btn btn-primary btn-big btn-block" style="margin-top:18px" data-a="reportAsk">${svg(I.chat, 22, 2.2)}מה לשנות בשבוע הבא?</button><div class="sub sm" style="text-align:center;margin-top:8px">המאמן מקבל את הדוח ומציע שינוי אחד או שניים</div>`;
   return h + nav('home');
 }
-function dashBody() {
+function dashBody(onBody) {
   const wt = weightTrend(), pt = protTarget(), pd = protDay(), pv = protOn(pd), rt = rateTxt(wt ? wt.rate : null);
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(pd, i - 6)).map(d => protOn(d));
   const pbar = `<svg class="kp-sp" viewBox="0 0 120 34" aria-hidden="true">${last7.map((v, i) => { const mx = Math.max(pt || 1, ...last7.filter(x => x != null)), h = v != null ? Math.max(3, v / mx * 30) : 2, x = i * (120 / 7) + 3;
@@ -4012,6 +4036,8 @@ function dashBody() {
   const wTile = wt ? `<a class="kp" href="#/body" style="--c:var(--accent)"><span class="kp-h"><span class="kp-ic">${svg(I.up, 18, 2.4)}</span>משקל מגמה</span><span class="kp-v"><b class="num">${fmtW(Math.round(wt.now * 10) / 10)}</b><small>ק״ג</small></span><span class="kp-c kpb"><span class="kp-d ${rt.k === 'ok' ? 'up' : ''}"><span class="ltr">${fmtRate(wt.rate)}</span></span><small>לשבוע</small></span><span class="kp-st">${rt.t}</span>${miniLine(wt.pts.slice(-10).map(x => x.t))}</a>`
     : `<a class="kp" href="#/body" style="--c:var(--accent)"><span class="kp-h"><span class="kp-ic">${svg(I.up, 18, 2.4)}</span>משקל מגמה</span><span class="kp-v"><b class="num">-</b></span><span class="kp-c"><small>שקילה ראשונה בהגוף שלי</small></span></a>`;
   const pTile = `<button type="button" class="kp kp-btn" data-a="protEdit" style="--c:var(--accent)"><span class="kp-h"><span class="kp-ic">${svg(I.flame, 18, 2.4)}</span>חלבון ${pd === today() ? 'היום' : 'אתמול'}</span><span class="kp-v"><b class="num">${pv ?? '-'}</b><small>${pt ? `/${pt} גרם` : 'גרם'}</small></span><span class="kp-c kpb"><small>${pv == null ? 'לחיצה לעדכון בסוף היום' : pt && pv >= pt ? 'הגעת ליעד' : pt ? `חסרים ${pt - pv} גרם` : 'נשמר'}</small></span>${pbar}</button>`;
+  /* בהגוף שלי: כרטיס המגמה המלא במקום האריח, והחלבון ברוחב מלא */
+  if (onBody) return `<div class="section-title"><span>גוף ותזונה</span></div>${weightTrendCard()}<div class="kps one">${pTile}</div>`;
   return `<div class="section-title"><span>גוף ותזונה</span></div><div class="kps">${wTile}${pTile}</div>`;
 }
 function protSheet() {
@@ -4071,7 +4097,7 @@ function dashToday() {
       <span class="dta-cta">${rd ? `${svg(I.pen, 14, 2.4)}עריכת הרכיבה` : `${svg(I.plus, 15, 2.8)}תעד רכיבה`}</span></a>`;
   const kcal = kT ? `<a class="dta-k" href="${kcalProfile(t) ? '#/heart' : '#/body'}">${svg(I.flame, 18, 2.4)}<span class="grow">קלוריות באימונים היום</span><b class="ltr num">${est ? '≈' : ''}${kT.toLocaleString('en-US')}</b></a>` : '';
   const tplPill = tpl ? `<span class="st-pill">אימון ${esc(TPL_NAME[tpl])}</span>` : '<span class="st-pill">מנוחה</span>';
-  return `<div class="section-title dash-first"><span>היום</span>${tplPill}</div><section class="card dtoday" aria-label="היום">${ovr}<div class="dta-g">${strength}${spin}</div>${kcal}</section>`;
+  return `<section class="card dtoday tcard" aria-label="היום"><div class="tc-h"><span class="tc-k">${todayLbl()}</span>${tplPill}</div>${ovr}<div class="dta-g">${strength}${spin}</div>${kcal}</section>`;
 }
 /* 6.2: היום, בלי אימון שנרשם: כרטיס טיפוגרפי. מנוחה מראה מה הבא, אימון מראה מה מחכה */
 function nextTrain(t) { for (let i = 1; i <= 7; i++) { const d = addDays(t, i), tp = templateFor(d); if (tp) return { d, tp }; } return null; }
@@ -4080,19 +4106,18 @@ function estMin() {
     .map(([, x]) => (Date.parse(x.finished_at) - Date.parse(x.started_at)) / 60000).filter(m => m > 15 && m < 240);
   return l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length / 5) * 5 : null;
 }
+const todayLbl = () => { const d = new Date(); return `היום, ${DAY_NAMES[d.getDay()]} ${d.getDate()} ב${HE_MONTHS[d.getMonth()]}`; };
 function dashRest() {
   const t = today(), nx = nextTrain(t), sp = spinTarget(t);
   const when = nx ? (nx.d === addDays(t, 1) ? 'מחר' : `ביום ${DAY_NAMES[parseYmd(nx.d).getDay()]}`) : '';
-  return `<div class="section-title dash-first"><span>היום</span></div>
-  <section class="card dplan" aria-label="היום, מנוחה">
+  return `<section class="card dplan tcard" aria-label="היום, מנוחה"><div class="tc-h"><span class="tc-k">${todayLbl()}</span></div>
     <div class="dp-h"><b>יום מנוחה</b><span>לפי החלוקה השבועית</span></div>
     <div class="dp-meta">${nx ? `<span><small>האימון הבא</small><b>${when}, אימון ${esc(TPL_NAME[nx.tp])}</b></span>` : ''}<span><small>ספינינג היום</small><b>יעד ${sp.min} דקות</b></span></div>
     <div class="dp-act"><a class="dp-b" href="#/ride/${t}">תיעוד רכיבה</a><a class="dp-b" href="#/workout">אימון בכל זאת</a></div></section>`;
 }
 function dashPlan(t, tpl, ovr) {
   const plan = AREAS.reduce((x, a) => x + (minFor(a.k, t) || 0), 0), em = estMin(), sp = spinTarget(t);
-  return `<div class="section-title dash-first"><span>היום</span></div>
-  <section class="card dplan" aria-label="היום, אימון ${esc(TPL_NAME[tpl])}">${ovr}
+  return `<section class="card dplan tcard" aria-label="היום, אימון ${esc(TPL_NAME[tpl])}"><div class="tc-h"><span class="tc-k">${todayLbl()}</span></div>${ovr}
     <div class="dp-h"><b>אימון ${esc(TPL_NAME[tpl])}</b><span>${tpl !== 'F' ? TEMPLATES[tpl].map(areaName).join(', ') : 'אימון חופשי'}</span></div>
     <div class="dp-meta">${plan ? `<span><small>יעד</small><b><span class="num">${plan}</span> סטים</b></span>` : ''}${em ? `<span><small>משך משוער</small><b>כ <span class="num">${em}</span> דקות</b></span>` : ''}<span><small>ספינינג</small><b><span class="num">${sp.min}</span> דקות</b></span></div>
     <div class="dp-act"><a class="btn btn-primary dp-go" href="#/workout">${svg(I.play, 22, 2.4)}התחל אימון</a><a class="dp-b" href="#/ride/${t}">תיעוד רכיבה</a></div></section>`;
@@ -4190,12 +4215,12 @@ function vToday() {
   }
   const t0 = today(), w0 = weekStartOf(t0), hc = heartCard();
   h += dashToday();
-  h += dashBody();
-  /* בדסקטופ שני טורים: השבוע לצד מדדים, דופק לצד אזורים. בטלפון עמודה אחת */
-  h += `<div class="dgrid"><div class="dcell"><div class="section-title"><span>השבוע</span><small>${shortDate(w0)} עד ${shortDate(addDays(w0, 6))}</small></div>${dashHero()}</div>
-    <div class="dcell"><div class="section-title"><span>מדדים</span><a href="#/report">דוח שבועי</a></div>${dashKpis()}</div></div>`;
+  /* 6.5: הסדר: היום, מדדים, השבוע, דופק, גוף ותזונה, ושאר הגרפים. בדסקטופ בזוגות */
+  h += `<div class="dgrid"><div class="dcell"><div class="section-title"><span>מדדים</span><a href="#/report">דוח שבועי</a></div>${dashKpis()}</div>
+    <div class="dcell"><div class="section-title"><span>השבוע</span><small>${shortDate(w0)} עד ${shortDate(addDays(w0, 6))}</small></div>${dashHero()}</div></div>`;
+  h += `<div class="dgrid"><div class="dcell">${hc ? `<div class="section-title"><span>דופק באימון</span><a href="#/heart">דופק בכל האימונים</a></div>${hc}` : ''}</div><div class="dcell">${dashBody()}</div></div>`;
   h += dashTrend();
-  h += `<div class="dgrid"><div class="dcell">${hc ? `<div class="section-title"><span>דופק באימון</span><a href="#/heart">כל האימונים</a></div>${hc}` : ''}</div><div class="dcell">${dashAreas()}</div></div>`;
+  h += dashAreas();
   h += dashHeat();
   h += `<a class="card more-link" href="#/insights"><span class="grow"><b>עוד נתונים ומגמות</b><small>סטים לפי יום, ספינינג, מאמץ לפי אזור ומכשירים שעלו במשקל</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   return h + nav('home');
@@ -4873,6 +4898,7 @@ function vMonth(ym) {
         return `<a class="hl-r${isT ? ' td' : ''}" href="#/history/${d}" aria-label="${fmtDate(d)}"><span class="d"><b>${isT ? 'היום' : `${DAY_LETTERS[pd.getDay()]} <span class="ltr">${shortDate(d)}</span>`}</b></span><span class="tp">${tp}</span><span class="n num">${x.n || '<span class="na">-</span>'}</span><span class="n num">${sp}</span></a>`;
       }).join('')}</section>`;
   } else if (S.monthLoaded[ym] !== 'err') h += `<div class="empty">אין אימונים רשומים בחודש הזה.</div>`;
+  h += `<a class="card more-link" href="#/heart" style="margin-top:16px"><span class="grow"><b>דופק בכל האימונים</b><small>ממוצע, שיא וגרף לכל אימון כוח ורכיבה</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   return h + nav('history');
 }
 function vHistory(a, b) {
@@ -5077,7 +5103,7 @@ function drawerHtml() {
   const cur = S.route?.name === 'settings' ? (S.route.a || '') : null;
   return `<div class="dr-panel" role="dialog" aria-modal="true" aria-label="תפריט">
     <div class="dr-head"><b>תפריט</b><button type="button" class="nb-icon" data-a="menuClose" aria-label="סגירת התפריט">${svg(I.close, 26, 2.4)}</button></div>
-    <nav class="dr-list" aria-label="הגדרות"><a class="dr-item${S.route?.name === 'body' ? ' on' : ''}" href="#/body" ${S.route?.name === 'body' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.user, 24, 2.2)}</span><span class="grow">הגוף שלי</span><span class="chev">${svg(I.fwd, 20)}</span></a><a class="dr-item${S.route?.name === 'report' ? ' on' : ''}" href="#/report" ${S.route?.name === 'report' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.data, 24, 2.2)}</span><span class="grow">דוח שבועי</span><span class="chev">${svg(I.fwd, 20)}</span></a><div class="dr-sep" role="separator"></div>${MENU.map(([k, l, ic]) => `<a class="dr-item${cur === k ? ' on' : ''}" href="#/settings${k ? '/' + k : ''}" ${cur === k ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I[ic], 24, 2.2)}</span><span class="grow">${l}</span><span class="chev">${svg(I.fwd, 20)}</span></a>${k ? '' : '<div class="dr-sep" role="separator"></div>'}`).join('')}</nav>
+    <nav class="dr-list" aria-label="הגדרות"><a class="dr-item${S.route?.name === 'body' ? ' on' : ''}" href="#/body" ${S.route?.name === 'body' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.user, 24, 2.2)}</span><span class="grow">הגוף שלי</span><span class="chev">${svg(I.fwd, 20)}</span></a><a class="dr-item${S.route?.name === 'report' ? ' on' : ''}" href="#/report" ${S.route?.name === 'report' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.data, 24, 2.2)}</span><span class="grow">דוח שבועי</span><span class="chev">${svg(I.fwd, 20)}</span></a><a class="dr-item${S.route?.name === 'heart' ? ' on' : ''}" href="#/heart" ${S.route?.name === 'heart' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.heart, 24, 2.2)}</span><span class="grow">דופק בכל האימונים</span><span class="chev">${svg(I.fwd, 20)}</span></a><div class="dr-sep" role="separator"></div>${MENU.map(([k, l, ic]) => `<a class="dr-item${cur === k ? ' on' : ''}" href="#/settings${k ? '/' + k : ''}" ${cur === k ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I[ic], 24, 2.2)}</span><span class="grow">${l}</span><span class="chev">${svg(I.fwd, 20)}</span></a>${k ? '' : '<div class="dr-sep" role="separator"></div>'}`).join('')}</nav>
     <div class="dr-foot"><div class="dr-acc"><span class="dr-ic">${svg(I.user, 22, 2.2)}</span><span class="grow"><small>מחובר בתור</small><span class="ltr">${esc(S.user?.email || '')}</span></span></div>
       <button type="button" class="btn btn-danger btn-block" data-a="signOut">התנתקות</button>
       <span class="dr-ver">גרסה ${esc(APP_VERSION)}</span></div></div>`;
@@ -5708,6 +5734,17 @@ const A = {
     l = l.includes(k) ? l.filter(x => x !== k) : [...l, k]; E.sec = l;
     el.classList.toggle('on', l.includes(k)); el.setAttribute('aria-pressed', l.includes(k));
   },
+  quickAdd() {
+    const t = today(), it = (a, ic, l, s2, attr) => `<button type="button" class="qa-i" ${attr}><span class="qa-ic">${svg(ic, 22, 2.4)}</span><span class="grow"><b>${l}</b><small>${s2}</small></span>${svg(I.fwd, 18, 2.4)}</button>`;
+    const pv = protOn(protDay());
+    openModal(`<h2>רישום מהיר</h2><div class="qa">
+      ${it('', I.flame, 'חלבון', pv != null ? `נרשם היום ${pv} גרם` : 'מספר אחד בסוף היום', 'data-a="protEdit"')}
+      ${it('', I.user, 'שקילה ומדידה', 'משקל, קליפר והיקפים', 'data-a="bmNew"')}
+      ${it('', I.bike, 'רכיבה', rideOn(t) ? 'עריכת הרכיבה של היום' : 'תיעוד הספינינג של היום', `data-a="qaGo" data-h="#/ride/${t}"`)}
+      ${it('', I.dumbbell, 'אימון כוח', 'מעבר למסך האימון', 'data-a="qaGo" data-h="#/workout"')}</div>
+      <button class="btn btn-ghost btn-block" style="margin-top:12px" data-a="closeModal">סגירה</button>`);
+  },
+  qaGo(el) { closeModal(); go(el.dataset.h); },
   toggleOff(el) { S.offOpen = S.offOpen || {}; S.offOpen[el.dataset.k] = !S.offOpen[el.dataset.k]; render(); },
   photoZoom(el) { const m = machineById(el.dataset.id); if (m && photoUrl(m)) openModal(`<h2>${esc(m.name)}</h2><div class="pz">${photoHtml(m)}</div><button class="btn btn-ghost btn-block" data-a="closeModal">סגור</button>`); },
   hrRow(el) { S.hrOpen = S.hrOpen === el.dataset.k ? null : el.dataset.k; render(); },
