@@ -1806,7 +1806,7 @@ button.hx:active,.hx.on{background:var(--fill);margin:0 -14px;padding-inline:14p
 .pz{border-radius:20px;overflow:hidden;background:#C9CBD1}
 .pz img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
 /* כותרת עם כפתור החלפה */
-.tswap{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--surface);color:var(--accent);font-size:15px;font-weight:800;flex-shrink:0}
+.tswap{text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--surface);color:var(--accent);font-size:15px;font-weight:800;flex-shrink:0}
 /* פחות גובה למעלה */
 .ovr{padding:8px 12px;margin:-6px 0 10px;font-size:14px;gap:10px;border-radius:14px}
 .ovr .btn{min-height:36px;padding:0 12px;font-size:14px}
@@ -1888,7 +1888,7 @@ button.hs-a{border:0;font:inherit;text-align:right;cursor:pointer}
 .spc-g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)!important}
 .spc-g3 > div:last-child b{white-space:nowrap;font-size:18px}
 .spc-g4 > div,.spc-g3 > div{padding:10px 10px}
-.spc-g4 span,.spc-g3 span{font-size:12.5px;white-space:normal;line-height:1.25}
+.spc-g4 > div > span,.spc-g3 > div > span{font-size:12.5px;white-space:normal;line-height:1.25}
 .spc-g4 b,.spc-g3 b{font-size:20px}
 .spc-g b small{font-size:14px;color:var(--faint)}
 .spc-g .na{color:var(--faint)}
@@ -1986,6 +1986,24 @@ body.kb .cin-dock{bottom:0}
   .cp-chat .cin-dock{position:static;margin:0;padding:10px 0 0;background:none}
   .csugg{margin-inline:0;padding-inline:0}
 }
+
+/* ===================== 6.1 ===================== */
+.dnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:2px 0 14px}
+.dnav-b{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 12px;border-radius:16px;background:var(--surface);color:var(--text);text-decoration:none;min-width:0}
+.dnav-b.nx{justify-content:flex-end;text-align:left}
+.dnav-b.nil{background:transparent}
+.dnav-b svg{color:var(--accent);flex-shrink:0}
+.dnav-b > span{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.dnav-b small{font-size:12px;font-weight:700;color:var(--muted)}
+.dnav-b b{font-size:15px;font-weight:800;white-space:nowrap}
+.dnav-b.nx > span{align-items:flex-end}
+.dnav-c{padding:6px 10px;border-radius:999px;background:var(--accent-tint);color:var(--accent);font-size:13px;font-weight:800;white-space:nowrap}
+.dovr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--warn-tint);color:var(--warn);font-size:14px;font-weight:700}
+.dovr svg{flex-shrink:0}
+.dovr-b{min-height:36px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:var(--text);font-size:14px;font-weight:800}
+
+.upd{position:fixed;z-index:40;top:calc(var(--st) + var(--hdr) + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(92vw,440px);padding:10px 10px 10px 16px;border-radius:18px;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(252,193,0,.35);font-size:15px;font-weight:800}
+.upd button{min-height:40px;padding:0 14px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:900}
 </style>
 </head>
 <body>
@@ -2040,7 +2058,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '6.0';
+const APP_VERSION = '6.1';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -3141,7 +3159,7 @@ function nav(active) {
 /* 4.8: סרגל עליון קבוע בכל המסכים: תפריט, לוגו ותאריך היום. כפתור החזרה יורד לשורה שמתחתיו */
 function hdrDate() {
   const d = new Date();
-  return `<span class="ab-date" aria-label="היום יום ${DAY_NAMES[d.getDay()]}, ${d.getDate()} ב${HE_MONTHS[d.getMonth()]}"><small>יום ${DAY_NAMES[d.getDay()]}</small><b>${d.getDate()} ב${HE_MONTHS[d.getMonth()]}</b></span>`;
+  return `<span class="ab-date" aria-label="היום יום ${DAY_NAMES[d.getDay()]}, ${d.getDate()} ב${HE_MONTHS[d.getMonth()]}"><small>היום, ${DAY_NAMES[d.getDay()]}</small><b>${d.getDate()} ב${HE_MONTHS[d.getMonth()]}</b></span>`;
 }
 function appBar() {
   return `<div class="appbar"><div class="ab-in">
@@ -3731,6 +3749,8 @@ function dashHero() {
 function dashToday() {
   const t = today(), tpl = templateFor(t), n = setsOn(t).length, rd = rideOn(t), dy = S.days[t] || {};
   if (!tpl && !n && !rd) return dashRest();
+  const dvT = S.days[t]?.template, spT = S.settings.split[String(parseYmd(t).getDay())] || null;
+  const ovr = dvT && dvT !== spT && (spT ? !!TEMPLATES[spT] : true) ? `<div class="dovr">${svg(I.info, 16, 2.4)}<span class="grow">שונה להיום בלבד. לפי החלוקה השבועית: ${spT ? `אימון ${esc(TPL_NAME[spT])}` : 'מנוחה'}</span><button type="button" class="dovr-b" data-a="tplReset">${spT ? `חזור לאימון ${esc(TPL_NAME[spT])}` : 'חזור למנוחה'}</button></div>` : '';
   const plan = AREAS.reduce((x, a) => x + (minFor(a.k, t) || 0), 0);
   const dur = dy.started_at && dy.finished_at ? Math.round((Date.parse(dy.finished_at) - Date.parse(dy.started_at)) / 60000) : dy.started_at && !dy.finished_at ? null : null;
   const live = dy.started_at && !dy.finished_at;
@@ -3753,7 +3773,7 @@ function dashToday() {
       <span class="dta-cta">${rd ? `${svg(I.pen, 14, 2.4)}עריכת הרכיבה` : `${svg(I.plus, 15, 2.8)}תעד רכיבה`}</span></a>`;
   const kcal = kT ? `<a class="dta-k" href="${kcalProfile(t) ? '#/heart' : '#/body'}">${svg(I.flame, 18, 2.4)}<span class="grow">קלוריות באימונים היום</span><b class="ltr num">${est ? '≈' : ''}${kT.toLocaleString('en-US')}</b></a>` : '';
   const tplPill = tpl ? `<span class="st-pill">אימון ${esc(TPL_NAME[tpl])}</span>` : '<span class="st-pill">מנוחה</span>';
-  return `<div class="section-title dash-first"><span>היום</span>${tplPill}</div><section class="card dtoday" aria-label="היום"><div class="dta-g">${strength}${spin}</div>${kcal}</section>`;
+  return `<div class="section-title dash-first"><span>היום</span>${tplPill}</div><section class="card dtoday" aria-label="היום">${ovr}<div class="dta-g">${strength}${spin}</div>${kcal}</section>`;
 }
 /* 5.7: יום מנוחה שעוד לא נרשם בו כלום: פס קומפקטי, כדי שהשבוע ייכנס במסך הראשון */
 function dashRest() {
@@ -4325,7 +4345,7 @@ function vSets() {
 
 function vMachines() {
   const f = S.mfilter, ro = !!S.reorder;
-  let h = pageHead('מכשירים', { sub: `${S.machines.filter(m => !m.archived).length} מכשירים`, end: `<a class="nb-icon" href="#/edit/new/${f === 'all' ? '' : f}" aria-label="הוסף מכשיר">${svg(I.plus, 30, 2.4)}</a>` });
+  let h = pageHead('מכשירים', { sub: `${S.machines.filter(m => !m.archived).length} מכשירים`, titleEnd: `<a class="tswap" href="#/edit/new/${f === 'all' ? '' : f}" aria-label="הוסף מכשיר">${svg(I.plus, 18, 2.8)}<span>מכשיר חדש</span></a>` });
   h += `<div class="chips">${[['all', 'הכל'], ...AREAS.map(a => [a.k, a.n])].map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="mfilter" data-k="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div>`;
   const active = S.machines.filter(m => !m.archived && (f === 'all' || m.area === f));
   if (!active.length) {
@@ -4441,6 +4461,17 @@ function dayTpl(d) {
   if (c.legs) return 'C'; if (c.chest || c.triceps || c.shoulders) return 'B'; if (c.back || c.biceps) return 'A';
   return templateFor(d);
 }
+const relDay = d => { const n = Math.round((parseYmd(today()) - parseYmd(d)) / 864e5); return n === 0 ? 'היום' : n === 1 ? 'אתמול' : n < 0 ? 'בעתיד' : n < 7 ? `לפני ${n} ימים` : n < 14 ? 'לפני שבוע' : n < 60 ? `לפני ${Math.round(n / 7)} שבועות` : `לפני ${Math.round(n / 30)} חודשים`; };
+/* 6.1: ניווט בין ימי אימון, עם תווית ותאריך לכל כיוון, ובאמצע כמה זמן עבר */
+function dayNav(date, area) {
+  const t = today(), ds = dataDates(), suf = area ? '/' + area : '';
+  const prev = [...ds].reverse().find(d => d < date), next = ds.find(d => d > date && d <= t);
+  const lab = d => `${DAY_LETTERS[parseYmd(d).getDay()]}, <span class="ltr num">${shortDate(d)}</span>`;
+  return `<nav class="dnav" aria-label="ניווט בין ימי אימון">
+    ${prev ? `<a class="dnav-b" href="#/history/${prev}${suf}" aria-label="אימון קודם, ${fmtDate(prev)}">${svg(I.back, 20, 2.6)}<span><small>אימון קודם</small><b>${lab(prev)}</b></span></a>` : '<span class="dnav-b nil"></span>'}
+    <span class="dnav-c">${relDay(date)}</span>
+    ${next ? `<a class="dnav-b nx" href="#/history/${next}${suf}" aria-label="אימון הבא, ${fmtDate(next)}"><span><small>אימון הבא</small><b>${lab(next)}</b></span>${svg(I.fwd, 20, 2.6)}</a>` : '<span class="dnav-b nil"></span>'}</nav>`;
+}
 function dayArrows(date, area) {
   const t = today(), ds = dataDates(), suf = area ? '/' + area : '';
   const prev = [...ds].reverse().find(d => d < date), next = ds.find(d => d > date && d <= t);
@@ -4538,7 +4569,8 @@ function histSummary(date, sets, counts, tpl, day) {
   const dur = dm == null ? '<b class="na">-</b>' : `<b class="num ltr">${Math.floor(dm / 60)}:${pad(dm % 60)}</b>`;
   const vol = sets.reduce((a, x) => a + x.weight * x.reps, 0), kc = kcalOf('strength', date);
   const range = st ? `<span class="ltr num">${hmOf(st)}</span> עד ${en ? `<span class="ltr num">${hmOf(en)}</span>` : 'עכשיו'}` : 'הזמן לא נמדד';
-  const areas = AREAS.filter(a => counts[a.k] > 0 || minFor(a.k, date) != null);
+  /* 6.1: ביום שעבר מציגים רק אזורים שאומנו. היעדים לפי הגדרות היום, ויום ישן שאומן אחרת נראה כמו כישלון */
+  const areas = AREAS.filter(a => counts[a.k] > 0 || (date === today() && minFor(a.k, date) != null));
   const bar = areas.filter(a => counts[a.k]).map(a => `<i style="flex:${counts[a.k]};background:${a.c}"></i>`).join('');
   const tiles = areas.map(a => {
     const c = counts[a.k], mn = minFor(a.k, date), met = mn != null && c >= mn;
@@ -4596,9 +4628,12 @@ function spinHistCard(date, r) {
 }
 const swHint = () => `<div class="sw-hint">${svg(I.pen, 16, 2.2)}<span>נגיעה בסט לעריכה, גרירה ימינה למחיקה</span></div>`;
 function vHistoryDay(date, loading) {
-  let h = pageHead(fmtDate(date), { back: `#/history/${ymOf(date)}`, backLabel: HE_MONTHS[parseYmd(date).getMonth()], small: true, end: dayArrows(date) });
+  let h = pageHead(fmtDate(date), { back: `#/history/${ymOf(date)}`, backLabel: `כל ${HE_MONTHS[parseYmd(date).getMonth()]}`, small: true }) + dayNav(date);
   if (loading) return h + '<div class="empty">טוען</div>' + nav('history');
-  const sets = sortSets(setsOn(date)), counts = areaCountsOn(date), tpl = sets.length ? dayTpl(date) : null, day = S.days[date] || {}, r = rideOn(date);
+  const sets = sortSets(setsOn(date)), counts = areaCountsOn(date), day = S.days[date] || {}, r = rideOn(date);
+  let tpl = sets.length ? dayTpl(date) : null;
+  /* אם אף אזור שאומן לא שייך לאימון, לא מציגים שם אימון שמטעה */
+  if (tpl && TEMPLATES[tpl] && TEMPLATES[tpl].length && !TEMPLATES[tpl].some(a => counts[a] > 0)) tpl = null;
   const sumH = sets.length || day.started_at ? histSummary(date, sets, counts, tpl, day) : '', spH = r ? spinHistCard(date, r) : '';
   /* 5.9: בדסקטופ הסיכום והספינינג זה לצד זה */
   if (sumH || spH) h += `<div class="hgrid${sumH && spH ? ' two' : ''}">${sumH ? `<div>${sumH}</div>` : ''}${spH ? `<div>${spH}</div>` : ''}</div>`;
@@ -4620,7 +4655,7 @@ function vHistoryDay(date, loading) {
   return h + nav('history');
 }
 function vHistoryArea(date, area, loading) {
-  let h = pageHead(areaName(area), { back: `#/history/${date}`, backLabel: shortDate(date), small: true, sub: fmtDate(date), end: dayArrows(date, area) });
+  let h = pageHead(areaName(area), { back: `#/history/${date}`, backLabel: shortDate(date), small: true, sub: fmtDate(date) }) + dayNav(date, area);
   h += `<div class="chips">${AREAS.map(a => `<a class="chip ${a.k === area ? 'on' : ''}" href="#/history/${date}/${a.k}"><span class="dot" style="background:${a.c}"></span>${a.n}</a>`).join('')}</div>`;
   if (loading) return h + '<div class="empty">טוען</div>' + nav('history');
   const sets = sortSets(setsOn(date).filter(s => machineById(s.machine_id)?.area === area));
@@ -5329,6 +5364,11 @@ const A = {
   },
   jumpArea(el) { const x = document.getElementById('ha-' + el.dataset.k); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   cTab(el) { S.cTab = el.dataset.k; render(); window.scrollTo({ top: 0 }); },
+  async appUpdate() {
+    try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+    try { const rs = await navigator.serviceWorker?.getRegistrations?.(); if (rs) for (const r of rs) await r.update(); } catch (e) {}
+    location.reload();
+  },
   toggleOff(el) { S.offOpen = S.offOpen || {}; S.offOpen[el.dataset.k] = !S.offOpen[el.dataset.k]; render(); },
   photoZoom(el) { const m = machineById(el.dataset.id); if (m && photoUrl(m)) openModal(`<h2>${esc(m.name)}</h2><div class="pz">${photoHtml(m)}</div><button class="btn btn-ghost btn-block" data-a="closeModal">סגור</button>`); },
   hrRow(el) { S.hrOpen = S.hrOpen === el.dataset.k ? null : el.dataset.k; render(); },
@@ -6259,7 +6299,7 @@ window.addEventListener('scroll', () => { document.body.classList.toggle('scroll
 window.addEventListener('online', () => { updateSync(); flush(); });
 window.addEventListener('offline', updateSync);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { try { if (actx && actx.state !== 'running') actx.resume(); } catch (e) {} settleViewport(); updateWakeLock(); tick(); flush(); if (S.user) fetchAll(); }
+  if (document.visibilityState === 'visible') { try { if (actx && actx.state !== 'running') actx.resume(); } catch (e) {} settleViewport(); updateWakeLock(); tick(); flush(); if (S.user) fetchAll(); checkUpdate(); }
   else updateWakeLock();
 });
 setInterval(tick, 250);
@@ -6281,8 +6321,26 @@ function maybeResume() {
   const r = resumeTarget(); if (!r) return;
   history.replaceState(null, '', r); S.curHash = r; log('ממשיך מאיפה שעצרת:', r);
 }
+/* 6.1: גרסה חדשה ב GitHub: מציגים פס עדכון, כדי שלא תישאר גרסה ישנה מהמטמון */
+const verGt = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+let updAt = 0;
+async function checkUpdate() {
+  if (location.protocol === 'file:' || Date.now() - updAt < 60000) return;
+  updAt = Date.now();
+  try {
+    const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const m = (await r.text()).match(/APP_VERSION = '([\d.]+)'/);
+    if (!m || !verGt(m[1], APP_VERSION) || document.getElementById('upd')) return;
+    const el = document.createElement('div');
+    el.id = 'upd'; el.className = 'upd'; el.setAttribute('role', 'status');
+    el.innerHTML = `<span class="grow">גרסה ${m[1]} זמינה</span><button type="button" data-a="appUpdate">עדכן עכשיו</button>`;
+    document.body.appendChild(el);
+  } catch (e) {}
+}
 /* ---------- boot ---------- */
 (function boot() {
+  setTimeout(checkUpdate, 4000);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js').then(() => log('אפליקציה במסך הבית: מוכנה לעבודה בלי רשת')).catch(e => log('רישום SW נכשל:', e.message));
   }
