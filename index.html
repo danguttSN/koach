@@ -2114,6 +2114,29 @@ button.hs-row:active{background:var(--fill)}
 .tcard .dp-meta{border-color:rgba(252,193,0,.18)}
 .kps.one{grid-template-columns:1fr!important;margin-top:12px}
 .kps.one .kp-sp{max-width:260px}
+
+/* ===================== 6.6 ===================== */
+.dhd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:4px 0 16px}
+.dh-c{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.1;padding:0 4px}
+.dh-c h1{margin:4px 0 2px;font-size:30px;font-weight:900;letter-spacing:-.6px;white-space:nowrap}
+.dh-d{font-size:16px;font-weight:700;color:var(--muted);white-space:nowrap}
+.dh-rel{padding:4px 10px;border-radius:999px;background:var(--accent-tint);color:var(--accent);font-size:12.5px;font-weight:800;white-space:nowrap}
+.dh-n{display:flex;align-items:center;gap:6px;min-height:56px;padding:6px 8px;border-radius:16px;background:var(--surface);color:var(--text);text-decoration:none;min-width:0}
+.dh-n.nx{justify-content:flex-end}
+.dh-n.nil{background:transparent}
+.dh-n svg{color:var(--accent);flex-shrink:0}
+.dh-n > span{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.dh-n.nx > span{align-items:flex-end}
+.dh-n small{font-size:12px;font-weight:700;color:var(--muted)}
+.dh-n b{font-size:14px;font-weight:800;white-space:nowrap}
+.hs.tcard{margin-top:0!important}
+.hs-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.hs-k > div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:rgba(23,24,28,.45)}
+.hs-k > div > span{font-size:13px;font-weight:700;color:var(--muted)}
+.hs-k b{display:flex;align-items:baseline;gap:5px;font-size:15px;font-weight:700;color:var(--muted)}
+.hs-k b .num{font:900 28px/1.1 var(--round);letter-spacing:-.6px;color:var(--text)}
+.hs-k b small{font-size:14px;font-weight:700;color:var(--muted)}
+.hs.tcard .hs-rows{margin-top:6px}
 </style>
 </head>
 <body>
@@ -2168,7 +2191,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '6.5';
+const APP_VERSION = '6.6';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -2717,8 +2740,8 @@ function hrChart(pts, t0, t1) {
   if (t1 - t0 < 600000) t1 = t0 + 600000;
   const vs = pts.map(p => p.v);
   const lo = Math.floor((Math.min(...vs) - 4) / 10) * 10, hi = Math.ceil((Math.max(...vs) + 4) / 10) * 10;
-  /* הזמן זורם מימין לשמאל, כמו בשאר הגרפים באפליקציה */
-  const x = t => W - R - (Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0) * (W - R - L), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  /* 6.6: הזמן זורם משמאל לימין */
+  const x = t => L + (Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0) * (W - R - L), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   let path = '', prev = null;
   for (const p of pts) { path += `${prev && p.t - prev.t <= 5 * 60000 ? 'L' : 'M'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`; prev = p; }
   const grid = [hi, Math.round((hi + lo) / 2), lo].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--sep)" stroke-width="1" stroke-dasharray="3 5"/>`
@@ -2951,8 +2974,8 @@ function hrSpark(pts, w) {
   const W = 200, H = 44;
   if (!pts || pts.length < 2) return `<svg class="hrt-sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="rgba(255,255,255,.16)" stroke-width="2" stroke-dasharray="3 7" vector-effect="non-scaling-stroke"/></svg>`;
   const vs = pts.map(p => p.v), lo = Math.min(...vs) - 3, hi = Math.max(...vs) + 3, t0 = w[0], t1 = Math.max(w[1], w[0] + 60000);
-  /* הזמן זורם מימין לשמאל, כמו בשאר הגרפים */
-  const x = t => W - (Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0) * W, y = v => 3 + (hi - v) / (hi - lo) * (H - 6);
+  /* 6.6: הזמן זורם משמאל לימין */
+  const x = t => (Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0) * W, y = v => 3 + (hi - v) / (hi - lo) * (H - 6);
   let d = ''; pts.forEach((p, i) => { d += `${i ? 'L' : 'M'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`; });
   const fill = `${d}L${x(pts[pts.length - 1].t).toFixed(1)} ${H}L${x(pts[0].t).toFixed(1)} ${H}Z`;
   return `<svg class="hrt-sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${fill}" fill="rgba(255,59,92,.16)"/><path d="${d}" fill="none" stroke="${HR_C}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
@@ -3006,12 +3029,12 @@ function bodyChart(pts, m) {
   const ts = pts.map(p => parseYmd(p.d).getTime()), t0 = Math.min(...ts), t1 = Math.max(...ts);
   const vs = pts.map(p => p.v), vmin = Math.min(...vs), vmax = Math.max(...vs), padv = Math.max((vmax - vmin) * 0.25, 0.5);
   const lo = vmin - padv, hi = vmax + padv;
-  /* הזמן זורם מימין לשמאל, כמו בשאר הגרפים */
-  const x = t => W - pr - (t - t0) / ((t1 - t0) || 1) * (W - pl - pr), y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  /* 6.6: הזמן זורם משמאל לימין */
+  const x = t => pl + (t - t0) / ((t1 - t0) || 1) * (W - pl - pr), y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
   const P = pts.map((p, i) => [x(ts[i]), y(p.v)]);
   const line = P.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('');
   const area = `${line}L${P[P.length - 1][0].toFixed(1)} ${H - pb}L${P[0][0].toFixed(1)} ${H - pb}Z`;
-  const gl = v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 5"/><text x="${W - pr}" y="${(y(v) - 5).toFixed(1)}" fill="var(--faint)" font-size="11" font-weight="700" text-anchor="end" direction="ltr">${fmtW(v)}</text>`;
+  const gl = v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 5"/><text x="${pl}" y="${(y(v) - 5).toFixed(1)}" fill="var(--faint)" font-size="11" font-weight="700" text-anchor="start" direction="ltr">${fmtW(v)}</text>`;
   const dl = (d, anchor, X) => `<text x="${X}" y="${H - 8}" fill="var(--faint)" font-size="11" font-weight="700" text-anchor="${anchor}" direction="ltr">${shortDate(d)}</text>`;
   /* נקודה חלולה: מדידה שלא נעשתה בבוקר לפני אוכל ואימון */
   const dots = P.map((q, i) => { const lastP = i === P.length - 1, full = pts[i].std !== false;
@@ -3019,7 +3042,7 @@ function bodyChart(pts, m) {
   return `<svg class="bchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${m.n} לאורך זמן, מ ${fmtW(pts[0].v)} ל ${fmtW(pts[pts.length - 1].v)} ${m.u}">
     <defs><linearGradient id="bgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(252,193,0,.26)"/><stop offset="1" stop-color="rgba(252,193,0,0)"/></linearGradient></defs>
     ${vmax !== vmin ? gl(vmax) : ''}${gl(vmin)}<path d="${area}" fill="url(#bgr)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${dots}
-    ${dl(pts[0].d, 'end', W - pr)}${dl(pts[pts.length - 1].d, 'start', pl)}</svg>`;
+    ${dl(pts[0].d, 'start', pl)}${dl(pts[pts.length - 1].d, 'end', W - pr)}</svg>`;
 }
 function bodyRow(r) {
   const vals = BM.filter(m => r[m.k] != null).map(m => `<span class="bv"><small>${m.n}</small><b class="ltr num">${fmtW(r[m.k])}</b></span>`).join('');
@@ -3477,7 +3500,7 @@ function lineChart(vals, dec = 0) {
   let lo = Math.min(...nums), hi = Math.max(...nums);
   const span = Math.max(Math.abs((hi + lo) / 2) * 0.08, 0.5);
   if (hi - lo < span) { const md = (hi + lo) / 2; lo = md - span / 2; hi = md + span / 2; }
-  const x = i => W - 16 - i * (W - 32) / Math.max(1, n - 1), y = v => H - 16 - (v - lo) / (hi - lo) * (H - 46);
+  const x = i => 16 + i * (W - 32) / Math.max(1, n - 1), y = v => H - 16 - (v - lo) / (hi - lo) * (H - 46);
   let path = '', pen = false, dots = '', lastI = -1;
   vals.forEach((v, i) => { if (v == null) { pen = false; return; } path += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = true; lastI = i; });
   vals.forEach((v, i) => { if (v != null) dots += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === lastI ? 6.5 : 4}" fill="${i === lastI ? 'var(--accent)' : 'var(--surface)'}" stroke="var(--accent)" stroke-width="3"/>`; });
@@ -4821,6 +4844,13 @@ function dayNav(date, area) {
     <span class="dnav-c">${relDay(date)}</span>
     ${next ? `<a class="dnav-b nx" href="#/history/${next}${suf}" aria-label="אימון הבא, ${fmtDate(next)}"><span><small>אימון הבא</small><b>${lab(next)}</b></span>${svg(I.fwd, 20, 2.6)}</a>` : '<span class="dnav-b nil"></span>'}</nav>`;
 }
+/* 6.6: כותרת תאריך אחת: היום באמצע, ומשני הצדדים האימון הקודם והבא */
+function dateHead(date, area) {
+  const t = today(), ds = dataDates(), suf = area ? '/' + area : '', pd = parseYmd(date);
+  const prev = [...ds].reverse().find(d => d < date), next = ds.find(d => d > date && d <= t);
+  const side = (d, nx) => d ? `<a class="dh-n${nx ? ' nx' : ''}" href="#/history/${d}${suf}" aria-label="${nx ? 'האימון הבא' : 'האימון הקודם'}, ${fmtDate(d)}">${nx ? '' : svg(I.back, 22, 2.6)}<span><small>${nx ? 'הבא' : 'הקודם'}</small><b>${DAY_LETTERS[parseYmd(d).getDay()]}, <span class="ltr num">${shortDate(d)}</span></b></span>${nx ? svg(I.fwd, 22, 2.6) : ''}</a>` : '<span class="dh-n nil"></span>';
+  return `<header class="dhd">${side(prev)}<div class="dh-c"><span class="dh-rel">${relDay(date)}</span><h1>יום ${DAY_NAMES[pd.getDay()]}</h1><span class="dh-d">${pd.getDate()} ב${HE_MONTHS[pd.getMonth()]}</span></div>${side(next, true)}</header>`;
+}
 function dayArrows(date, area) {
   const t = today(), ds = dataDates(), suf = area ? '/' + area : '';
   const prev = [...ds].reverse().find(d => d < date), next = ds.find(d => d > date && d <= t);
@@ -4926,10 +4956,14 @@ function histSummary(date, sets, counts, tpl, day) {
     const c = counts[a.k], mn = minFor(a.k, date), met = mn != null && c >= mn, w = mn ? Math.min(100, c / mn * 100) : c ? 100 : 0, tag = c ? 'button' : 'span';
     return `<${tag} ${c ? `type="button" data-a="jumpArea" data-k="${a.k}"` : ''} class="hs-row${met ? ' met' : ''}${c ? '' : ' zero'}" aria-label="${a.n}, ${c}${mn != null ? ` מתוך ${mn}` : ''} סטים${c ? '. מעבר לתרגילים' : ''}"><span class="nm">${a.n}</span><span class="hbar" aria-hidden="true"><i style="width:${w.toFixed(0)}%"></i></span><span class="v"><span class="ltr num">${c}${mn != null ? `/${mn}` : ''}</span>${met ? svg(I.check, 15, 3.2) : ''}</span>${c ? `<span class="go">${svg(I.down, 16, 2.6)}</span>` : '<span class="go"></span>'}</${tag}>`;
   }).join('');
-  return `<section class="card hs" aria-label="סיכום האימון">
+  return `<section class="card hs tcard" aria-label="סיכום האימון">
     <div class="hs-top">${tpl ? `<span class="tbadge hs-tb">${esc(TPL_SHORT[tpl] || '')}</span>` : ''}<div class="grow"><div class="hs-t">${tpl ? 'אימון ' + esc(TPL_NAME[tpl]) : 'אימון כוח'}</div><div class="hs-r">${range}</div></div>
       ${running ? '<span class="pill warn">פעיל</span>' : `<button type="button" class="hs-ed" data-a="sessFix" data-date="${date}" aria-label="עריכת שעות ההתחלה והסיום">${svg(I.pen, 16, 2.4)}<span>ערוך זמן</span></button>`}</div>
-    <div class="hs-st${kc ? ' k4' : ''}"><div>${dur}<span>משך</span></div><div><b class="num">${sets.length}</b><span>סטים</span></div><div><b class="num ltr">${kgTxt(vol)}</b><span>ק״ג נפח</span></div>${kc ? `<div><b class="num ltr">${kc.est ? '≈' : ''}${kc.v}</b><span>קלוריות</span></div>` : ''}</div>
+    <div class="hs-k">
+      <div><span>משך</span><b>${dm == null ? '-' : `<span class="num">${dm}</span><small>דקות</small>`}</b></div>
+      <div><span>סטים</span><b><span class="num">${sets.length}</span></b></div>
+      <div><span>נפח</span><b>${vol >= 1000 ? `<span class="num ltr">${(vol / 1000).toFixed(1)}</span><small>טון</small>` : `<span class="num ltr">${kgTxt(vol)}</span><small>ק״ג</small>`}</b></div>
+      <div><span>קלוריות</span><b>${kc ? `<span class="num ltr">${kc.est ? '≈' : ''}${kc.v.toLocaleString('en-US')}</span>` : '-'}</b></div></div>
     ${rows ? `<div class="hs-rows">${rows}</div>` : ''}</section>`;
 }
 function setRow(s, i, top) {
@@ -4975,7 +5009,7 @@ function spinHistCard(date, r) {
 }
 const swHint = () => `<div class="sw-hint">${svg(I.pen, 16, 2.2)}<span>נגיעה בסט לעריכה, גרירה ימינה למחיקה</span></div>`;
 function vHistoryDay(date, loading) {
-  let h = pageHead(fmtDate(date), { back: `#/history/${ymOf(date)}`, backLabel: `כל ${HE_MONTHS[parseYmd(date).getMonth()]}`, small: true }) + dayNav(date);
+  let h = pageHead(fmtDate(date), { back: `#/history/${ymOf(date)}`, backLabel: `כל ${HE_MONTHS[parseYmd(date).getMonth()]}`, noTitle: true }) + dateHead(date);
   if (loading) return h + '<div class="empty">טוען</div>' + nav('history');
   h += '<div class="hpage">';
   const sets = sortSets(setsOn(date)), counts = areaCountsOn(date), day = S.days[date] || {}, r = rideOn(date);
