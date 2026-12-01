@@ -2137,6 +2137,28 @@ button.hs-row:active{background:var(--fill)}
 .hs-k b .num{font:900 28px/1.1 var(--round);letter-spacing:-.6px;color:var(--text)}
 .hs-k b small{font-size:14px;font-weight:700;color:var(--muted)}
 .hs.tcard .hs-rows{margin-top:6px}
+
+/* ===================== 6.7 ===================== */
+.dh2{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:8px;margin:2px 0 12px;padding:10px 8px;border-radius:20px;background:var(--surface)}
+.dh2-c{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0}
+.dh2-c b{font-size:20px;font-weight:900;letter-spacing:-.3px;line-height:1.2}
+.dh2-c span{font-size:13px;font-weight:800;color:var(--accent)}
+.dh2-n{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted)}
+.dh2-n.nil{visibility:hidden}
+.dh2-b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--surface2);color:var(--accent)}
+.dh2-n:active .dh2-b{background:var(--fill)}
+.dh2-n small{font:700 11.5px var(--round);color:var(--faint)}
+.sw-c{grid-template-columns:40px minmax(0,1.15fr) minmax(0,1fr) auto!important}
+.sr-x{flex-direction:column;align-items:flex-end;gap:5px;min-width:58px}
+.sr-prp{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:12.5px;font-weight:900;white-space:nowrap}
+.spk-l{margin:14px 4px 6px;font-size:13px;font-weight:800;color:var(--faint)}
+.spk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.spk > div{display:flex;flex-direction:column;gap:3px;padding:11px 13px;border-radius:14px;background:var(--surface2)}
+.spk > div > span{font-size:13px;font-weight:700;color:var(--muted);line-height:1.25}
+.spk b{display:flex;align-items:baseline;gap:5px}
+.spk b .num{font:900 24px/1.1 var(--round);letter-spacing:-.5px;color:var(--text)}
+.spk b small{font-size:13px;font-weight:700;color:var(--muted)}
+.spk .na{font:900 22px var(--round);color:var(--faint)}
 </style>
 </head>
 <body>
@@ -2191,7 +2213,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '6.6';
+const APP_VERSION = '6.7';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -4846,10 +4868,11 @@ function dayNav(date, area) {
 }
 /* 6.6: כותרת תאריך אחת: היום באמצע, ומשני הצדדים האימון הקודם והבא */
 function dateHead(date, area) {
+  /* 6.7: כרטיס אחד: התאריך בשורה אחת באמצע, חיצים עגולים בצדדים עם התאריך הקטן מתחתיהם */
   const t = today(), ds = dataDates(), suf = area ? '/' + area : '', pd = parseYmd(date);
   const prev = [...ds].reverse().find(d => d < date), next = ds.find(d => d > date && d <= t);
-  const side = (d, nx) => d ? `<a class="dh-n${nx ? ' nx' : ''}" href="#/history/${d}${suf}" aria-label="${nx ? 'האימון הבא' : 'האימון הקודם'}, ${fmtDate(d)}">${nx ? '' : svg(I.back, 22, 2.6)}<span><small>${nx ? 'הבא' : 'הקודם'}</small><b>${DAY_LETTERS[parseYmd(d).getDay()]}, <span class="ltr num">${shortDate(d)}</span></b></span>${nx ? svg(I.fwd, 22, 2.6) : ''}</a>` : '<span class="dh-n nil"></span>';
-  return `<header class="dhd">${side(prev)}<div class="dh-c"><span class="dh-rel">${relDay(date)}</span><h1>יום ${DAY_NAMES[pd.getDay()]}</h1><span class="dh-d">${pd.getDate()} ב${HE_MONTHS[pd.getMonth()]}</span></div>${side(next, true)}</header>`;
+  const side = (d, nx) => d ? `<a class="dh2-n" href="#/history/${d}${suf}" aria-label="${nx ? 'האימון הבא' : 'האימון הקודם'}, ${fmtDate(d)}"><span class="dh2-b">${svg(nx ? I.fwd : I.back, 22, 2.8)}</span><small class="ltr num">${shortDate(d)}</small></a>` : '<span class="dh2-n nil"></span>';
+  return `<header class="dh2">${side(prev)}<div class="dh2-c"><b>יום ${DAY_NAMES[pd.getDay()]}, ${pd.getDate()} ב${HE_MONTHS[pd.getMonth()]}</b><span>${relDay(date)}</span></div>${side(next, true)}</header>`;
 }
 function dayArrows(date, area) {
   const t = today(), ds = dataDates(), suf = area ? '/' + area : '';
@@ -4971,7 +4994,7 @@ function setRow(s, i, top) {
   return `<div class="sw" data-id="${s.id}">
     <div class="sw-act"><button type="button" class="sw-ed" data-a="editSet" data-id="${s.id}">${svg(I.pen, 20, 2.2)}<span>עריכה</span></button><button type="button" class="sw-del" data-a="swDel" data-id="${s.id}">${svg(I.trash, 20, 2.2)}<span>מחיקה</span></button></div>
     <button type="button" class="sw-c${s.weight === top ? ' top' : ''}" data-a="editSet" data-id="${s.id}" aria-label="סט ${i + 1}: ${bw ? 'משקל גוף' : `${fmtW(s.weight)} קילו`}, ${s.reps} חזרות. נגיעה לעריכה">
-      <span class="sr-n num">${i + 1}</span><span class="sr-v">${bw ? '<span class="sr-bw">משקל גוף</span>' : `<b class="num ltr">${fmtW(s.weight)}</b><small>ק״ג</small>`}${s.is_pr ? `<span class="sr-pr" aria-label="שיא">${svg(I.trophy, 15, 2.4)}</span>` : ''}</span><span class="sr-v"><b class="num ltr">${s.reps}</b><small>חזרות</small></span><span class="sr-x">${rir}</span></button>
+      <span class="sr-n num">${i + 1}</span><span class="sr-v">${bw ? '<span class="sr-bw">משקל גוף</span>' : `<b class="num ltr">${fmtW(s.weight)}</b><small>ק״ג</small>`}</span><span class="sr-v"><b class="num ltr">${s.reps}</b><small>חזרות</small></span><span class="sr-x">${s.is_pr ? `<span class="sr-prp">${svg(I.trophy, 14, 2.4)}שיא</span>` : ''}${rir}</span></button>
     <span class="sr-hov"><button type="button" data-a="editSet" data-id="${s.id}" aria-label="עריכת סט ${i + 1}">${svg(I.pen, 17, 2.4)}</button><button type="button" class="sw-del" data-a="swDel" data-id="${s.id}" aria-label="מחיקת סט ${i + 1}">${svg(I.trash, 17, 2.4)}<span class="sr-hl"></span></button></span></div>`;
 }
 function machHistCard(m, ms, date) {
@@ -5001,11 +5024,14 @@ function spinHistCard(date, r) {
   const phys = [['דופק ממוצע', hr ? hr.avg : dash], ['דופק גבוה', hr && hr.max ? hr.max : dash],
     [kc ? `קלוריות, אופניים / ${kc.est ? 'דופק' : 'שעון'}` : 'קלוריות, אופניים', kcl.filter(Boolean).length ? kcl.map(x => x ?? '-').join('<small> / </small>') : dash]];
   const it = perf;
+  const cell = (l, v, u) => `<div><span>${l}</span><b>${v == null ? '<span class="na">-</span>' : `<span class="num">${v}</span>${u ? `<small>${u}</small>` : ''}`}</b></div>`;
   const tp = r.bike_type && (S.settings.bikeTypes || []).length > 1 ? `, ${esc(r.bike_type)}` : '';
   return `<a class="card spc" href="#/ride/${date}" aria-label="ספינינג${tp}. נגיעה לעריכה">
     <div class="hs-top"><span class="spc-ic">${svg(I.bike, 24, 2.2)}</span><div class="grow"><div class="hs-t">ספינינג${tp}</div><div class="hs-r">${rw ? `<span class="ltr num">${hhmm(rw[0])}</span> עד <span class="ltr num">${hhmm(rw[1])}</span>` : 'רכיבה שהוזנה ידנית'}</div></div><span class="hs-ed">${svg(I.pen, 18, 2.2)}<span>עריכה</span></span></div>
-    <div class="spc-row"><span class="spc-l">ביצועים</span><div class="spc-g spc-g4">${perf.map(([l, v]) => `<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div></div>
-    <div class="spc-row"><span class="spc-l">דופק וקלוריות</span><div class="spc-g spc-g3">${phys.map(([l, v]) => `<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div></div>${rideHrCmp(r)}</a>`;
+    <div class="spk-l">ביצועים</div>
+    <div class="spk">${cell('זמן', `<span class="ltr">${fmtDur(r.duration_sec)}</span>`, '')}${cell('מרחק', r.distance_km != null ? fmtW(r.distance_km) : null, 'ק״מ')}${cell(`וואט ממוצע${r.watts_estimated ? ', משוער' : ''}`, w, '')}${cell('רמת קושי', r.bike_no != null && r.bike_no !== '' ? esc(r.bike_no) : null, '')}</div>
+    <div class="spk-l">דופק וקלוריות</div>
+    <div class="spk">${cell('דופק ממוצע', hr ? hr.avg : null, '')}${cell('דופק גבוה', hr && hr.max ? hr.max : null, '')}${cell('קלוריות, לפי האופניים', r.calories != null ? esc(r.calories) : null, '')}${cell(kc && !kc.est ? 'קלוריות, לפי השעון' : 'קלוריות, לפי הדופק', kc ? kcalNum(kc) : null, '')}</div>${rideHrCmp(r)}</a>`;
 }
 const swHint = () => `<div class="sw-hint">${svg(I.pen, 16, 2.2)}<span>נגיעה בסט לעריכה, גרירה ימינה למחיקה</span></div>`;
 function vHistoryDay(date, loading) {
