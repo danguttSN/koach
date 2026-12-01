@@ -2004,6 +2004,52 @@ body.kb .cin-dock{bottom:0}
 
 .upd{position:fixed;z-index:40;top:calc(var(--st) + var(--hdr) + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(92vw,440px);padding:10px 10px 10px 16px;border-radius:18px;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(252,193,0,.35);font-size:15px;font-weight:800}
 .upd button{min-height:40px;padding:0 14px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:900}
+
+/* ===================== 6.2 ===================== */
+/* היום: כרטיס טיפוגרפי */
+.dplan{padding:18px 18px 16px;margin-bottom:4px}
+.dp-h b{display:block;font-size:26px;font-weight:900;letter-spacing:-.4px;line-height:1.1}
+.dp-h span{display:block;margin-top:4px;font-size:16px;font-weight:700;color:var(--muted)}
+.dp-meta{display:flex;flex-wrap:wrap;gap:0;margin:16px 0 16px;border-top:1px solid var(--sep);border-bottom:1px solid var(--sep)}
+.dp-meta > span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:12px 0}
+.dp-meta > span + span{padding-inline-start:14px;margin-inline-start:14px;border-inline-start:1px solid var(--sep)}
+.dp-meta small{font-size:13px;font-weight:700;color:var(--faint)}
+.dp-meta b{font-size:17px;font-weight:800;color:var(--text)}
+.dp-meta .num{font-family:var(--round);font-weight:900}
+.dp-act{display:flex;gap:10px;align-items:center}
+.dp-go{flex:1;min-height:52px;font-size:18px;gap:8px}
+.dp-b{flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 14px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--sep);color:var(--text);font-size:16px;font-weight:800;text-decoration:none;text-align:center}
+.dp-b:active{background:var(--fill)}
+.dp-go + .dp-b{flex:0 0 auto}
+.st-pill.mute{background:var(--fill);color:var(--muted)}
+.dovr2{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--muted)}
+.dtoday .dovr2{margin:2px 4px 12px}
+.lnk{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* היסטוריה: צבע אחד */
+.hs-tb{background:var(--accent)!important;color:var(--on-accent)!important}
+.hs-rows{display:flex;flex-direction:column;margin-top:2px}
+.hs-row{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr) auto 20px;align-items:center;gap:12px;min-height:46px;padding:4px 2px;border:0;border-top:1px solid var(--sep);background:none;color:var(--text);font:inherit;text-align:right}
+.hs-row:first-child{border-top:0}
+button.hs-row{cursor:pointer}
+button.hs-row:active{background:var(--fill)}
+.hs-row .nm{font-size:16px;font-weight:800;white-space:nowrap}
+.hbar{height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:4px;background:rgba(255,255,255,.45)}
+.hs-row.met .hbar i{background:var(--accent)}
+.hs-row .v{display:inline-flex;align-items:center;gap:4px;font:800 15px var(--round);color:var(--muted)}
+.hs-row.met .v{color:var(--accent)}
+.hs-row .go{display:inline-flex;color:var(--faint)}
+.hs-row.zero .nm,.hs-row.zero .v{color:var(--faint)}
+.hpage .section-title .dot{display:none}
+.hpage .pill.ok{background:var(--accent-tint);color:var(--accent)}
+.hpage .pill.warn,.hpage .pill.neutral{background:var(--fill);color:var(--muted)}
+.hpage .mh-d.up{background:var(--accent-tint);color:var(--accent)}
+.hpage .mh-d.down{background:var(--fill);color:var(--muted)}
+.hpage .spc-ic{background:var(--surface2);color:var(--accent)}
+.hpage .hr-call{background:var(--surface2)}
+.hpage .hr-call svg{color:var(--accent)}
+.hpage .hr-call b{color:var(--text)}
+.hpage .sr-pr{background:var(--accent-tint);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -2058,7 +2104,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '6.1';
+const APP_VERSION = '6.2';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -3165,7 +3211,7 @@ function appBar() {
   return `<div class="appbar"><div class="ab-in">
     <button type="button" class="ab-menu" data-a="menu" aria-label="תפריט" aria-haspopup="dialog" aria-expanded="false">${svg(I.menu, 26, 2.4)}</button>
     <a class="ab-logo" href="#/" aria-label="כוח, מסך הבית"><span class="ab-mark">${svg(I.dumbbell, 22, 2.8)}</span><span class="ab-word">כוח</span></a>
-    <span class="grow"></span>${hdrDate()}</div></div>`;
+    <span class="grow"></span>${S.route?.name === 'history' && isDate(S.route.a) ? '' : hdrDate()}</div></div>`;
 }
 function pageHead(title, opts = {}) {
   const back = opts.back ? `<a class="nb-back" href="${opts.back}">${svg(I.back, 24, 2.6)}<span>${opts.backLabel || 'חזרה'}</span></a>` : '';
@@ -3750,7 +3796,8 @@ function dashToday() {
   const t = today(), tpl = templateFor(t), n = setsOn(t).length, rd = rideOn(t), dy = S.days[t] || {};
   if (!tpl && !n && !rd) return dashRest();
   const dvT = S.days[t]?.template, spT = S.settings.split[String(parseYmd(t).getDay())] || null;
-  const ovr = dvT && dvT !== spT && (spT ? !!TEMPLATES[spT] : true) ? `<div class="dovr">${svg(I.info, 16, 2.4)}<span class="grow">שונה להיום בלבד. לפי החלוקה השבועית: ${spT ? `אימון ${esc(TPL_NAME[spT])}` : 'מנוחה'}</span><button type="button" class="dovr-b" data-a="tplReset">${spT ? `חזור לאימון ${esc(TPL_NAME[spT])}` : 'חזור למנוחה'}</button></div>` : '';
+  const ovr = dvT && dvT !== spT && (spT ? !!TEMPLATES[spT] : true) ? `<div class="dovr2">שינוי להיום בלבד, במקום ${spT ? `אימון ${esc(TPL_NAME[spT])}` : 'מנוחה'}. <button type="button" class="lnk" data-a="tplReset">${spT ? `חזרה לאימון ${esc(TPL_NAME[spT])}` : 'חזרה למנוחה'}</button></div>` : '';
+  if (!n && !rd) return dashPlan(t, tpl, ovr);
   const plan = AREAS.reduce((x, a) => x + (minFor(a.k, t) || 0), 0);
   const dur = dy.started_at && dy.finished_at ? Math.round((Date.parse(dy.finished_at) - Date.parse(dy.started_at)) / 60000) : dy.started_at && !dy.finished_at ? null : null;
   const live = dy.started_at && !dy.finished_at;
@@ -3775,12 +3822,29 @@ function dashToday() {
   const tplPill = tpl ? `<span class="st-pill">אימון ${esc(TPL_NAME[tpl])}</span>` : '<span class="st-pill">מנוחה</span>';
   return `<div class="section-title dash-first"><span>היום</span>${tplPill}</div><section class="card dtoday" aria-label="היום">${ovr}<div class="dta-g">${strength}${spin}</div>${kcal}</section>`;
 }
-/* 5.7: יום מנוחה שעוד לא נרשם בו כלום: פס קומפקטי, כדי שהשבוע ייכנס במסך הראשון */
+/* 6.2: היום, בלי אימון שנרשם: כרטיס טיפוגרפי. מנוחה מראה מה הבא, אימון מראה מה מחכה */
+function nextTrain(t) { for (let i = 1; i <= 7; i++) { const d = addDays(t, i), tp = templateFor(d); if (tp) return { d, tp }; } return null; }
+function estMin() {
+  const l = Object.entries(S.days).filter(([d, x]) => d < today() && d >= addDays(today(), -42) && x.started_at && x.finished_at)
+    .map(([, x]) => (Date.parse(x.finished_at) - Date.parse(x.started_at)) / 60000).filter(m => m > 15 && m < 240);
+  return l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length / 5) * 5 : null;
+}
 function dashRest() {
-  const t = today();
-  return `<section class="card drest" aria-label="היום, מנוחה"><span class="drest-i">${svg(I.moon, 22, 2.2)}</span>
-    <div class="drest-t"><b>מנוחה היום</b><small>אין אימון מתוכנן</small></div>
-    <div class="drest-a"><a class="drest-b" href="#/workout">${svg(I.plus, 16, 2.8)}התחל כוח</a><a class="drest-b sp" href="#/ride/${t}">${svg(I.plus, 16, 2.8)}תעד רכיבה</a></div></section>`;
+  const t = today(), nx = nextTrain(t), sp = spinTarget(t);
+  const when = nx ? (nx.d === addDays(t, 1) ? 'מחר' : `ביום ${DAY_NAMES[parseYmd(nx.d).getDay()]}`) : '';
+  return `<div class="section-title dash-first"><span>היום</span></div>
+  <section class="card dplan" aria-label="היום, מנוחה">
+    <div class="dp-h"><b>יום מנוחה</b><span>לפי החלוקה השבועית</span></div>
+    <div class="dp-meta">${nx ? `<span><small>האימון הבא</small><b>${when}, אימון ${esc(TPL_NAME[nx.tp])}</b></span>` : ''}<span><small>ספינינג היום</small><b>יעד ${sp.min} דקות</b></span></div>
+    <div class="dp-act"><a class="dp-b" href="#/ride/${t}">תיעוד רכיבה</a><a class="dp-b" href="#/workout">אימון בכל זאת</a></div></section>`;
+}
+function dashPlan(t, tpl, ovr) {
+  const plan = AREAS.reduce((x, a) => x + (minFor(a.k, t) || 0), 0), em = estMin(), sp = spinTarget(t);
+  return `<div class="section-title dash-first"><span>היום</span></div>
+  <section class="card dplan" aria-label="היום, אימון ${esc(TPL_NAME[tpl])}">${ovr}
+    <div class="dp-h"><b>אימון ${esc(TPL_NAME[tpl])}</b><span>${tpl !== 'F' ? TEMPLATES[tpl].map(areaName).join(', ') : 'אימון חופשי'}</span></div>
+    <div class="dp-meta">${plan ? `<span><small>יעד</small><b><span class="num">${plan}</span> סטים</b></span>` : ''}${em ? `<span><small>משך משוער</small><b>כ <span class="num">${em}</span> דקות</b></span>` : ''}<span><small>ספינינג</small><b><span class="num">${sp.min}</span> דקות</b></span></div>
+    <div class="dp-act"><a class="btn btn-primary dp-go" href="#/workout">${svg(I.play, 22, 2.4)}התחל אימון</a><a class="dp-b" href="#/ride/${t}">תיעוד רכיבה</a></div></section>`;
 }
 /* ארבעה מדדים עם גרף קטן */
 function dashKpis() {
@@ -4571,19 +4635,16 @@ function histSummary(date, sets, counts, tpl, day) {
   const range = st ? `<span class="ltr num">${hmOf(st)}</span> עד ${en ? `<span class="ltr num">${hmOf(en)}</span>` : 'עכשיו'}` : 'הזמן לא נמדד';
   /* 6.1: ביום שעבר מציגים רק אזורים שאומנו. היעדים לפי הגדרות היום, ויום ישן שאומן אחרת נראה כמו כישלון */
   const areas = AREAS.filter(a => counts[a.k] > 0 || (date === today() && minFor(a.k, date) != null));
-  const bar = areas.filter(a => counts[a.k]).map(a => `<i style="flex:${counts[a.k]};background:${a.c}"></i>`).join('');
-  const tiles = areas.map(a => {
-    const c = counts[a.k], mn = minFor(a.k, date), met = mn != null && c >= mn;
-    /* 5.9: קפיצה לתרגילים של האזור באותו דף */
-    const tag = c ? 'button' : 'span';
-    return `<${tag} ${c ? `type="button" data-a="jumpArea" data-k="${a.k}"` : ''} class="hs-a${met ? ' met' : ''}${c ? ' jmp' : ' zero'}" style="--c:${a.c}" aria-label="${a.n}, ${c}${mn != null ? ` מתוך ${mn}` : ''} סטים${c ? '. מעבר לתרגילים' : ''}"><span class="nm"><i></i>${a.n}</span><span class="v"><span class="ltr"><b class="num">${c}</b>${mn != null ? `<small class="num">/${mn}</small>` : ''}</span>${met ? svg(I.check, 15, 3.2) : ''}${c ? `<span class="hs-go">${svg(I.down, 16, 2.6)}</span>` : ''}</span></${tag}>`;
+  /* 6.2: צבע אחד, צהוב. האזורים כרשימה עם פס התקדמות, נגיעה גוללת לתרגילים */
+  const rows = areas.map(a => {
+    const c = counts[a.k], mn = minFor(a.k, date), met = mn != null && c >= mn, w = mn ? Math.min(100, c / mn * 100) : c ? 100 : 0, tag = c ? 'button' : 'span';
+    return `<${tag} ${c ? `type="button" data-a="jumpArea" data-k="${a.k}"` : ''} class="hs-row${met ? ' met' : ''}${c ? '' : ' zero'}" aria-label="${a.n}, ${c}${mn != null ? ` מתוך ${mn}` : ''} סטים${c ? '. מעבר לתרגילים' : ''}"><span class="nm">${a.n}</span><span class="hbar" aria-hidden="true"><i style="width:${w.toFixed(0)}%"></i></span><span class="v"><span class="ltr num">${c}${mn != null ? `/${mn}` : ''}</span>${met ? svg(I.check, 15, 3.2) : ''}</span>${c ? `<span class="go">${svg(I.down, 16, 2.6)}</span>` : '<span class="go"></span>'}</${tag}>`;
   }).join('');
   return `<section class="card hs" aria-label="סיכום האימון">
-    <div class="hs-top">${tpl ? `<span class="tbadge" style="--c:${tplColor(tpl)}">${esc(TPL_SHORT[tpl] || '')}</span>` : ''}<div class="grow"><div class="hs-t">${tpl ? 'אימון ' + esc(TPL_NAME[tpl]) : 'אימון כוח'}</div><div class="hs-r">${range}</div></div>
+    <div class="hs-top">${tpl ? `<span class="tbadge hs-tb">${esc(TPL_SHORT[tpl] || '')}</span>` : ''}<div class="grow"><div class="hs-t">${tpl ? 'אימון ' + esc(TPL_NAME[tpl]) : 'אימון כוח'}</div><div class="hs-r">${range}</div></div>
       ${running ? '<span class="pill warn">פעיל</span>' : `<button type="button" class="hs-ed" data-a="sessFix" data-date="${date}" aria-label="עריכת שעות ההתחלה והסיום">${svg(I.pen, 16, 2.4)}<span>ערוך זמן</span></button>`}</div>
     <div class="hs-st${kc ? ' k4' : ''}"><div>${dur}<span>משך</span></div><div><b class="num">${sets.length}</b><span>סטים</span></div><div><b class="num ltr">${kgTxt(vol)}</b><span>ק״ג נפח</span></div>${kc ? `<div><b class="num ltr">${kc.est ? '≈' : ''}${kc.v}</b><span>קלוריות</span></div>` : ''}</div>
-    ${bar ? `<div class="hs-bar" aria-hidden="true">${bar}</div>` : ''}
-    <div class="hs-ag">${tiles}</div></section>`;
+    ${rows ? `<div class="hs-rows">${rows}</div>` : ''}</section>`;
 }
 function setRow(s, i, top) {
   const rir = rirOn() && s.rir != null ? `<span class="sr-rir"><span class="ltr">RIR ${s.rir}</span></span>` : '', bw = !s.weight;
@@ -4630,6 +4691,7 @@ const swHint = () => `<div class="sw-hint">${svg(I.pen, 16, 2.2)}<span>נגיע�
 function vHistoryDay(date, loading) {
   let h = pageHead(fmtDate(date), { back: `#/history/${ymOf(date)}`, backLabel: `כל ${HE_MONTHS[parseYmd(date).getMonth()]}`, small: true }) + dayNav(date);
   if (loading) return h + '<div class="empty">טוען</div>' + nav('history');
+  h += '<div class="hpage">';
   const sets = sortSets(setsOn(date)), counts = areaCountsOn(date), day = S.days[date] || {}, r = rideOn(date);
   let tpl = sets.length ? dayTpl(date) : null;
   /* אם אף אזור שאומן לא שייך לאימון, לא מציגים שם אימון שמטעה */
@@ -4652,7 +4714,7 @@ function vHistoryDay(date, loading) {
       ${r ? '' : `<a class="btn btn-ghost btn-block" href="#/ride/${date}">${svg(I.bike, 22, 2)}הוסף רכיבה ליום הזה</a>`}</div>
       ${sets.length ? `<div class="dzone"><div class="dz-t">${svg(I.trash, 16, 2.2)}<span>אזור מחיקה</span></div><button class="dz-btn" data-a="delDay" data-date="${date}">מחק את כל הסטים של היום</button><span class="dz-s">תופיע חלונית אישור לפני המחיקה</span></div>` : ''}`;
   }
-  return h + nav('history');
+  return h + '</div>' + nav('history');
 }
 function vHistoryArea(date, area, loading) {
   let h = pageHead(areaName(area), { back: `#/history/${date}`, backLabel: shortDate(date), small: true, sub: fmtDate(date) }) + dayNav(date, area);
