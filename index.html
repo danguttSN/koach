@@ -673,8 +673,8 @@ body.scrolled .navbar{background:rgba(10,10,11,.96)}
 .xs .busy{color:var(--warn);font-weight:700}
 
 /* מכשיר: ערכים מוצעים באפור עד שנוגעים */
-.sinput.ghost{color:var(--faint)}
-.st-r.cur.ghost #curW,.st-r.cur.ghost #curR{color:var(--faint)}
+.sinput.ghost{color:var(--text)}
+.st-r.cur.ghost #curW,.st-r.cur.ghost #curR{color:var(--text)}
 .st-r.cur.ghost{box-shadow:inset 0 0 0 2px rgba(252,193,0,.45)}
 .ghint{font-size:16px;font-weight:700;color:var(--muted);margin-top:-10px;line-height:1.35}
 .sugg{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:0;border-radius:18px;padding:14px 14px 14px 12px;background:var(--accent-tint);color:var(--text);font-size:18px;font-weight:700;line-height:1.3}
@@ -2159,6 +2159,87 @@ button.hs-row:active{background:var(--fill)}
 .spk b .num{font:900 24px/1.1 var(--round);letter-spacing:-.5px;color:var(--text)}
 .spk b small{font-size:13px;font-weight:700;color:var(--muted)}
 .spk .na{font:900 22px var(--round);color:var(--faint)}
+
+/* ===================== 6.8 ===================== */
+/* לואדר */
+.ldr{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none;opacity:0;background:rgba(23,24,28,.35)}
+.ldr.on{animation:ldr .42s ease-out forwards}
+.ldr-m{display:grid;place-items:center;width:76px;height:76px;border-radius:24px;background:var(--accent);color:#16171A;box-shadow:0 0 0 10px rgba(252,193,0,.12),0 14px 40px rgba(252,193,0,.35);transform:rotate(-8deg) scale(.85)}
+.ldr.on .ldr-m{animation:ldrm .42s ease-out forwards}
+@keyframes ldr{0%{opacity:0}18%{opacity:1}62%{opacity:1}100%{opacity:0}}
+@keyframes ldrm{0%{transform:rotate(-14deg) scale(.7)}35%{transform:rotate(-8deg) scale(1.05)}100%{transform:rotate(-8deg) scale(.95)}}
+/* סיור */
+.tut{position:fixed;inset:0;z-index:95;background:radial-gradient(120% 70% at 50% 0%,rgba(252,193,0,.16),rgba(23,24,28,.98) 55%),var(--bg);display:flex;justify-content:center;overflow:auto}
+.tut[hidden]{display:none}
+.tut-in{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--st) + 14px) 24px calc(env(safe-area-inset-bottom,0px) + 22px)}
+.tut-top{align-self:stretch;display:flex;justify-content:flex-start}
+.tut-x{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--surface);color:var(--text);font-size:15px;font-weight:800}
+.tut-art{margin:6vh 0 22px}
+.tut-ic{display:grid;place-items:center;width:132px;height:132px;border-radius:40px;background:var(--accent);color:#16171A;transform:rotate(-8deg);box-shadow:0 0 0 14px rgba(252,193,0,.12),0 20px 50px rgba(252,193,0,.3)}
+.tut-n{font:800 14px var(--round);color:var(--accent);margin-bottom:6px}
+.tut h2{margin:0 0 10px;font-size:30px;font-weight:900;letter-spacing:-.5px}
+.tut p{margin:0;font-size:18px;line-height:1.55;color:var(--muted);font-weight:600;max-width:420px}
+.tut-dots{display:flex;gap:7px;margin:26px 0 20px}
+.tut-dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);transition:width .2s}
+.tut-dots i.on{width:24px;background:var(--accent)}
+.tut-act{display:flex;gap:10px;width:100%;margin-top:auto}
+.tut-act .btn-ghost{flex:0 0 auto;padding-inline:18px}
+.tut-off{margin-top:12px;min-height:44px;border:0;background:none;color:var(--muted);font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* כותרת: מצב שמירה */
+.ab-sync{position:relative;width:44px;height:44px;justify-self:end;display:grid;place-items:center;border-radius:14px;color:var(--faint);text-decoration:none}
+.ab-sync.syncing{color:var(--accent)}
+.ab-sync.syncing svg{animation:abpulse 1.2s ease-in-out infinite}
+.ab-sync.offline,.ab-sync.failed{color:var(--warn)}
+.ab-sync i{position:absolute;top:4px;left:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#16171A;font:900 10.5px/16px var(--round);font-style:normal;text-align:center}
+.ab-sync i:empty{display:none}
+.ab-sync.failed i,.ab-sync.offline i{background:var(--warn)}
+@keyframes abpulse{50%{opacity:.45}}
+.sync{display:none!important}
+/* רישום מהיר בכרטיס היום */
+.tc-add{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:12px;background:rgba(252,193,0,.16);color:var(--accent);flex-shrink:0;cursor:pointer}
+.tc-go{margin-top:12px}
+/* מצב פוקוס במסך המכשיר */
+body.focus .nav{display:none}
+body.focus{--above-nav:calc(env(safe-area-inset-bottom,0px) + 14px)}
+body.focus .tb{bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}
+.scta-sp{height:8px}
+.gtag{display:inline-block;margin-inline-end:8px;padding:2px 9px;border-radius:999px;background:var(--fill);color:var(--muted);font-size:13px;font-weight:800;vertical-align:1px}
+/* דף הבית */
+.home-rep{margin-top:16px}
+.mr-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--accent-tint);color:var(--accent);flex-shrink:0;margin-inline-end:4px}
+.rp-sep{display:flex;align-items:center;gap:10px;margin:34px 4px 0;color:var(--faint);font-size:13px;font-weight:800}
+.rp-sep::before,.rp-sep::after{content:"";flex:1;height:1px;background:var(--sep)}
+/* היסטוריה */
+.rec-l{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.rec-l small{font-size:14px;font-weight:700;color:var(--muted)}
+.rec-b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--surface2);color:var(--accent)}
+.mh-tg{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:right;padding:0;cursor:pointer}
+.mh.fold{padding-block:12px}
+.mh-chv{display:inline-grid;place-items:center;color:var(--faint);flex-shrink:0;transition:transform .2s}
+.mh-chv.up{transform:rotate(180deg)}
+.mh-all{display:flex;justify-content:flex-end;margin:16px 0 -14px}
+#toast.act{display:flex;align-items:center;gap:14px;pointer-events:auto}
+.toast-b{min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:#16171A;font-size:15px;font-weight:900}
+/* מכשירים */
+.mstick{position:sticky;top:calc(var(--hdr) + var(--st));z-index:8;margin:0 -18px;padding:6px 18px 8px;background:var(--bg)}
+.msearch{position:relative;margin-bottom:8px}
+.msearch svg{position:absolute;top:50%;right:14px;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+.msearch .input{padding-inline-start:44px;min-height:48px}
+.mstick .chips{margin:0}
+.lrow[hidden],.msec[hidden]{display:none!important}
+@media (max-width:420px){.sinput{font-size:min(64px,13.5vw)!important;letter-spacing:-1.5px}}
+/* רכיבה */
+.rsave{position:sticky;bottom:calc(var(--above-nav) + 6px);z-index:8;padding-top:6px}
+.rsave .btn{box-shadow:0 8px 24px rgba(0,0,0,.45)}
+/* תפריט */
+.dr-g{margin:14px 10px 4px;font-size:12.5px;font-weight:800;color:var(--faint);letter-spacing:.2px}
+.dr-g:first-child{margin-top:4px}
+.dr-btn{width:100%;border:0;background:none;font:inherit;text-align:right;cursor:pointer;margin-top:10px}
+/* פרטים קטנים */
+.cpoff,.xtag{font-size:13px!important}
+.ms-sep small{font-size:12px}
+.mstrip .ms .mn{font-size:12.5px}
+.pill.apill{min-height:44px;padding-inline:14px}
 </style>
 </head>
 <body>
@@ -2213,7 +2294,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '6.7';
+const APP_VERSION = '6.8';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -2322,6 +2403,7 @@ const I = {
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
   swap:'<path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+  report:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 16v-3"/><path d="M12 16V9"/><path d="M15 16v-5"/>',
   moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   flame:'<path d="M12 3c.8 3 5 5.2 5 10.2A5 5 0 0 1 7 13.2c0-2 .9-3.5 2-4.6.2 1.8 1 2.9 2.2 3.2-.4-3.1-.2-5.9.8-8.8z"/>'
 };
@@ -2526,11 +2608,14 @@ function updateSync() {
   const show = (cls, txt) => { el.hidden = false; el.className = 'sync ' + cls; el.textContent = txt; };
   clearTimeout(syncHideT);
   if (!S.user) { el.hidden = true; return; }
-  if (!navigator.onLine) show('offline', n ? `לא מחובר, ${n === 1 ? 'פעולה אחת ממתינה' : n + ' ממתינות'}` : 'לא מחובר');
-  else if (n) show('syncing', n === 1 ? 'שומר פעולה אחת' : `שומר ${n} פעולות`);
-  else if (f) show('failed', f === 1 ? 'פעולה אחת לא נשמרה' : `${f} פעולות לא נשמרו`);
-  else if (Date.now() - S.syncedFlash < 1800) { show('ok', 'נשמר'); syncHideT = setTimeout(updateSync, 1900); }
-  else el.hidden = true;
+  /* 6.8: מצב השמירה הוא אייקון ענן קטן בכותרת, בלי הודעה שמכסה את המסך */
+  el.hidden = true;
+  const ic = document.getElementById('abSync');
+  if (ic) {
+    const st = !navigator.onLine ? ['offline', n ? `לא מחובר, ${n} ממתינות לשליחה` : 'לא מחובר'] : n ? ['syncing', n === 1 ? 'שומר פעולה אחת' : `שומר ${n} פעולות`] : f ? ['failed', `${f} פעולות לא נשמרו, נגיעה לפרטים`] : ['ok', 'הכל נשמר'];
+    ic.className = 'ab-sync ' + st[0]; ic.setAttribute('aria-label', st[1]); ic.title = st[1];
+    const b = ic.querySelector('i'); if (b) b.textContent = n && st[0] !== 'ok' ? (n > 9 ? '9+' : String(n)) : '';
+  }
   if (S.route?.name === 'settings') { const b = $('#syncbox'); if (b) b.outerHTML = syncBox(); }
 }
 function syncBox() {
@@ -3302,7 +3387,12 @@ function healthNote() {
 
 /* ---------- ui primitives ---------- */
 let toastT = null;
+function toastAct(msg, label, act, ms = 6000) {
+  const el = $('#toast'); el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="toast-b" data-a="${act}">${esc(label)}</button>`; el.classList.add('show', 'act');
+  clearTimeout(toastT); toastT = setTimeout(() => { el.classList.remove('show', 'act'); }, ms);
+}
 function toast(msg, ms = 2600) {
+  $('#toast').classList.remove('act');
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
 }
@@ -3335,7 +3425,7 @@ function appBar() {
   return `<div class="appbar"><div class="ab-in">
     <button type="button" class="ab-menu" data-a="menu" aria-label="תפריט" aria-haspopup="dialog" aria-expanded="false">${svg(I.menu, 26, 2.4)}</button>
     <a class="ab-logo" href="#/" aria-label="כוח, מסך הבית"><span class="ab-mark">${svg(I.dumbbell, 22, 2.8)}</span><span class="ab-word">כוח</span></a>
-    <button type="button" class="ab-add" data-a="quickAdd" aria-label="רישום מהיר: חלבון, שקילה, רכיבה" aria-haspopup="dialog">${svg(I.plus, 24, 2.8)}</button></div></div>`;
+    <a class="ab-sync" id="abSync" href="#/settings" aria-label="מצב השמירה">${svg(I.cloud, 24, 2.2)}<i></i></a></div></div>`;
 }
 function pageHead(title, opts = {}) {
   const back = opts.back ? `<a class="nb-back" href="${opts.back}">${svg(I.back, 24, 2.6)}<span>${opts.backLabel || 'חזרה'}</span></a>` : '';
@@ -4070,6 +4160,12 @@ function vReport() {
     ${row('וואט ממוצע', w1 ? `<span class="num">${Math.round(w1)}</span>` : '-', w1 && w0 ? `${ltr((w1 >= w0 ? '+' : '') + Math.round(w1 - w0))} מול השבוע שלפני` : '')}
     ${tests.length ? row('דופק מול הרגיל באותם וואטים', `<span class="ltr num">${(d => (d >= 0 ? '+' : '') + d)(Math.round(tests.reduce((a, x) => a + x.d, 0) / tests.length))}</span>`, 'פלוס אומר עייפות, מינוס אומר שהכושר משתפר') : ''}
     ${eff.length ? row('וואט לכל פעימה', `<span class="ltr num">${(eff.reduce((a, b) => a + b, 0) / eff.length).toFixed(2)}</span>`, 'יעילות אירובית, ככל שעולה יותר טוב') : ''}</section>`;
+  /* 6.8: הגרפים שעברו מדף הבית */
+  const hc2 = heartCard();
+  h += `<div class="rp-sep"><span>מדדים וגרפים</span></div><div class="section-title"><span>מדדים</span><small>מול שבוע קודם</small></div>${dashKpis()}`;
+  if (hc2) h += `<div class="section-title"><span>דופק באימון</span><a href="#/heart">דופק בכל האימונים</a></div>${hc2}`;
+  h += dashTrend() + dashAreas() + dashHeat();
+  h += `<a class="card more-link" href="#/insights" style="margin-top:14px"><span class="grow"><b>עוד נתונים ומגמות</b><small>סטים לפי יום, ספינינג, מאמץ לפי אזור ומכשירים</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   if (coachOn()) h += `<button type="button" class="btn btn-primary btn-big btn-block" style="margin-top:18px" data-a="reportAsk">${svg(I.chat, 22, 2.2)}מה לשנות בשבוע הבא?</button><div class="sub sm" style="text-align:center;margin-top:8px">המאמן מקבל את הדוח ומציע שינוי אחד או שניים</div>`;
   return h + nav('home');
 }
@@ -4142,7 +4238,7 @@ function dashToday() {
       <span class="dta-cta">${rd ? `${svg(I.pen, 14, 2.4)}עריכת הרכיבה` : `${svg(I.plus, 15, 2.8)}תעד רכיבה`}</span></a>`;
   const kcal = kT ? `<a class="dta-k" href="${kcalProfile(t) ? '#/heart' : '#/body'}">${svg(I.flame, 18, 2.4)}<span class="grow">קלוריות באימונים היום</span><b class="ltr num">${est ? '≈' : ''}${kT.toLocaleString('en-US')}</b></a>` : '';
   const tplPill = tpl ? `<span class="st-pill">אימון ${esc(TPL_NAME[tpl])}</span>` : '<span class="st-pill">מנוחה</span>';
-  return `<section class="card dtoday tcard" aria-label="היום"><div class="tc-h"><span class="tc-k">${todayLbl()}</span>${tplPill}</div>${ovr}<div class="dta-g">${strength}${spin}</div>${kcal}</section>`;
+  return `<section class="card dtoday tcard" aria-label="היום"><div class="tc-h"><span class="tc-k">${todayLbl()}</span><span class="row" style="gap:8px">${tplPill}${qaBtn()}</span></div>${ovr}<div class="dta-g">${strength}${spin}</div>${kcal}${live && !sDone ? `<a class="btn btn-primary btn-big btn-block tc-go" href="#/workout">${svg(I.play, 22, 2.4)}המשך באימון</a>` : ''}</section>`;
 }
 /* 6.2: היום, בלי אימון שנרשם: כרטיס טיפוגרפי. מנוחה מראה מה הבא, אימון מראה מה מחכה */
 function nextTrain(t) { for (let i = 1; i <= 7; i++) { const d = addDays(t, i), tp = templateFor(d); if (tp) return { d, tp }; } return null; }
@@ -4151,18 +4247,19 @@ function estMin() {
     .map(([, x]) => (Date.parse(x.finished_at) - Date.parse(x.started_at)) / 60000).filter(m => m > 15 && m < 240);
   return l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length / 5) * 5 : null;
 }
+const qaBtn = () => `<button type="button" class="tc-add" data-a="quickAdd" aria-label="רישום מהיר: חלבון, שקילה, רכיבה">${svg(I.plus, 20, 2.8)}</button>`;
 const todayLbl = () => { const d = new Date(); return `היום, ${DAY_NAMES[d.getDay()]} ${d.getDate()} ב${HE_MONTHS[d.getMonth()]}`; };
 function dashRest() {
   const t = today(), nx = nextTrain(t), sp = spinTarget(t);
   const when = nx ? (nx.d === addDays(t, 1) ? 'מחר' : `ביום ${DAY_NAMES[parseYmd(nx.d).getDay()]}`) : '';
-  return `<section class="card dplan tcard" aria-label="היום, מנוחה"><div class="tc-h"><span class="tc-k">${todayLbl()}</span></div>
+  return `<section class="card dplan tcard" aria-label="היום, מנוחה"><div class="tc-h"><span class="tc-k">${todayLbl()}</span>${qaBtn()}</div>
     <div class="dp-h"><b>יום מנוחה</b><span>לפי החלוקה השבועית</span></div>
     <div class="dp-meta">${nx ? `<span><small>האימון הבא</small><b>${when}, אימון ${esc(TPL_NAME[nx.tp])}</b></span>` : ''}<span><small>ספינינג היום</small><b>יעד ${sp.min} דקות</b></span></div>
     <div class="dp-act"><a class="dp-b" href="#/ride/${t}">תיעוד רכיבה</a><a class="dp-b" href="#/workout">אימון בכל זאת</a></div></section>`;
 }
 function dashPlan(t, tpl, ovr) {
   const plan = AREAS.reduce((x, a) => x + (minFor(a.k, t) || 0), 0), em = estMin(), sp = spinTarget(t);
-  return `<section class="card dplan tcard" aria-label="היום, אימון ${esc(TPL_NAME[tpl])}"><div class="tc-h"><span class="tc-k">${todayLbl()}</span></div>${ovr}
+  return `<section class="card dplan tcard" aria-label="היום, אימון ${esc(TPL_NAME[tpl])}"><div class="tc-h"><span class="tc-k">${todayLbl()}</span>${qaBtn()}</div>${ovr}
     <div class="dp-h"><b>אימון ${esc(TPL_NAME[tpl])}</b><span>${tpl !== 'F' ? TEMPLATES[tpl].map(areaName).join(', ') : 'אימון חופשי'}</span></div>
     <div class="dp-meta">${plan ? `<span><small>יעד</small><b><span class="num">${plan}</span> סטים</b></span>` : ''}${em ? `<span><small>משך משוער</small><b>כ <span class="num">${em}</span> דקות</b></span>` : ''}<span><small>ספינינג</small><b><span class="num">${sp.min}</span> דקות</b></span></div>
     <div class="dp-act"><a class="btn btn-primary dp-go" href="#/workout">${svg(I.play, 22, 2.4)}התחל אימון</a><a class="dp-b" href="#/ride/${t}">תיעוד רכיבה</a></div></section>`;
@@ -4260,14 +4357,9 @@ function vToday() {
   }
   const t0 = today(), w0 = weekStartOf(t0), hc = heartCard();
   h += dashToday();
-  /* 6.5: הסדר: היום, מדדים, השבוע, דופק, גוף ותזונה, ושאר הגרפים. בדסקטופ בזוגות */
-  h += `<div class="dgrid"><div class="dcell"><div class="section-title"><span>מדדים</span><a href="#/report">דוח שבועי</a></div>${dashKpis()}</div>
-    <div class="dcell"><div class="section-title"><span>השבוע</span><small>${shortDate(w0)} עד ${shortDate(addDays(w0, 6))}</small></div>${dashHero()}</div></div>`;
-  h += `<div class="dgrid"><div class="dcell">${hc ? `<div class="section-title"><span>דופק באימון</span><a href="#/heart">דופק בכל האימונים</a></div>${hc}` : ''}</div><div class="dcell">${dashBody()}</div></div>`;
-  h += dashTrend();
-  h += dashAreas();
-  h += dashHeat();
-  h += `<a class="card more-link" href="#/insights"><span class="grow"><b>עוד נתונים ומגמות</b><small>סטים לפי יום, ספינינג, מאמץ לפי אזור ומכשירים שעלו במשקל</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
+  /* 6.8: דף הבית קצר: היום, השבוע, גוף ותזונה, וקישור אחד לכל המדדים והגרפים בדוח */
+  h += `<div class="dgrid"><div class="dcell"><div class="section-title"><span>השבוע</span><small>${shortDate(w0)} עד ${shortDate(addDays(w0, 6))}</small></div>${dashHero()}</div><div class="dcell">${dashBody()}</div></div>`;
+  h += `<a class="card more-link home-rep" href="#/report"><span class="mr-ic">${svg(I.report, 24, 2.2)}</span><span class="grow"><b>כל המדדים והגרפים</b><small>הדוח השבועי: מדדים, דופק, 8 שבועות, אזורים ועקביות</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   return h + nav('home');
 }
 function machineRow(m, t) {
@@ -4649,7 +4741,7 @@ function vMachine(id) {
   const rg = rangeOf(m), rt = rirTgtOf(m), ro = rirOn();
   const thumbBtn = photoUrl(m) ? `<button type="button" class="mthumb" data-a="photoZoom" data-id="${id}" aria-label="הגדלת תמונת המכשיר">${photoHtml(m)}<span>${svg(I.plus, 12, 3)}</span></button>` : '';
   let h = pageHead(esc(m.name), { back: '#/workout', backLabel: 'אימון', small: true, titleEnd: thumbBtn,
-    end: `<a class="pill neutral" style="text-decoration:none" href="#/workout/${m.area}" aria-label="${areaName(m.area)}, ${c} מתוך ${min}"><span class="dot" style="background:${areaColor(m.area)}"></span>${areaName(m.area)} <span class="ltr num">${c}/${min}</span></a>` });
+    end: `<a class="pill neutral apill" style="text-decoration:none" href="#/workout/${m.area}" aria-label="${areaName(m.area)}, ${c} מתוך ${min}"><span class="dot" style="background:${areaColor(m.area)}"></span>${areaName(m.area)} <span class="ltr num">${c}/${min}</span></a>` });
   h += machineStrip(m, t);
   const rowsN = Math.max(pl, ts.length + 1), ps = prev ? prev.sets : [];
   const pv = i => ps[i] ? `${fmtW(ps[i].weight)}×${ps[i].reps}` : '';
@@ -4684,7 +4776,7 @@ function vMachine(id) {
   h += `<section class="card setcard" aria-label="סט ${ts.length + 1}">
     ${u ? `<div class="undo" role="status"><span>סט ${u.n} נשמר: <span class="ltr num">${fmtW(u.w)}×${u.r}</span></span><button type="button" data-a="undoSet">בטל</button></div>` : ''}
     <div class="sc-head"><span class="h3">סט ${ts.length + 1}</span><span class="sub sm">${doneM ? 'סט נוסף מעבר לתוכנית' : `מתוך ${pl}`}</span></div>
-    ${ts.length === 0 && !d.touched ? `<div class="ghint">${prev ? 'באפור: מהפעם הקודמת.' : 'באפור: משקל הפתיחה.'} נשמר רק בלחיצה על בוצע.</div>` : ''}
+    ${ts.length === 0 && !d.touched ? `<div class="ghint"><span class="gtag">${prev ? 'מהפעם הקודמת' : 'משקל פתיחה'}</span>נשמר רק בלחיצה על בוצע</div>` : ''}
     ${coachAdjHtml(d)}
     ${showSg ? `<button type="button" class="sugg" data-a="useSugg" data-id="${id}" data-w="${sg.w}"><span class="grow"><span class="sg-t">נסה היום <b class="ltr">${fmtW(sg.w)}</b> ק״ג</span><span class="sg-s">בפעם הקודמת ${sg.top} חזרות בכל הסטים${sg.rg ? ', הקצה העליון של הטווח' : ''}</span></span><span class="sg-btn">השתמש</span></button>` : ''}
     ${stepper('dw', 'משקל, ק״ג', d.w, m.weight_step, { draft: 'w', ghost: !d.touched })}
@@ -4693,7 +4785,7 @@ function vMachine(id) {
     ${coachPainRow(d)}
     ${last ? `<button class="btn btn-tinted btn-block" data-a="repeatSet" data-id="${id}">חזור על הסט ${ltr(fmtW(last.weight) + ' × ' + last.reps)}</button>` : ''}
     ${S.settings.autoTimer === false && ts.length && !S.timer ? `<button class="btn btn-ghost btn-block" data-a="restNow" data-id="${id}">${svg(I.timer, 22, 2.2)}התחל מנוחה</button>` : ''}
-    ${doneM ? `<button class="btn btn-ghost btn-block" data-a="saveSet" data-id="${id}">${svg(I.plus, 22, 2.6)}רשום סט נוסף</button>` : `<div class="scta"><button class="btn btn-primary btn-big btn-block" data-a="saveSet" data-id="${id}">${svg(I.check, 26, 3)}בוצע</button></div>`}</section>`;
+    ${doneM ? `<button class="btn btn-ghost btn-block" data-a="saveSet" data-id="${id}">${svg(I.plus, 22, 2.6)}רשום סט נוסף</button>` : S.timer ? '<div class="scta-sp" aria-hidden="true"></div>' : `<div class="scta"><button class="btn btn-primary btn-big btn-block" data-a="saveSet" data-id="${id}">${svg(I.check, 26, 3)}בוצע</button></div>`}</section>`;
   h += tb;
   h += e1Card(m);
   h += infoTabs(m, d);
@@ -4734,10 +4826,24 @@ function vSets() {
   return h + nav('today');
 }
 
+/* 6.8: במקום פתיחה וקפיצה, מה עשית בפעם האחרונה */
+function lastTxt(m) {
+  const l = S.sets.filter(x => x.machine_id === m.id); if (!l.length) return 'עוד לא בוצע';
+  const d = l.reduce((a, x) => x.workout_date > a ? x.workout_date : a, ''), ds = l.filter(x => x.workout_date === d);
+  const b = ds.reduce((a, x) => (x.weight > a.weight || (x.weight === a.weight && x.reps > a.reps) ? x : a), ds[0]);
+  return `בפעם האחרונה ${b.weight ? `<span class="ltr num">${fmtW(b.weight)}</span> ק״ג × ` : 'משקל גוף × '}<span class="num">${b.reps}</span>, ${relDay(d)}`;
+}
+function filterMachines(q) {
+  q = (q || '').trim().toLowerCase(); S.msq = q;
+  let any = false;
+  document.querySelectorAll('.msec').forEach(sec => { let n = 0; sec.querySelectorAll('.lrow[data-n]').forEach(r => { const ok = !q || r.dataset.n.includes(q); r.hidden = !ok; if (ok) n++; }); sec.hidden = !n; if (n) any = true; });
+  const e = document.querySelector('.msq-none'); if (e) e.hidden = any || !q;
+}
 function vMachines() {
   const f = S.mfilter, ro = !!S.reorder;
   let h = pageHead('מכשירים', { sub: `${S.machines.filter(m => !m.archived).length} מכשירים`, titleEnd: `<a class="tswap" href="#/edit/new/${f === 'all' ? '' : f}" aria-label="הוסף מכשיר">${svg(I.plus, 18, 2.8)}<span>מכשיר חדש</span></a>` });
-  h += `<div class="chips">${[['all', 'הכל'], ...AREAS.map(a => [a.k, a.n])].map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="mfilter" data-k="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div>`;
+  h += `<div class="mstick"><div class="msearch">${svg(I.target, 18, 2.2)}<input class="input" id="msq" type="search" placeholder="חיפוש מכשיר" aria-label="חיפוש מכשיר" autocomplete="off" value="${esc(S.msq || '')}"></div>
+    <div class="chips">${[['all', 'הכל'], ...AREAS.map(a => [a.k, a.n])].map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="mfilter" data-k="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div></div>`;
   const active = S.machines.filter(m => !m.archived && (f === 'all' || m.area === f));
   if (!active.length) {
     h += `<div class="empty">${S.machines.length ? 'אין מכשירים באזור הזה.' : 'עוד אין מכשירים. מתחילים מהמכשיר הראשון.'}</div>`;
@@ -4748,14 +4854,15 @@ function vMachines() {
   AREAS.forEach(a => {
     const list = sortMachines(active.filter(m => m.area === a.k));
     if (!list.length) return;
-    h += `<div class="section-title"><span class="row" style="gap:8px"><span class="dot" style="background:${a.c}"></span>${a.n}</span><span class="sub">${list.length}</span></div><div class="list">`;
+    h += `<div class="msec"><div class="section-title"><span class="row" style="gap:8px"><span class="dot" style="background:${a.c}"></span>${a.n}</span><span class="sub">${list.length}</span></div><div class="list">`;
     h += list.map((m, i) => ro
       ? `<div class="lrow ro"><div class="thumb">${photoHtml(m)}</div><div class="grow"><div class="t">${esc(m.name)}</div></div>
         ${list.length > 1 ? `<div class="robtn"><button type="button" class="${i === 0 ? 'hid' : ''}" data-a="mvM" data-id="${m.id}" data-d="-1" aria-label="הזז את ${esc(m.name)} למעלה" ${i === 0 ? 'tabindex="-1"' : ''}>${svg(I.chup, 24, 2.6)}</button><button type="button" class="${i === list.length - 1 ? 'hid' : ''}" data-a="mvM" data-id="${m.id}" data-d="1" aria-label="הזז את ${esc(m.name)} למטה" ${i === list.length - 1 ? 'tabindex="-1"' : ''}>${svg(I.down, 24, 2.6)}</button></div>` : ''}</div>`
-      : `<a class="lrow" href="#/edit/${m.id}"><div class="thumb">${photoHtml(m)}</div>
-      <div class="grow"><div class="t">${esc(m.name)}</div><div class="sub sm">פתיחה ${ltr(fmtW(m.min_weight))} ק״ג, קפיצה ${ltr(fmtW(m.weight_step))}, ${setsTxt(m.default_sets)}${rangeOf(m) ? `, ${ltr(rangeOf(m).lo)} עד ${ltr(rangeOf(m).hi)} חזרות` : ''}</div></div>
-      <span class="chev">${svg(I.fwd, 20)}</span></a>`).join('') + '</div>';
+      : `<a class="lrow" href="#/edit/${m.id}" data-n="${esc(m.name.toLowerCase())}"><div class="thumb">${photoHtml(m)}</div>
+      <div class="grow"><div class="t">${esc(m.name)}</div><div class="sub sm">${lastTxt(m)}</div></div>
+      <span class="chev">${svg(I.fwd, 20)}</span></a>`).join('') + '</div></div>';
   });
+  h += '<div class="empty msq-none" hidden>לא נמצא מכשיר בשם הזה</div>';
   const arch = S.machines.filter(m => m.archived);
   if (arch.length && !ro) {
     h += `<button class="link" style="margin-top:12px" data-a="toggleArch">${S.showArchived ? 'הסתר' : 'הצג'} מכשירים בארכיון ${ltr('(' + arch.length + ')')}</button>`;
@@ -4951,6 +5058,10 @@ function vMonth(ym) {
         return `<a class="hl-r${isT ? ' td' : ''}" href="#/history/${d}" aria-label="${fmtDate(d)}"><span class="d"><b>${isT ? 'היום' : `${DAY_LETTERS[pd.getDay()]} <span class="ltr">${shortDate(d)}</span>`}</b></span><span class="tp">${tp}</span><span class="n num">${x.n || '<span class="na">-</span>'}</span><span class="n num">${sp}</span></a>`;
       }).join('')}</section>`;
   } else if (S.monthLoaded[ym] !== 'err') h += `<div class="empty">אין אימונים רשומים בחודש הזה.</div>`;
+  /* 6.8: גם בתחילת חודש רואים את האימונים האחרונים */
+  const rec = dataDates().filter(d => d <= t).slice(-8).reverse();
+  if (rec.length) h += `<div class="section-title"><span>אימונים אחרונים</span></div><section class="card rp">${rec.map(d => { const n = setsOn(d).length, tp = n ? dayTpl(d) : null, rd = rideOn(d);
+    return `<a class="rp-m" href="#/history/${d}"><span class="rec-l"><b>${d === today() ? 'היום' : d === addDays(today(), -1) ? 'אתמול' : `${DAY_LETTERS[parseYmd(d).getDay()]}, <span class="ltr num">${shortDate(d)}</span>`}</b>${tp ? `<small>אימון ${esc(TPL_NAME[tp] || '')}</small>` : ''}</span><span class="row" style="gap:8px;color:var(--muted);font-weight:700">${n ? `<span class="num">${n}</span> סטים` : ''}${rd ? `<span class="rec-b">${svg(I.bike, 16, 2.2)}</span>` : ''}${svg(I.fwd, 18, 2.4)}</span></a>`; }).join('')}</section>`;
   h += `<a class="card more-link" href="#/heart" style="margin-top:16px"><span class="grow"><b>דופק בכל האימונים</b><small>ממוצע, שיא וגרף לכל אימון כוח ורכיבה</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   return h + nav('history');
 }
@@ -4997,7 +5108,7 @@ function setRow(s, i, top) {
       <span class="sr-n num">${i + 1}</span><span class="sr-v">${bw ? '<span class="sr-bw">משקל גוף</span>' : `<b class="num ltr">${fmtW(s.weight)}</b><small>ק״ג</small>`}</span><span class="sr-v"><b class="num ltr">${s.reps}</b><small>חזרות</small></span><span class="sr-x">${s.is_pr ? `<span class="sr-prp">${svg(I.trophy, 14, 2.4)}שיא</span>` : ''}${rir}</span></button>
     <span class="sr-hov"><button type="button" data-a="editSet" data-id="${s.id}" aria-label="עריכת סט ${i + 1}">${svg(I.pen, 17, 2.4)}</button><button type="button" class="sw-del" data-a="swDel" data-id="${s.id}" aria-label="מחיקת סט ${i + 1}">${svg(I.trash, 17, 2.4)}<span class="sr-hl"></span></button></span></div>`;
 }
-function machHistCard(m, ms, date) {
+function machHistCard(m, ms, date, fold) {
   const top = Math.max(...ms.map(x => x.weight)), vol = ms.reduce((a, x) => a + x.weight * x.reps, 0), p = prevSession(m.id, date);
   const bw = top === 0, reps = ms.reduce((a, x) => a + x.reps, 0);
   let delta = '';
@@ -5010,7 +5121,11 @@ function machHistCard(m, ms, date) {
     delta = d > 0 ? `<span class="mh-d up" title="מול ${shortDate(p.date)}">${svg(I.up, 14, 2.6)}<span class="ltr num">+${fmtW(d)}</span> ק״ג</span>`
       : d < 0 ? `<span class="mh-d down" title="מול ${shortDate(p.date)}"><span class="ltr num">${fmtW(d)}</span> ק״ג</span>` : `<span class="mh-d">כמו קודם</span>`;
   }
-  return `<section class="card mh"><div class="mh-top"><div class="thumb">${photoHtml(m, 20)}</div><div class="grow"><div class="mh-n">${esc(m.name)}</div><div class="mh-s">${bw ? `${setsTxt(ms.length)}, משקל גוף · סה״כ <span class="num">${reps}</span> חזרות` : `${setsTxt(ms.length)}, נפח <span class="ltr num">${kgTxt(vol)}</span> ק״ג`}</div></div>${delta}</div>
+  const key = date + '|' + m.id, open = !fold || (S.mhOpen && S.mhOpen[key]);
+  const best = ms.reduce((a, x) => (x.weight > a.weight || (x.weight === a.weight && x.reps > a.reps) ? x : a), ms[0]);
+  const sub = bw ? `${setsTxt(ms.length)}, משקל גוף · סה״כ <span class="num">${reps}</span> חזרות` : `${setsTxt(ms.length)}, הכבד <span class="ltr num">${fmtW(best.weight)}×${best.reps}</span>`;
+  if (!open) return `<section class="card mh fold"><button type="button" class="mh-top mh-tg" data-a="mhT" data-k="${key}" aria-expanded="false"><div class="thumb">${photoHtml(m, 20)}</div><div class="grow"><div class="mh-n">${esc(m.name)}</div><div class="mh-s">${sub}</div></div>${delta}<span class="mh-chv">${svg(I.down, 20, 2.4)}</span></button></section>`;
+  return `<section class="card mh"><${fold ? `button type="button" class="mh-top mh-tg" data-a="mhT" data-k="${key}" aria-expanded="true"` : 'div class="mh-top"'}><div class="thumb">${photoHtml(m, 20)}</div><div class="grow"><div class="mh-n">${esc(m.name)}</div><div class="mh-s">${bw ? `${setsTxt(ms.length)}, משקל גוף · סה״כ <span class="num">${reps}</span> חזרות` : `${setsTxt(ms.length)}, נפח <span class="ltr num">${kgTxt(vol)}</span> ק״ג`}</div></div>${delta}${fold ? `<span class="mh-chv up">${svg(I.down, 20, 2.4)}</span></button>` : '</div>'}
     <div class="sr-h" aria-hidden="true"><span>סט</span><span>משקל</span><span>חזרות</span><span></span></div>
     <div class="sr-l">${ms.map((x, i) => setRow(x, i, bw ? null : top)).join('')}</div>
     <button type="button" class="sr-add" data-a="addSet" data-date="${date}" data-m="${m.id}">${svg(I.plus, 20, 2.8)}הוספת סט</button></section>`;
@@ -5050,8 +5165,9 @@ function vHistoryDay(date, loading) {
     const c = counts[a.k], min = minFor(a.k, date), as = sets.filter(s => machineById(s.machine_id)?.area === a.k);
     const badge = min == null ? `<span class="pill neutral"><span class="ltr num">${c}</span></span>`
       : c >= min ? `<span class="pill ok">${svg(I.check, 14, 3)}<span class="ltr num">${c}/${min}</span></span>` : `<span class="pill warn"><span class="ltr num">${c}/${min}</span></span>`;
+    if (!ai) { const allOpen = sets.every(x => S.mhOpen && S.mhOpen[date + '|' + x.machine_id]); h += `<div class="mh-all"><button type="button" class="link" data-a="mhAll" data-date="${date}" data-on="${allOpen ? '1' : '0'}">${allOpen ? 'לסגור את כל התרגילים' : 'לפתוח את כל התרגילים'}</button></div>`; }
     h += `<div class="section-title" id="ha-${a.k}"><span class="row" style="gap:8px"><span class="dot" style="background:${a.c}"></span>${a.n}</span><span class="row" style="gap:8px">${badge}<a class="ha-more" href="#/history/${date}/${a.k}" aria-label="פירוט ${a.n}">${svg(I.fwd, 18, 2.6)}</a></span></div>${ai ? '' : swHint()}<div class="stack-sm hlist">`;
-    h += [...new Set(as.map(s => s.machine_id))].map(id => machHistCard(machineById(id), as.filter(s => s.machine_id === id), date)).join('') + '</div>';
+    h += [...new Set(as.map(s => s.machine_id))].map(id => machHistCard(machineById(id), as.filter(s => s.machine_id === id), date, true)).join('') + '</div>';
   });
   if (!trained.length && !r) h += `<div class="empty">לא נרשם אימון ביום הזה.</div>`;
   if (date <= today()) {
@@ -5098,16 +5214,16 @@ function vRide(date) {
   let h = pageHead('ספינינג', { back: date === today() ? '#/workout' : '#/history/' + date, backLabel: date === today() ? 'אימון' : shortDate(date), sub: fmtDate(date) });
   h += spinTgtCard(date) + rideTimerCard(date) + rideHrNote(date);
   h += `<div class="stack">
-    ${r ? '' : `<div class="sub sm">${p ? 'הערכים באפור הם מהרכיבה הקודמת. ממלאים רק מה שהשתנה, שדה ריק יישמר כמו בפעם הקודמת.' : 'ממלאים את הנתונים מהצג של האופניים.'}</div>`}
+    ${r ? '' : `<div class="sub sm">${p ? '<span class="gtag">מהרכיבה הקודמת</span>משנים רק את מה שהשתנה ושומרים.' : 'ממלאים את הנתונים מהצג של האופניים.'}</div>`}
     <div class="field"><span class="flabel">זמן</span><div class="grid2">
-      <div class="field"><label for="rmin" class="sub sm">דקות</label><input class="input big-input num" id="rmin" inputmode="numeric" dir="ltr" value="${runDur(date) != null ? Math.floor(runDur(date) / 60) : r ? Math.floor(r.duration_sec / 60) : ''}" placeholder="${pm}"></div>
-      <div class="field"><label for="rsec" class="sub sm">שניות</label><input class="input big-input num" id="rsec" inputmode="numeric" dir="ltr" value="${runDur(date) != null ? pad(runDur(date) % 60) : r ? pad(r.duration_sec % 60) : ''}" placeholder="${pad(ps)}"></div></div></div>
+      <div class="field"><label for="rmin" class="sub sm">דקות</label><input class="input big-input num" id="rmin" inputmode="numeric" dir="ltr" value="${runDur(date) != null ? Math.floor(runDur(date) / 60) : r ? Math.floor(r.duration_sec / 60) : p ? pm : ''}" placeholder="${pm}"></div>
+      <div class="field"><label for="rsec" class="sub sm">שניות</label><input class="input big-input num" id="rsec" inputmode="numeric" dir="ltr" value="${runDur(date) != null ? pad(runDur(date) % 60) : r ? pad(r.duration_sec % 60) : p ? pad(ps) : ''}" placeholder="${pad(ps)}"></div></div></div>
     <div class="grid2">
-      <div class="field"><label for="rdist">מרחק, ק״מ</label><input class="input big-input num" id="rdist" inputmode="decimal" dir="ltr" value="${r ? val(r.distance_km) : ''}" placeholder="${ph(p?.distance_km, '0')}"></div>
-      <div class="field"><label for="rcal">קלוריות, לפי המכשיר</label><input class="input big-input num" id="rcal" inputmode="numeric" dir="ltr" value="${r ? val(r.calories) : ''}" placeholder="${ph(p?.calories, '0')}"></div></div>
+      <div class="field"><label for="rdist">מרחק, ק״מ</label><input class="input big-input num" id="rdist" inputmode="decimal" dir="ltr" value="${r ? val(r.distance_km) : p ? val(p.distance_km) : ''}" placeholder="0"></div>
+      <div class="field"><label for="rcal">קלוריות, לפי המכשיר</label><input class="input big-input num" id="rcal" inputmode="numeric" dir="ltr" value="${r ? val(r.calories) : p ? val(p.calories) : ''}" placeholder="0"></div></div>
     <div class="grid2">
       <div class="field"><label for="rwatt">וואט ממוצע, רשות</label><input class="input big-input num" id="rwatt" inputmode="numeric" dir="ltr" value="${r && !r.watts_estimated ? val(r.avg_watts) : ''}" placeholder="אוטומטי"><div class="sub sm" id="west"></div></div>
-      <div class="field"><label for="rbike">רמת קושי, רשות</label><input class="input big-input num" id="rbike" inputmode="numeric" dir="ltr" value="${r ? val(r.bike_no) : ''}" placeholder="${ph(p?.bike_no, '')}"></div></div>
+      <div class="field"><label for="rbike">רמת קושי, רשות</label><input class="input big-input num" id="rbike" inputmode="numeric" dir="ltr" value="${r ? val(r.bike_no) : p ? val(p.bike_no) : ''}"></div></div>
     ${rideTypeField(r, p)}
     <details class="more card" ${r && (r.avg_hr || r.max_hr || r.watch_kcal) ? 'open' : ''}><summary>${svg(I.watch, 22)}<span class="grow">נתוני שעון, רשות</span>${svg(I.down, 20)}</summary>
       <div class="grid3" style="margin-top:6px">
@@ -5116,10 +5232,14 @@ function vRide(date) {
         <div class="field"><label for="rwk" class="sub sm">קלוריות שעון</label><input class="input num" id="rwk" inputmode="numeric" dir="ltr" value="${r ? val(r.watch_kcal) : ''}"></div></div>
       <div class="sub sm" style="margin-top:8px">מהאימון באפליקציית Zepp</div></details>
     ${rideFeelField(r)}
-    <button class="btn btn-primary btn-big btn-block" data-a="saveRide" data-date="${date}">שמור רכיבה</button>
+    ${(() => { const R = S.rideRun && S.rideRun.date === date ? S.rideRun : null, startMain = date === today() && !r && !R;
+      /* 6.8: פעולה ראשית אחת: לפני רכיבה התחל רכיבה, אחריה שמירה צמודה לתחתית */
+      return startMain ? `<button class="btn btn-ghost btn-block" data-a="saveRide" data-date="${date}">שמירה בלי טיימר</button>`
+        : R && !R.end ? `<button class="btn btn-ghost btn-block" data-a="saveRide" data-date="${date}">שמירה עכשיו</button>`
+        : `<div class="rsave"><button class="btn btn-primary btn-big btn-block" data-a="saveRide" data-date="${date}">שמור רכיבה</button></div>`; })()}
     ${r ? `<button class="btn btn-danger btn-block" data-a="delRide" data-id="${r.id}">${svg(I.trash, 20)}מחק את הרכיבה</button>` : ''}
   </div>`;
-  return h + nav('today');
+  return h + nav('workout');
 }
 function rideTypeField(r, p) {
   const types = S.settings.bikeTypes || ['ספינינג'];
@@ -5157,13 +5277,16 @@ const MENU = [
   ['min', 'מינימום סטים ביום', 'target'],
   ['types', 'סוגי אימונים', 'dumbbell'],
   ['split', 'חלוקת האימונים בשבוע', 'calendar'],
-  ['data', 'נתונים', 'data']
+  ['data', 'גיבוי ונתונים', 'data']
 ];
 function drawerHtml() {
   const cur = S.route?.name === 'settings' ? (S.route.a || '') : null;
   return `<div class="dr-panel" role="dialog" aria-modal="true" aria-label="תפריט">
     <div class="dr-head"><b>תפריט</b><button type="button" class="nb-icon" data-a="menuClose" aria-label="סגירת התפריט">${svg(I.close, 26, 2.4)}</button></div>
-    <nav class="dr-list" aria-label="הגדרות"><a class="dr-item${S.route?.name === 'body' ? ' on' : ''}" href="#/body" ${S.route?.name === 'body' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.user, 24, 2.2)}</span><span class="grow">הגוף שלי</span><span class="chev">${svg(I.fwd, 20)}</span></a><a class="dr-item${S.route?.name === 'report' ? ' on' : ''}" href="#/report" ${S.route?.name === 'report' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.data, 24, 2.2)}</span><span class="grow">דוח שבועי</span><span class="chev">${svg(I.fwd, 20)}</span></a><a class="dr-item${S.route?.name === 'heart' ? ' on' : ''}" href="#/heart" ${S.route?.name === 'heart' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.heart, 24, 2.2)}</span><span class="grow">דופק בכל האימונים</span><span class="chev">${svg(I.fwd, 20)}</span></a><div class="dr-sep" role="separator"></div>${MENU.map(([k, l, ic]) => `<a class="dr-item${cur === k ? ' on' : ''}" href="#/settings${k ? '/' + k : ''}" ${cur === k ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I[ic], 24, 2.2)}</span><span class="grow">${l}</span><span class="chev">${svg(I.fwd, 20)}</span></a>${k ? '' : '<div class="dr-sep" role="separator"></div>'}`).join('')}</nav>
+    <nav class="dr-list" aria-label="הגדרות"><div class="dr-g">מעקב</div><a class="dr-item${S.route?.name === 'body' ? ' on' : ''}" href="#/body" ${S.route?.name === 'body' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.user, 24, 2.2)}</span><span class="grow">הגוף שלי</span><span class="chev">${svg(I.fwd, 20)}</span></a><a class="dr-item${S.route?.name === 'report' ? ' on' : ''}" href="#/report" ${S.route?.name === 'report' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.report, 24, 2.2)}</span><span class="grow">דוח שבועי</span><span class="chev">${svg(I.fwd, 20)}</span></a><a class="dr-item${S.route?.name === 'heart' ? ' on' : ''}" href="#/heart" ${S.route?.name === 'heart' ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I.heart, 24, 2.2)}</span><span class="grow">דופק בכל האימונים</span><span class="chev">${svg(I.fwd, 20)}</span></a><a class="dr-item${S.route?.name === 'insights' ? ' on' : ''}" href="#/insights"><span class="dr-ic">${svg(I.up, 24, 2.2)}</span><span class="grow">נתונים ומגמות</span><span class="chev">${svg(I.fwd, 20)}</span></a>
+      ${(() => { const it = ([k, l, ic]) => `<a class="dr-item${cur === k ? ' on' : ''}" href="#/settings${k ? '/' + k : ''}" ${cur === k ? 'aria-current="page"' : ''}><span class="dr-ic">${svg(I[ic], 24, 2.2)}</span><span class="grow">${l}</span><span class="chev">${svg(I.fwd, 20)}</span></a>`;
+        return `<div class="dr-g">הגדרות אימון</div>${MENU.filter(([k]) => ['rest', 'min', 'types', 'split'].includes(k)).map(it).join('')}<div class="dr-g">כללי</div>${MENU.filter(([k]) => ['', 'data'].includes(k)).map(it).join('')}`; })()}
+      <button type="button" class="dr-item dr-btn" data-a="tutOpen"><span class="dr-ic">${svg(I.info, 24, 2.2)}</span><span class="grow">סיור במערכת</span><span class="chev">${svg(I.fwd, 20)}</span></button></nav>
     <div class="dr-foot"><div class="dr-acc"><span class="dr-ic">${svg(I.user, 22, 2.2)}</span><span class="grow"><small>מחובר בתור</small><span class="ltr">${esc(S.user?.email || '')}</span></span></div>
       <button type="button" class="btn btn-danger btn-block" data-a="signOut">התנתקות</button>
       <span class="dr-ver">גרסה ${esc(APP_VERSION)}</span></div></div>`;
@@ -5273,11 +5396,51 @@ function render() {
   if (r.name !== 'machines') S.reorder = false;
   if (r.name === 'ride') updateWattEstimate();
   if (r.name === 'm') centerStrip();
+  if (r.name === 'machines' && S.msq) filterMachines(S.msq);
   if (r.name === 'coach') coachAfterRender();
   if (r.name === 'workout') { const w = $('.wseg.many'), o = w && w.querySelector('a.on'); if (o) { const a = w.getBoundingClientRect(), b = o.getBoundingClientRect(); w.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2); } }
   if (!isEditable(document.activeElement)) document.body.classList.remove('kb');
+  /* 6.8: באמצע אימון, במסך המכשיר, בלי הניווט התחתון */
+  { const dy = S.days[today()] || {}; document.body.classList.toggle('focus', r.name === 'm' && !!dy.started_at && !dy.finished_at); }
   updateSync(); updateWakeLock(); tick();
+  if (S.loaded && !S.tutShown && localStorage.getItem('koach-tut-off') !== '1') { S.tutShown = true; setTimeout(() => showTut(0), 350); }
 }
+/* 6.8: לחיצה ארוכה על כפתור האימון המרכזי פותחת רישום מהיר */
+let lpT = null, lpFired = false;
+document.addEventListener('pointerdown', e => { const f = e.target.closest && e.target.closest('.fab'); if (!f) return; lpFired = false; clearTimeout(lpT); lpT = setTimeout(() => { lpFired = true; if (navigator.vibrate) navigator.vibrate(20); A.quickAdd(); }, 550); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lpT)));
+document.addEventListener('click', e => { if (lpFired && e.target.closest && e.target.closest('.fab')) { e.preventDefault(); e.stopPropagation(); lpFired = false; } }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.fab')) e.preventDefault(); });
+/* 6.8: לואדר קצר עם הלוגו במעבר בין מסכים */
+function flashLoader() {
+  if (!S.user || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let el = document.getElementById('ldr');
+  if (!el) { el = document.createElement('div'); el.id = 'ldr'; el.className = 'ldr'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = `<span class="ldr-m">${svg(I.dumbbell, 34, 2.8)}</span>`; document.body.appendChild(el); }
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
+/* 6.8: סיור במערכת, 6 שקופיות */
+const TUT = [
+  { ic: 'dumbbell', t: 'ברוך הבא לכוח', d: 'האפליקציה האישית שלך לאימוני כוח וספינינג. כל מה שעשית, מה מחכה היום, ואיך אתה מתקדם, במקום אחד.' },
+  { ic: 'play', t: 'היום ואימון', d: 'בדף הבית מחכה כרטיס היום. לוחצים התחל אימון, בוחרים מכשיר ורושמים כל סט עם משקל, חזרות ו RIR. בסוף כל סט מתחילה מנוחה עם טיימר.' },
+  { ic: 'spark', t: 'המאמן', d: 'המאמן בונה תוכנית לשבוע, נותן יעד לכל מכשיר ועונה על שאלות על סמך הנתונים שלך. הוא גם יודע מתי לא להעלות משקל.' },
+  { ic: 'bike', t: 'ספינינג ודופק', d: 'מתעדים רכיבה עם טיימר, והדופק מגיע מהשעון בכפתור סנכרון מהשעון. המבחן היומי משווה את הדופק שלך באותם וואטים ומראה עייפות או שיפור.' },
+  { ic: 'user', t: 'הגוף והתזונה', d: 'שקילה שבועית, קליפר והיקפים ב הגוף שלי. משקל המגמה מראה את הקצב האמיתי, ובסוף היום רושמים חלבון במספר אחד, דרך כפתור הפלוס בכרטיס היום.' },
+  { ic: 'report', t: 'הדוח השבועי', d: 'כל המדדים והגרפים בדוח אחד: קצב ירידה, חלבון, סטים לאזור, כוח משוער לכל מכשיר ומי תקוע. משם אפשר לבקש מהמאמן מה לשנות בשבוע הבא.' }
+];
+function showTut(i) {
+  let el = document.getElementById('tut');
+  if (!el) { el = document.createElement('div'); el.id = 'tut'; el.className = 'tut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'סיור במערכת'); document.body.appendChild(el); }
+  const k = TUT[i], last = i === TUT.length - 1;
+  el.innerHTML = `<div class="tut-in"><div class="tut-top"><button type="button" class="tut-x" data-a="tutClose">לאפליקציה</button></div>
+    <div class="tut-art"><span class="tut-ic">${svg(I[k.ic] || I.dumbbell, 54, 2.4)}</span></div>
+    <div class="tut-n num">${i + 1}/${TUT.length}</div><h2>${k.t}</h2><p>${k.d}</p>
+    <div class="tut-dots" aria-hidden="true">${TUT.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="tut-act">${i ? `<button type="button" class="btn btn-ghost" data-a="tutGo" data-i="${i - 1}">הקודם</button>` : ''}<button type="button" class="btn btn-primary btn-big grow" data-a="${last ? 'tutClose' : 'tutGo'}" data-i="${i + 1}">${last ? 'בוא נתחיל' : 'הבא'}</button></div>
+    <button type="button" class="tut-off" data-a="tutOff">לא להציג שוב</button></div>`;
+  el.hidden = false; el.classList.add('on');
+  const b = el.querySelector('.btn-primary'); if (b) b.focus({ preventScroll: true });
+}
+function hideTut() { const el = document.getElementById('tut'); if (el) { el.classList.remove('on'); el.hidden = true; el.innerHTML = ''; } }
 
 /* ---------- timer ---------- */
 let actx = null;
@@ -5304,7 +5467,7 @@ function startTimer(sec, name) {
   localStorage.setItem(TK, JSON.stringify(S.timer));
   tick();
 }
-function stopTimer() { S.timer = null; localStorage.removeItem(TK); $('#tf').hidden = true; tick(); }
+function stopTimer() { S.timer = null; localStorage.removeItem(TK); $('#tf').hidden = true; tick(); if (S.route?.name === 'm') render(); }
 function tick() {
   const el = document.getElementById('elapsed');
   if (el) { const st = S.days[today()]?.started_at; el.textContent = st ? fmtClock(Date.now() - Date.parse(st)) : ''; }
@@ -5805,6 +5968,12 @@ const A = {
       <button class="btn btn-ghost btn-block" style="margin-top:12px" data-a="closeModal">סגירה</button>`);
   },
   qaGo(el) { closeModal(); go(el.dataset.h); },
+  tutGo(el) { showTut(Math.max(0, Math.min(TUT.length - 1, Number(el.dataset.i) || 0))); },
+  tutClose() { hideTut(); },
+  tutOff() { localStorage.setItem('koach-tut-off', '1'); hideTut(); toast('הסיור לא יוצג שוב. אפשר לפתוח אותו מהתפריט'); },
+  tutOpen() { closeDrawer(true); showTut(0); },
+  mhT(el) { S.mhOpen = S.mhOpen || {}; S.mhOpen[el.dataset.k] = !S.mhOpen[el.dataset.k]; render(); },
+  mhAll(el) { const d = el.dataset.date, on = el.dataset.on === '1'; S.mhOpen = S.mhOpen || {}; for (const x of setsOn(d)) S.mhOpen[d + '|' + x.machine_id] = !on; render(); },
   toggleOff(el) { S.offOpen = S.offOpen || {}; S.offOpen[el.dataset.k] = !S.offOpen[el.dataset.k]; render(); },
   photoZoom(el) { const m = machineById(el.dataset.id); if (m && photoUrl(m)) openModal(`<h2>${esc(m.name)}</h2><div class="pz">${photoHtml(m)}</div><button class="btn btn-ghost btn-block" data-a="closeModal">סגור</button>`); },
   hrRow(el) { S.hrOpen = S.hrOpen === el.dataset.k ? null : el.dataset.k; render(); },
@@ -5815,9 +5984,20 @@ const A = {
   },
   delSet(el) {
     const id = el.dataset.id;
+    /* 6.8: שומרים עותק כדי שאפשר יהיה לבטל */
+    let old = S.sets.find(x => x.id === id); if (!old) for (const l of Object.values(S.daySets || {})) { const f = l.find(x => x.id === id); if (f) { old = f; break; } }
     enqueue({ table: 'sets', op: 'delete', id }); patchDaySets(id, () => null);
     if (S.undo && S.undo.id === id) S.undo = null;
-    closeModal(); toast('הסט נמחק'); render();
+    closeModal(); render();
+    if (old) { S.delUndo = { ...old }; toastAct('הסט נמחק', 'ביטול', 'undoDel'); } else toast('הסט נמחק');
+  },
+  undoDel() {
+    const o = S.delUndo; if (!o) return; S.delUndo = null;
+    const row = { id: o.id, user_id: S.user.id, machine_id: o.machine_id, workout_date: o.workout_date, weight: o.weight, reps: o.reps, is_pr: !!o.is_pr, created_at: o.created_at };
+    if (o.rir != null) row.rir = o.rir; if (o.pain) row.pain = true;
+    enqueue({ table: 'sets', op: 'upsert', row });
+    const l = S.daySets && S.daySets[o.workout_date]; if (l && !l.some(x => x.id === o.id)) l.push(normSet(row));
+    $('#toast').classList.remove('show'); toast('הסט חזר'); render();
   },
   undoSet() {
     const u = S.undo; if (!u) return;
@@ -6624,6 +6804,7 @@ document.addEventListener('input', e => {
   if (['rmin', 'rsec', 'rcal', 'rwatt'].includes(t.id)) updateWattEstimate();
   if (t.dataset.bm) { updBmDelta(t); if (SF_KEYS.includes(t.dataset.bm)) updBfPreview(); }
 });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'msq') filterMachines(e.target.value); });
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'pdate') { const v = protOn(t.value), i = $('#pval'); if (i) i.value = v ?? ''; return; }
@@ -6739,7 +6920,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('#drawer').hidden) closeDrawer(); else if (!$('#modal').hidden) closeModal(); else if (!$('#tf').hidden) $('#tf').hidden = true; }
   if (e.key === 'Enter' && e.target.classList?.contains('sinput')) e.target.blur();
 });
-window.addEventListener('hashchange', () => { closeDrawer(true); S.prevHash = S.curHash; S.curHash = location.hash; render(); window.scrollTo(0, 0); document.body.classList.remove('scrolled'); });
+window.addEventListener('hashchange', () => { flashLoader(); closeDrawer(true); S.prevHash = S.curHash; S.curHash = location.hash; render(); window.scrollTo(0, 0); document.body.classList.remove('scrolled'); });
 window.addEventListener('scroll', () => { document.body.classList.toggle('scrolled', window.scrollY > 36); }, { passive: true });
 window.addEventListener('online', () => { updateSync(); flush(); });
 window.addEventListener('offline', updateSync);
