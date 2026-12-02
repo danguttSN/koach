@@ -2427,6 +2427,16 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .wb i{flex:1;border-radius:4px 4px 2px 2px;background:rgba(255,255,255,.16)}
 .wb i.on{background:var(--a-shoulders)}
 .wb-l{align-self:stretch;display:flex;justify-content:space-between;direction:ltr;margin-top:-6px;font-size:11px;font-weight:700;color:var(--faint)}
+
+/* ===================== 7.2 ===================== */
+.dta .dn{margin:2px 0}
+.dta-lg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.dta-lg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dta-lg i{width:8px;height:8px;border-radius:50%}
+.dta-w{display:flex;align-items:baseline;gap:5px;margin-top:4px}
+.dta-w b{font:900 38px/1 var(--round);letter-spacing:-1px;color:var(--a-shoulders)}
+.dta-w small{font-size:13px;font-weight:700;color:var(--muted)}
+.dta .wb{height:44px;width:100%}
 </style>
 </head>
 <body>
@@ -2482,7 +2492,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '7.1';
+const APP_VERSION = '7.2';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -4460,19 +4470,21 @@ function dashToday() {
   const ring = (f, c, inner) => { const R = 30, C = 2 * Math.PI * R;
     return `<span class="dta-r"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="${R}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7"/>${f > 0 ? `<circle cx="36" cy="36" r="${R}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - Math.min(1, f))).toFixed(2)}" transform="rotate(-90 36 36)"/>` : ''}</svg><span class="dta-in">${inner}</span></span>`; };
   const sDone = n > 0 && (!plan || n >= plan);
+  /* 7.2: עוגת סטים לפי אזור, באותם צבעים כמו בסיכום האימון, ומקרא קצר */
+  const counts = areaCountsOn(t), ar = AREAS.filter(a => counts[a.k] || minFor(a.k, t) != null).map((a, i) => ({ a, c: counts[a.k] || 0, col: SHADES[Math.min(i, SHADES.length - 1)] }));
+  const pie = donut(ar.map(x => ({ v: x.c, c: x.col })), Math.max(plan, n, 1), !n && !plan ? `<span class="dta-e">${svg(I.moon, 24, 2.2)}</span>` : `<b class="num">${n}</b>${plan ? `<small class="ltr num">/${plan}</small>` : ''}`, 96);
   const strength = `<a class="dta${n ? ' on' : ''}" href="#/workout" style="--c:var(--accent)" aria-label="כוח היום: ${n} סטים${plan ? ` מתוך ${plan}` : ''}">
       <span class="dta-t">${svg(I.dumbbell, 18, 2.4)}כוח${sDone ? `<span class="dta-ok">${svg(I.check, 13, 3.4)}</span>` : ''}</span>
-      ${ring(plan ? n / plan : n ? 1 : 0, 'var(--accent)', !n && !plan ? `<span class="dta-e">${svg(I.moon, 24, 2.2)}</span>` : `<b class="num">${n}</b>${plan ? `<small class="ltr num">/${plan}</small>` : ''}`)}
-      <span class="dta-m">${!tpl && !n ? 'מנוחה היום' : n ? `${dur ? `<b class="num">${dur}</b> דקות` : live ? 'האימון פעיל' : 'סטים היום'}` : 'עוד לא התחלת'}</span>
-      <span class="dta-s">${tpl && tpl !== 'F' ? TEMPLATES[tpl].map(areaName).join(', ') : tpl ? 'אימון חופשי' : ''}</span>
-      <span class="dta-cta">${svg(I.plus, 15, 2.8)}${n ? 'הוסף סטים' : 'התחל אימון'}</span></a>`;
-  const rmin = rd && rd.duration_sec ? Math.round(rd.duration_sec / 60) : null;
-  const spin = `<a class="dta${rd ? ' on' : ''}" href="${rd ? `#/ride/${t}` : '#/workout'}" style="--c:var(--a-shoulders)" aria-label="ספינינג היום${rd ? `: ${rmin || ''} דקות` : ', עוד לא'}">
+      ${pie}
+      ${n ? `<span class="dta-lg">${ar.filter(x => x.c).map(x => `<span><i style="background:${x.col}"></i>${x.a.n}</span>`).join('')}</span>` : `<span class="dta-m">${!tpl ? 'מנוחה היום' : 'עוד לא התחלת'}</span>`}
+      <span class="dta-cta">${svg(I.plus, 15, 2.8)}${n ? (live ? 'המשך' : 'הוסף סטים') : 'התחל אימון'}</span></a>`;
+  /* ספינינג: הוואט של היום מול הרכיבות האחרונות */
+  const wb = wattBars(t, rd);
+  const spin = `<a class="dta${rd ? ' on' : ''}" href="${rd ? `#/ride/${t}` : `#/ride/${t}`}" style="--c:var(--a-shoulders)" aria-label="ספינינג היום${rd ? `: ${wb.wNow ?? ''} וואט` : ', עוד לא'}">
       <span class="dta-t">${svg(I.bike, 18, 2.4)}ספינינג${rd ? `<span class="dta-ok">${svg(I.check, 13, 3.4)}</span>` : ''}</span>
-      ${ring(rd ? 1 : 0, 'var(--a-shoulders)', rd ? `<b class="num">${rmin ?? '-'}</b><small>דקות</small>` : `<span class="dta-e">${svg(I.bike, 24, 2.2)}</span>`)}
-      <span class="dta-m">${rd ? (rd.avg_watts ? `<b class="num">${Math.round(rd.avg_watts)}</b> וואט` : 'רכיבה נרשמה') : 'עוד לא רכבת'}</span>
-      <span class="dta-s">${rd && rd.distance_km ? `<span class="ltr num">${fmtW(rd.distance_km)}</span> ק״מ` : ''}</span>
-      <span class="dta-cta">${rd ? `${svg(I.pen, 14, 2.4)}עריכת הרכיבה` : `${svg(I.plus, 15, 2.8)}תעד רכיבה`}</span></a>`;
+      ${rd ? `<span class="dta-w"><b class="num">${wb.wNow ?? '-'}</b><small>וואט</small></span>${wb.bars}<span class="dta-m">${wb.dW == null ? 'רכיבה נרשמה' : wb.dW ? `<span class="ltr num">${wb.dW > 0 ? '+' : ''}${wb.dW}</span> מהממוצע` : 'כמו הממוצע'}</span>`
+        : `<span class="dta-r"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7"/></svg><span class="dta-in"><span class="dta-e">${svg(I.bike, 24, 2.2)}</span></span></span><span class="dta-m">עוד לא רכבת</span>`}
+      <span class="dta-cta">${rd ? `${svg(I.pen, 14, 2.4)}עריכה` : `${svg(I.plus, 15, 2.8)}תעד רכיבה`}</span></a>`;
   const kcal = kT ? `<a class="dta-k" href="${kcalProfile(t) ? '#/heart' : '#/body'}">${svg(I.flame, 18, 2.4)}<span class="grow">קלוריות באימונים היום</span><b class="ltr num">${est ? '≈' : ''}${kT.toLocaleString('en-US')}</b></a>` : '';
   const tplPill = tpl ? `<span class="st-pill">אימון ${esc(TPL_NAME[tpl])}</span>` : '<span class="st-pill">מנוחה</span>';
   return `<section class="card dtoday tcard" aria-label="היום"><div class="tc-h"><span class="tc-k">${todayLbl()}</span><span class="row" style="gap:8px">${tplPill}${qaBtn()}</span></div>${ovr}<div class="dta-g">${strength}${spin}</div>${kcal}${live && !sDone ? `<a class="btn btn-primary btn-big btn-block tc-go" href="#/workout">${svg(I.play, 22, 2.4)}המשך באימון</a>` : ''}</section>`;
@@ -4677,6 +4689,14 @@ function donut(segs, total, inner, size = 112) {
   return `<span class="dn" style="width:${size}px;height:${size}px"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="13"/>${arcs}</svg><span class="dn-in">${inner}</span></span>`;
 }
 const SHADES = ['#FCC100', '#FFE7A0', '#C27C0E', '#8E8E93', '#5E5E66'];
+function wattBars(t, rd) {
+  const hist = S.rides.filter(r => r.ride_date < t && r.avg_watts).sort((a, b) => a.ride_date < b.ride_date ? -1 : 1).slice(-7);
+  const wNow = rd && rd.avg_watts ? Math.round(rd.avg_watts) : null, wAvg = hist.length ? hist.reduce((a, r) => a + Number(r.avg_watts), 0) / hist.length : null;
+  const bl = [...hist.map(r => ({ v: Number(r.avg_watts), on: false })), ...(wNow != null ? [{ v: wNow, on: true }] : [])];
+  const lo = Math.min(...bl.map(x => x.v)) - 8, hi = Math.max(...bl.map(x => x.v));
+  const bars = bl.length > 1 ? `<span class="wb" aria-hidden="true">${bl.map(x => `<i class="${x.on ? 'on' : ''}" style="height:${Math.max(14, (x.v - lo) / Math.max(1, hi - lo) * 100).toFixed(0)}%"></i>`).join('')}</span>` : '';
+  return { wNow, dW: wNow != null && wAvg != null ? Math.round(wNow - wAvg) : null, bars };
+}
 function workoutDone(t) {
   const day = S.days[t] || {}, st = Date.parse(day.started_at), en = Date.parse(day.finished_at), ms = en - st, odd = ms > 4 * 3600000 || ms < 5 * 60000, recent = Date.now() - en < 30 * 60000;
   const sets = setsOn(t), counts = areaCountsOn(t), tpl = sets.length ? dayTpl(t) : templateFor(t), plan = AREAS.reduce((x, a) => x + (minFor(a.k, t) || 0), 0);
