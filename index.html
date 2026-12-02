@@ -2437,6 +2437,18 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .dta-w b{font:900 38px/1 var(--round);letter-spacing:-1px;color:var(--a-shoulders)}
 .dta-w small{font-size:13px;font-weight:700;color:var(--muted)}
 .dta .wb{height:44px;width:100%}
+
+/* ===================== 7.3: שמות אימון ארוכים ===================== */
+.tc-h{flex-wrap:nowrap}
+.tc-k{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-pill{max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1;min-width:0}
+.tc-h > .row{min-width:0;flex-shrink:1}
+.rp-m{min-width:0}
+.rp-m > .rec-l{flex:1;min-width:0;overflow:hidden}
+.rec-l b{flex-shrink:0}
+.rec-l small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-m > .row{flex-shrink:0}
+.wd-h i{max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -2492,7 +2504,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '7.2';
+const APP_VERSION = '7.3';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -2534,6 +2546,8 @@ const TPL_BASE = { A:['back','biceps','abs'], B:['chest','triceps','shoulders','
 const TPL_SHORT = { A:'א', B:'ב', C:'ג', F:'ח' };
 const TPL_COLOR = { A:'var(--a-back)', B:'var(--a-chest)', C:'var(--a-legs)', F:'#9EA3AE' };
 const TPL_HIDDEN = new Set(), TPL_EXTRA_C = ['var(--a-triceps)', 'var(--a-shoulders)', 'var(--a-abs)', 'var(--a-biceps)'];
+/* 7.3: שם אימון קצר מקבל את המילה אימון לפניו, שם שבחרת מוצג כמו שהוא */
+const tplL = (k, alt = '') => { const n = (k && TPL_NAME[k]) || alt || ''; return n ? (n.length <= 2 || n === 'חופשי' ? `אימון ${esc(n)}` : esc(n)) : ''; };
 function syncTemplates() {
   const w = (S && S.settings && S.settings.wtypes) || {};
   [TEMPLATES, TPL_NAME, TPL_SHORT, TPL_COLOR].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
@@ -3750,7 +3764,7 @@ function weekNums(t) {
   return { days, sets };
 }
 /* ---------- 2.4: מסך הבית ---------- */
-const tplLabel = k => `<b>אימון ${esc(TPL_NAME[k])}</b><small>${k === 'F' ? 'כל מכשיר, בלי יעדים' : TEMPLATES[k].map(areaName).join(', ')}</small>`;
+const tplLabel = k => `<b>${tplL(k)}</b><small>${k === 'F' ? 'כל מכשיר, בלי יעדים' : TEMPLATES[k].map(areaName).join(', ')}</small>`;
 const weekStartOf = d => addDays(d, -parseYmd(d).getDay());
 const dayDiff = (a, b) => Math.round((parseYmd(a) - parseYmd(b)) / 864e5);
 function weeklyTargets() {
@@ -4461,7 +4475,7 @@ function dashToday() {
   const t = today(), tpl = templateFor(t), n = setsOn(t).length, rd = rideOn(t), dy = S.days[t] || {};
   if (!tpl && !n && !rd) return dashRest();
   const dvT = S.days[t]?.template, spT = S.settings.split[String(parseYmd(t).getDay())] || null;
-  const ovr = dvT && dvT !== spT && (spT ? !!TEMPLATES[spT] : true) ? `<div class="dovr2">שינוי להיום בלבד, במקום ${spT ? `אימון ${esc(TPL_NAME[spT])}` : 'מנוחה'}. <button type="button" class="lnk" data-a="tplReset">${spT ? `חזרה לאימון ${esc(TPL_NAME[spT])}` : 'חזרה למנוחה'}</button></div>` : '';
+  const ovr = dvT && dvT !== spT && (spT ? !!TEMPLATES[spT] : true) ? `<div class="dovr2">שינוי להיום בלבד, במקום ${spT ? `${tplL(spT)}` : 'מנוחה'}. <button type="button" class="lnk" data-a="tplReset">${spT ? `חזרה ל${tplL(spT)}` : 'חזרה למנוחה'}</button></div>` : '';
   if (!n && !rd) return dashPlan(t, tpl, ovr);
   const plan = AREAS.reduce((x, a) => x + (minFor(a.k, t) || 0), 0);
   const dur = dy.started_at && dy.finished_at ? Math.round((Date.parse(dy.finished_at) - Date.parse(dy.started_at)) / 60000) : dy.started_at && !dy.finished_at ? null : null;
@@ -4486,7 +4500,7 @@ function dashToday() {
         : `<span class="dta-r"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7"/></svg><span class="dta-in"><span class="dta-e">${svg(I.bike, 24, 2.2)}</span></span></span><span class="dta-m">עוד לא רכבת</span>`}
       <span class="dta-cta">${rd ? `${svg(I.pen, 14, 2.4)}עריכה` : `${svg(I.plus, 15, 2.8)}תעד רכיבה`}</span></a>`;
   const kcal = kT ? `<a class="dta-k" href="${kcalProfile(t) ? '#/heart' : '#/body'}">${svg(I.flame, 18, 2.4)}<span class="grow">קלוריות באימונים היום</span><b class="ltr num">${est ? '≈' : ''}${kT.toLocaleString('en-US')}</b></a>` : '';
-  const tplPill = tpl ? `<span class="st-pill">אימון ${esc(TPL_NAME[tpl])}</span>` : '<span class="st-pill">מנוחה</span>';
+  const tplPill = tpl ? `<span class="st-pill">${tplL(tpl)}</span>` : '<span class="st-pill">מנוחה</span>';
   return `<section class="card dtoday tcard" aria-label="היום"><div class="tc-h"><span class="tc-k">${todayLbl()}</span><span class="row" style="gap:8px">${tplPill}${qaBtn()}</span></div>${ovr}<div class="dta-g">${strength}${spin}</div>${kcal}${live && !sDone ? `<a class="btn btn-primary btn-big btn-block tc-go" href="#/workout">${svg(I.play, 22, 2.4)}המשך באימון</a>` : ''}</section>`;
 }
 /* 6.2: היום, בלי אימון שנרשם: כרטיס טיפוגרפי. מנוחה מראה מה הבא, אימון מראה מה מחכה */
@@ -4497,19 +4511,19 @@ function estMin() {
   return l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length / 5) * 5 : null;
 }
 const qaBtn = () => `<button type="button" class="tc-add" data-a="quickAdd" aria-label="רישום מהיר: חלבון, שקילה, רכיבה">${svg(I.plus, 20, 2.8)}</button>`;
-const todayLbl = () => { const d = new Date(); return `היום, ${DAY_NAMES[d.getDay()]} ${d.getDate()} ב${HE_MONTHS[d.getMonth()]}`; };
+const todayLbl = () => { const d = new Date(); return `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ב${HE_MONTHS[d.getMonth()]}`; };
 function dashRest() {
   const t = today(), nx = nextTrain(t), sp = spinTarget(t);
   const when = nx ? (nx.d === addDays(t, 1) ? 'מחר' : `ביום ${DAY_NAMES[parseYmd(nx.d).getDay()]}`) : '';
   return `<section class="card dplan tcard" aria-label="היום, מנוחה"><div class="tc-h"><span class="tc-k">${todayLbl()}</span>${qaBtn()}</div>
     <div class="dp-h"><b>יום מנוחה</b><span>לפי החלוקה השבועית</span></div>
-    <div class="dp-meta">${nx ? `<span><small>האימון הבא</small><b>${when}, אימון ${esc(TPL_NAME[nx.tp])}</b></span>` : ''}<span><small>ספינינג היום</small><b>יעד ${sp.min} דקות</b></span></div>
+    <div class="dp-meta">${nx ? `<span><small>האימון הבא</small><b>${when}, ${tplL(nx.tp)}</b></span>` : ''}<span><small>ספינינג היום</small><b>יעד ${sp.min} דקות</b></span></div>
     <div class="dp-act"><a class="dp-b" href="#/ride/${t}">תיעוד רכיבה</a><a class="dp-b" href="#/workout">אימון בכל זאת</a></div></section>`;
 }
 function dashPlan(t, tpl, ovr) {
   const plan = AREAS.reduce((x, a) => x + (minFor(a.k, t) || 0), 0), em = estMin(), sp = spinTarget(t);
-  return `<section class="card dplan tcard" aria-label="היום, אימון ${esc(TPL_NAME[tpl])}"><div class="tc-h"><span class="tc-k">${todayLbl()}</span>${qaBtn()}</div>${ovr}
-    <div class="dp-h"><b>אימון ${esc(TPL_NAME[tpl])}</b><span>${tpl !== 'F' ? TEMPLATES[tpl].map(areaName).join(', ') : 'אימון חופשי'}</span></div>
+  return `<section class="card dplan tcard" aria-label="היום, ${tplL(tpl)}"><div class="tc-h"><span class="tc-k">${todayLbl()}</span>${qaBtn()}</div>${ovr}
+    <div class="dp-h"><b>${tplL(tpl)}</b><span>${tpl !== 'F' ? TEMPLATES[tpl].map(areaName).join(', ') : 'אימון חופשי'}</span></div>
     <div class="dp-meta">${plan ? `<span><small>יעד</small><b><span class="num">${plan}</span> סטים</b></span>` : ''}${em ? `<span><small>משך משוער</small><b>כ <span class="num">${em}</span> דקות</b></span>` : ''}<span><small>ספינינג</small><b><span class="num">${sp.min}</span> דקות</b></span></div>
     <div class="dp-act"><a class="btn btn-primary dp-go" href="#/workout">${svg(I.play, 22, 2.4)}התחל אימון</a><a class="dp-b" href="#/ride/${t}">תיעוד רכיבה</a></div></section>`;
 }
@@ -4705,7 +4719,7 @@ function workoutDone(t) {
   const tot = Math.max(plan, sets.length, 1);
   const sDonut = donut(ar.map(x => ({ v: x.c, c: x.col })), tot, `<b class="num">${sets.length}</b><small class="ltr num">${plan ? `/${plan}` : 'סטים'}</small>`);
   const mini = l => `<div class="wd-m">${l.map(([k, v, u]) => `<div><span>${k}</span><b>${v == null ? '<i class="na">-</i>' : `<span class="num ltr">${v}</span>${u ? `<small>${u}</small>` : ''}`}</b></div>`).join('')}</div>`;
-  const strength = `<a class="wd-p" href="#/history/${t}"><span class="wd-h">${svg(I.dumbbell, 17, 2.4)}כוח${tpl && TPL_NAME[tpl] ? `<i>אימון ${esc(TPL_NAME[tpl])}</i>` : ''}</span>${sDonut}
+  const strength = `<a class="wd-p" href="#/history/${t}"><span class="wd-h">${svg(I.dumbbell, 17, 2.4)}כוח${tpl && TPL_NAME[tpl] ? `<i>${tplL(tpl)}</i>` : ''}</span>${sDonut}
     ${mini([['סטים', sets.length, ''], ['נפח', vol >= 1000 ? (vol / 1000).toFixed(1) : kgTxt(vol), vol >= 1000 ? 'טון' : 'ק״ג'], ['קלוריות', kS ? `${kS.est ? '≈' : ''}${kS.v}` : null, ''], ['שיאים', prs, '']])}</a>`;
   const rd = rideOn(t), sp = spinTarget(t), rmin = rd && rd.duration_sec ? Math.round(rd.duration_sec / 60) : 0, kR = rd ? kcalOf('ride', t, rd) : null;
   /* 7.1: במקום טבעת של 30 דקות: הוואט של היום מול הרכיבות האחרונות */
@@ -4804,10 +4818,10 @@ function vWorkout(arg) {
   }
   const counts = areaCountsOn(t), sets = setsOn(t), areas = TEMPLATES[tpl], mins = S.settings.minSets, sel = wfArea(tpl, counts);
   const segAreas = sel !== 'all' && !areas.includes(sel) ? [...areas, sel] : areas;
-  const tsel = `<div class="tsel2" role="group" aria-label="איזה אימון היום">${visibleTpls().map(k => `<button type="button" class="${k === tpl ? 'on' : ''}" data-a="${k === tpl ? 'switchTpl' : 'setTpl'}" data-t="${k}" aria-pressed="${k === tpl}" aria-label="אימון ${esc(TPL_NAME[k])} להיום">${esc(TPL_NAME[k])}</button>`).join('')}</div>`;
-  let h = pageHead(`אימון ${esc(TPL_NAME[tpl])}`, { titleEnd: `<button type="button" class="tswap" data-a="switchTpl" aria-label="החלף אימון">${svg(I.swap, 18, 2.6)}<span>החלף</span></button>` });
+  const tsel = `<div class="tsel2" role="group" aria-label="איזה אימון היום">${visibleTpls().map(k => `<button type="button" class="${k === tpl ? 'on' : ''}" data-a="${k === tpl ? 'switchTpl' : 'setTpl'}" data-t="${k}" aria-pressed="${k === tpl}" aria-label="${tplL(k)} להיום">${esc(TPL_NAME[k])}</button>`).join('')}</div>`;
+  let h = pageHead(`${tplL(tpl)}`, { titleEnd: `<button type="button" class="tswap" data-a="switchTpl" aria-label="החלף אימון">${svg(I.swap, 18, 2.6)}<span>החלף</span></button>` });
   { const dv = S.days[t]?.template, sp = S.settings.split[String(parseYmd(t).getDay())] || null;
-    if (dv && dv !== sp && (sp ? TEMPLATES[sp] : true)) h += `<div class="ovr"><span class="grow">שונה להיום בלבד. לפי החלוקה השבועית: ${sp ? `אימון ${esc(TPL_NAME[sp])}` : 'מנוחה'}</span><button type="button" class="btn btn-gray btn-sm" data-a="tplReset">${sp ? `חזור לאימון ${esc(TPL_NAME[sp])}` : 'חזור למנוחה'}</button></div>`; }
+    if (dv && dv !== sp && (sp ? TEMPLATES[sp] : true)) h += `<div class="ovr"><span class="grow">שונה להיום בלבד. לפי החלוקה השבועית: ${sp ? `${tplL(sp)}` : 'מנוחה'}</span><button type="button" class="btn btn-gray btn-sm" data-a="tplReset">${sp ? `חזור ל${tplL(sp)}` : 'חזור למנוחה'}</button></div>`; }
   h += sessCard(t);
   if (tpl === 'F') return h + freeBody(t, counts, sets) + rideCard(t) + nav('workout');
   const left = areas.filter(a => counts[a] < mins[a]), rem = left.reduce((s, a) => s + mins[a] - counts[a], 0);
@@ -5380,7 +5394,7 @@ function vMonth(ym) {
   /* 6.8: גם בתחילת חודש רואים את האימונים האחרונים */
   const rec = dataDates().filter(d => d <= t).slice(-8).reverse();
   if (rec.length) h += `<div class="section-title"><span>אימונים אחרונים</span></div><section class="card rp">${rec.map(d => { const n = setsOn(d).length, tp = n ? dayTpl(d) : null, rd = rideOn(d);
-    return `<a class="rp-m" href="#/history/${d}"><span class="rec-l"><b>${d === today() ? 'היום' : d === addDays(today(), -1) ? 'אתמול' : `${DAY_LETTERS[parseYmd(d).getDay()]}, <span class="ltr num">${shortDate(d)}</span>`}</b>${tp ? `<small>אימון ${esc(TPL_NAME[tp] || '')}</small>` : ''}</span><span class="row" style="gap:8px;color:var(--muted);font-weight:700">${n ? `<span class="num">${n}</span> סטים` : ''}${rd ? `<span class="rec-b">${svg(I.bike, 16, 2.2)}</span>` : ''}${svg(I.fwd, 18, 2.4)}</span></a>`; }).join('')}</section>`;
+    return `<a class="rp-m" href="#/history/${d}"><span class="rec-l"><b>${d === today() ? 'היום' : d === addDays(today(), -1) ? 'אתמול' : `${DAY_LETTERS[parseYmd(d).getDay()]}, <span class="ltr num">${shortDate(d)}</span>`}</b>${tp ? `<small>${tplL(tp)}</small>` : ''}</span><span class="row" style="gap:8px;color:var(--muted);font-weight:700">${n ? `<span class="num">${n}</span> סטים` : ''}${rd ? `<span class="rec-b">${svg(I.bike, 16, 2.2)}</span>` : ''}${svg(I.fwd, 18, 2.4)}</span></a>`; }).join('')}</section>`;
   h += `<a class="card more-link" href="#/heart" style="margin-top:16px"><span class="grow"><b>דופק בכל האימונים</b><small>ממוצע, שיא וגרף לכל אימון כוח ורכיבה</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   return h + nav('history');
 }
@@ -5653,7 +5667,7 @@ function vSettings(sec) {
   } else if (sec === 'types') {
     h += `<div class="list">${visibleTpls().map(k => k === 'F'
       ? `<div class="lrow"><span class="tbadge" style="--c:${TPL_COLOR.F}">${TPL_SHORT.F}</span><div class="grow"><div class="t">אימון חופשי</div><div class="sub sm">כל מכשיר, בלי אזורים קבועים ובלי יעדים</div></div></div>`
-      : `<button type="button" class="lrow" data-a="wtEdit" data-k="${k}"><span class="tbadge" style="--c:${TPL_COLOR[k]}">${esc(TPL_SHORT[k])}</span><div class="grow"><div class="t">אימון ${esc(TPL_NAME[k])}</div><div class="sub sm">${TEMPLATES[k].map(areaName).join(', ')}</div></div><span class="chev">${svg(I.fwd, 20)}</span></button>`).join('')}</div>
+      : `<button type="button" class="lrow" data-a="wtEdit" data-k="${k}"><span class="tbadge" style="--c:${TPL_COLOR[k]}">${esc(TPL_SHORT[k])}</span><div class="grow"><div class="t">${tplL(k)}</div><div class="sub sm">${TEMPLATES[k].map(areaName).join(', ')}</div></div><span class="chev">${svg(I.fwd, 20)}</span></button>`).join('')}</div>
     <button type="button" class="btn btn-tinted btn-block" style="margin-top:10px" data-a="wtEdit" data-k="">${svg(I.plus, 22, 2.6)}הוסף סוג אימון</button>`;
   } else if (sec === 'split') {
     h += `<div class="list">${DAY_NAMES.map((n, i) => `<div class="srow2"><label class="grow" for="sp${i}">יום ${n}</label>
@@ -6116,7 +6130,7 @@ const A = {
   setTpl(el) {
     const k = el.dataset.t, t = today(), def = S.settings.split[String(parseYmd(t).getDay())] || null, cur = templateFor(t), n = setsOn(t).length;
     if (n && el.dataset.ok !== '1' && k !== (cur || 'R')) {
-      openModal(`<h2>להחליף את האימון של היום?</h2><div class="sub" style="margin:-8px 0 16px">כבר רשמת היום ${setsTxt(n)}${cur ? ` באימון ${esc(TPL_NAME[cur])}` : ''}. הסטים נשארים, ורק סוג האימון של היום ישתנה ל${k === 'R' ? 'יום מנוחה' : `אימון ${esc(TPL_NAME[k])}`}.</div>
+      openModal(`<h2>להחליף את האימון של היום?</h2><div class="sub" style="margin:-8px 0 16px">כבר רשמת היום ${setsTxt(n)}${cur ? ` ב${tplL(cur)}` : ''}. הסטים נשארים, ורק סוג האימון של היום ישתנה ל${k === 'R' ? 'יום מנוחה' : `${tplL(k)}`}.</div>
         <div class="stack-sm"><button class="btn btn-primary btn-block" data-a="setTpl" data-t="${k}" data-ok="1">כן, החלף</button><button class="btn btn-ghost btn-block" data-a="closeModal">ביטול</button></div>`);
       return;
     }
@@ -6892,7 +6906,7 @@ function coachPlanHtml(spin = '') {
         ${past ? '' : `<button type="button" class="cpx" data-a="cSwap" data-d="${d.date}" data-mid="${m.id}" data-orig="${i.orig || m.id}" aria-label="החלפת ${esc(m.name)}">${svg(I.sort, 18, 2.4)}<span>החלף</span></button>`}</div>`; }).join('');
     const sum = its.length ? `${its.length} מכשירים, ${nSets} סטים, כ&nbsp;${d.est} דקות` : 'בלי מכשירים';
     return `<details class="cpd${isT ? ' today' : ''}${past ? ' past' : ''}" ${d.date === openD ? 'open' : ''}><summary class="cpd-h"><span class="cpd-day"><b>${dn}</b><small>${isT ? 'היום' : `<span class="ltr">${shortDate(d.date)}</span>`}</small></span>${past ? '<i class="cpd-past">עבר</i>' : ''}
-      <span class="grow cpd-t"><b>אימון ${esc(TPL_NAME[d.template] || d.name || '')}</b><small>${sum}</small></span><span class="cpd-c">${svg(I.down, 22, 2.4)}</span></summary>
+      <span class="grow cpd-t"><b>${tplL(d.template, d.name)}</b><small>${sum}</small></span><span class="cpd-c">${svg(I.down, 22, 2.4)}</span></summary>
       <div class="cpd-b">${d.note ? `<div class="cpd-n">${esc(d.note)}</div>` : ''}${items || '<div class="sub sm">אין מכשירים ביום הזה.</div>'}</div></details>`;
   }).join('');
   return `<section class="cplan2">${planStaleHtml(P)}${P.data.week_note ? `<div class="cpw cpw-call"><span class="cpw-i">${svg(I.spark, 18, 2.4)}</span><div><b>סיכום השבוע מהמאמן</b><p>${esc(P.data.week_note)}</p></div></div>` : ''}${spin}${days || '<div class="sub">אין ימי אימון בחלוקה השבועית.</div>'}
