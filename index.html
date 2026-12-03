@@ -2510,7 +2510,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '7.5';
+const APP_VERSION = '7.6';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -3252,11 +3252,16 @@ function bodyDue() {
 /* למאמן: שתי המדידות האחרונות והמגמה של 12 שבועות */
 function bodyNote() {
   if (S.settings.coach && S.settings.coach.body === false) return '';
-  const rows = bodyRows();
-  if (!rows.length) return '';
+  const rows = bodyRows(), b = S.settings.body || {}, h = Number(b.height) || 0, w = weightOn(today());
+  const age = b.birthYear ? new Date().getFullYear() - Number(b.birthYear) : null;
+  let pf = `פרופיל: ${b.sex === 'f' ? 'אישה' : 'גבר'}${age ? `, גיל ${age}` : ''}${h ? `, גובה ${h} ס״מ` : ', הגובה לא הוזן באפליקציה (מזינים במסך הגוף שלי, בפרופיל)'}.`;
+  if (w) pf += ` משקל נוכחי לפי המגמה ${fmtW(w)} ק״ג.`;
+  if (w && h) pf += ` מדד מסת גוף (BMI) ${(w / Math.pow(h / 100, 2)).toFixed(1)}.`;
+  try { const bi = bodyIndex(rows); if (bi.cal) pf += ` אחוז שומן בקליפר ${fmtW(bi.cal.v)}% מ ${shortDate(bi.cal.d)}.`; else if (bi.bf) pf += ` אחוז שומן משוער לפי היקפים ${bi.bf.v.toFixed(1)}%.`; if (bi.whtr) pf += ` יחס מותניים לגובה ${bi.whtr.toFixed(2)}.`; } catch (e) {}
+  if (!rows.length) return pf;
   const f = r => BM.filter(m => r[m.k] != null).map(m => `${m.n} ${fmtW(r[m.k])} ${m.u}`).join(', ');
   const last = rows[rows.length - 1], prev = rows[rows.length - 2];
-  let t = `מדידות גוף, האחרונה מ ${shortDate(last.measured_on)}: ${f(last)}.`;
+  let t = `${pf}\nמדידות גוף, האחרונה מ ${shortDate(last.measured_on)}: ${f(last)}.`;
   if (prev) t += ` הקודמת מ ${shortDate(prev.measured_on)}: ${f(prev)}.`;
   const sg = recompSignal(rows, periodStart('12w'));
   if (sg) t += ` מגמה ב 12 שבועות: ${sg.title}. ${sg.text.replace(/<[^>]+>/g, '')}`;
@@ -6834,7 +6839,7 @@ async function coachAfterLoad() {
     ]);
     const e = p.error || msg.error;
     if (e) { S.coach.tables = false; log('המאמן: הטבלאות עוד לא קיימות או לא נגישות', errInfo(e)); render(); return; }
-    S.coach.tables = true; S.coach.plan = p.data || null; S.coach.msgs = (msg.data || []).reverse();
+    S.coach.tables = true; S.coach.plan = p.data || null; S.coach.msgs = msgOrder((msg.data || []).reverse());
     coachSave(); render(); coachAutoPlan();
   } catch (x) { log('המאמן: טעינה נכשלה', errInfo(x)); }
 }
@@ -6884,6 +6889,12 @@ async function coachAsk(text, ctx) {
     toast(coachErrText(e), 5200); log('המאמן: שאלה נכשלה', errInfo(e));
   }
   S.coach.busy = null; render(); coachScroll();
+}
+function msgOrder(a) {
+  const tm = x => Date.parse(x.created_at) || 0, r = a.map((x, i) => [x, i]).sort((p, q) => tm(p[0]) - tm(q[0]) || p[1] - q[1]).map(p => p[0]);
+  for (let i = 1; i < r.length; i++) { const p = r[i - 1], c = r[i];
+    if (p.role !== 'user' && c.role === 'user' && p.kind !== 'summary' && Math.abs(tm(c) - tm(p)) < 5000) { r[i - 1] = c; r[i] = p; i++; } }
+  return r;
 }
 function coachScroll() { setTimeout(() => { const l = $('#cmsgs'); if (l) l.lastElementChild?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 80); }
 function coachAfterRender() {
@@ -6951,7 +6962,7 @@ function coachChatHtml(ctx) {
   const sugg = m ? [`איך התקדמתי ב${m.name}?`, `למה המשקל ב${m.name} לא עולה?`, `מה להחליף אם ${m.name} תפוס?`]
     : an ? [`איך התקדמתי ב${an} בחודש האחרון?`, `כמה סטים עשיתי ב${an} בכל שבוע?`, `איזה מכשיר ב${an} תקוע?`]
     : ['איך התקדמתי החודש?', 'באיזה מכשיר אני תקוע?', 'מה לעשות היום אם יש לי רק 40 דקות?', 'איך הולך הספינינג?'];
-  const list = S.coach.msgs.slice(-40).map(x => {
+  const list = msgOrder(S.coach.msgs).slice(-40).map(x => {
     if (x.kind === 'summary') return `<div class="cm co csum"><div class="csum-h">${svg(I.check, 16, 3)}<span>סיכום אימון${x.ctx?.date ? `, ${shortDate(x.ctx.date)}` : ''}</span></div><div class="cm-b">${coachTxt(x.content)}</div>${x.ctx?.basis ? `<div class="cm-f">${esc(x.ctx.basis)}</div>` : ''}</div>`;
     const lbl = x.ctx && (x.ctx.machine_id || x.ctx.area) && x.role === 'user' ? `<span class="cm-l">${esc(machineById(x.ctx.machine_id)?.name || areaName(x.ctx.area) || '')}</span>` : '';
     return `<div class="cm ${x.role === 'user' ? 'me' : 'co'}">${lbl}<div class="cm-b">${coachTxt(x.content)}${x.role !== 'user' && x.ctx?.basis ? `<div class="cm-f">${esc(x.ctx.basis)}</div>` : ''}</div></div>`;
