@@ -2449,6 +2449,12 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .rec-l small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rp-m > .row{flex-shrink:0}
 .wd-h i{max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lhead h1{flex:1 1 auto;min-width:0}
+.wtt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:min(1em,calc((100vw - 104px) / (var(--n) * .6)));line-height:1.15}
+.tswap.ico{width:44px;padding:0;justify-content:center}.tswap.ico span{display:none}
+.lhead .tswap{align-self:center}
+.cplan2 .cpd-t b{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+.cplan2 .cpd-h .grow{min-width:0}
 </style>
 </head>
 <body>
@@ -2504,7 +2510,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '7.3';
+const APP_VERSION = '7.5';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -4819,7 +4825,8 @@ function vWorkout(arg) {
   const counts = areaCountsOn(t), sets = setsOn(t), areas = TEMPLATES[tpl], mins = S.settings.minSets, sel = wfArea(tpl, counts);
   const segAreas = sel !== 'all' && !areas.includes(sel) ? [...areas, sel] : areas;
   const tsel = `<div class="tsel2" role="group" aria-label="איזה אימון היום">${visibleTpls().map(k => `<button type="button" class="${k === tpl ? 'on' : ''}" data-a="${k === tpl ? 'switchTpl' : 'setTpl'}" data-t="${k}" aria-pressed="${k === tpl}" aria-label="${tplL(k)} להיום">${esc(TPL_NAME[k])}</button>`).join('')}</div>`;
-  let h = pageHead(`${tplL(tpl)}`, { titleEnd: `<button type="button" class="tswap" data-a="switchTpl" aria-label="החלף אימון">${svg(I.swap, 18, 2.6)}<span>החלף</span></button>` });
+  const tT = tplL(tpl), tLen = tT.replace(/&[a-z#0-9]+;/g, 'x').length, tLong = tLen > 7;
+  let h = pageHead(`<span class="wtt" style="--n:${tLen}">${tT}</span>`, { titleEnd: `<button type="button" class="tswap${tLong ? ' ico' : ''}" data-a="switchTpl" aria-label="החלף אימון">${svg(I.swap, 18, 2.6)}<span>החלף</span></button>` });
   { const dv = S.days[t]?.template, sp = S.settings.split[String(parseYmd(t).getDay())] || null;
     if (dv && dv !== sp && (sp ? TEMPLATES[sp] : true)) h += `<div class="ovr"><span class="grow">שונה להיום בלבד. לפי החלוקה השבועית: ${sp ? `${tplL(sp)}` : 'מנוחה'}</span><button type="button" class="btn btn-gray btn-sm" data-a="tplReset">${sp ? `חזור ל${tplL(sp)}` : 'חזור למנוחה'}</button></div>`; }
   h += sessCard(t);
