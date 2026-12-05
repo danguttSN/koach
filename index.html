@@ -2664,6 +2664,16 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .rs-chip{display:inline-flex;align-items:center;gap:4px;padding:6px 6px 6px 12px;border-radius:999px;background:rgba(252,193,0,.14);font-size:14px;font-weight:700}
 .rs-chip button{width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.25);color:var(--text);display:grid;place-items:center;cursor:pointer}
 .mtt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:min(1em,28px);line-height:1.15}
+
+.rv-rec li{display:list-item}
+.rv-rec li .rv-li{display:inline}
+.rv-ap.sm{min-height:34px;padding:0 12px;font-size:13.5px;margin-inline-start:8px;vertical-align:middle}
+.rv-meta + .rv-meta{margin-top:-6px}
+.rv-d{font-size:13px;font-weight:800;color:var(--muted)}.rv-d.up{color:var(--accent)}
+.rv-cv{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--sep)}
+.rv-cv:first-child{border-top:0;padding-top:0}
+.rv-cv .dot{margin-top:7px}
+.rv-cv small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 </style>
 </head>
 <body>
@@ -2720,7 +2730,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '8.1';
+const APP_VERSION = '8.2';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -7356,6 +7366,22 @@ function coachChatHtml(ctx) {
 /* 7.8: בדיקת מצב מול המקובל במחקר. מחושבת באפליקציה בלי עלות. המאמן נשאל רק בלחיצה, עם תקציר קצר */
 const RV_TGT = { back: [10, 20], chest: [10, 20], shoulders: [10, 20], legs: [12, 24], biceps: [8, 16], triceps: [8, 16], abs: [6, 12] };
 const RV_BIG = ['back', 'chest', 'shoulders', 'legs'];
+/* 8.2: כיסוי של כל שריר לפי סוג תרגיל. אם אין אצלך מכשיר שמתאים לדפוס, מציעים להוסיף */
+const RV_COVER = {
+  back: [['משיכה אנכית', /פולי עליון|מתח|משיכה עליונה|לט/, 'פולי עליון'], ['חתירה', /חתירה|ראו/, 'חתירה בישיבה בכבלים']],
+  chest: [['לחיצה', /לחיצת חזה|לחיצה בשיפוע|לחיצה במכונה|בנץ/, 'לחיצת חזה במכונה'], ['פרפר', /^(?!.*הפוך).*(פרפר|קרוס|פליי)/, 'פרפר במכונה']],
+  shoulders: [['לחיצה מעל הראש', /לחיצת כתפיים|לחיצה מעל/, 'לחיצת כתפיים במכונה'], ['צד', /הרחקה|הרמה לצד/, 'הרחקה לצדדים בכבל'], ['כתף אחורית', /אחורית|פרפר הפוך|פייס|face/i, 'פרפר הפוך לכתף אחורית']],
+  legs: [['ארבע ראשי', /פשיטת ברכיים|לחיצת רגליים|סקוואט|האק/, 'פשיטת ברכיים במכשיר'], ['ירך אחורית', /כפיפת ברכיים|כפיפת רגליים|רומני/, 'כפיפת ברכיים בשכיבה'], ['ישבן', /ישבן|היפ|גלוט|הרחקת ירכיים|אבדוקטור/, 'היפ תראסט במכונה'], ['תאומים', /תאומים|שוקיים|קאף/, 'תאומים בעמידה במכונה']],
+  biceps: [['כפיפה', /כפיפת מרפקים|פטיש|יד קדמית|קרל/, 'כפיפת מרפקים בכבל']],
+  triceps: [['פשיטה', /פשיטת מרפקים|יד אחורית|מקבילים|טרייספס/, 'פשיטת מרפקים בכבל']],
+  abs: [['כפיפה', /בטן|כפיפות|קראנץ/, 'כפיפות בטן בכבל']]
+};
+function rvCover(areas) {
+  const out = [];
+  areas.forEach(k => { const l = S.machines.filter(m => !m.archived && m.area === k).map(m => m.name);
+    (RV_COVER[k] || []).forEach(([part, re, sug]) => { if (!l.some(n => re.test(n))) out.push({ area: k, part, sug }); }); });
+  return out;
+}
 function trainReview() {
   const t = today(), f0 = firstLog() || t, from = f0 > addDays(t, -27) ? f0 : addDays(t, -27), span = dayDiff(t, from) + 1, wk = span / 7;
   const sets = S.sets.filter(x => x.workout_date >= from && x.workout_date <= t && machineById(x.machine_id));
@@ -7373,18 +7399,37 @@ function trainReview() {
   const up = pr.filter(x => x.c.pct > 1).length, stall = act.filter(m => stallOf(m.id)).map(m => m.name);
   const rides = S.rides.filter(r => r.ride_date >= from && r.ride_date <= t), spMin = rides.reduce((a, r) => a + (Number(r.duration_sec) || 0), 0) / 60 / wk;
   const push = (fc.chest.d + fc.shoulders.d) / wk, pull = fc.back.d / wk, ratio = pull ? push / pull : null;
+  /* גוף: מסה רזה ושומן מהקליפר, ומשקל מגמה */
+  const br = bodyRows(), cal = br.filter(r => r.lean_kg != null), c0 = cal.filter(r => r.measured_on >= addDays(t, -56))[0] || cal[0], c1 = cal[cal.length - 1];
+  const cw = c0 && c1 && c0 !== c1 ? Math.max(1, dayDiff(c1.measured_on, c0.measured_on) / 7) : null;
+  const body = { lean: c1 ? c1.lean_kg : null, fat: c1 ? c1.fat_kg : null, bf: c1 ? c1.bf_pct : null, dLean: cw ? c1.lean_kg - c0.lean_kg : null, dFat: cw ? c1.fat_kg - c0.fat_kg : null, wks: cw, from: c0 ? c0.measured_on : null };
+  const wt = weightTrend(); body.rate = wt ? wt.rate : null; body.w = wt ? wt.now : null;
+  body.sig = br.length >= 2 ? recompSignal(br, addDays(t, -84)) : null;
+  /* ספינינג: וואט בשבועיים האחרונים מול השבועיים שלפני, יעד, תחושה ודופק */
+  const sp = spinTarget(t), rw = l => { const v = l.filter(r => r.avg_watts).map(r => Number(r.avg_watts)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const r14 = S.rides.filter(r => r.ride_date > addDays(t, -14) && r.ride_date <= t), r28 = S.rides.filter(r => r.ride_date > addDays(t, -28) && r.ride_date <= addDays(t, -14));
+  const wN = rw(r14), wP = rw(r28), fl = rides.map(r => feelOf(r)).filter(v => v != null);
+  const spin = { w: wN, wPct: wN && wP ? (wN - wP) / wP * 100 : null, tgt: sp.w, next: sp.next, hit: rides.filter(r => r.avg_watts).length ? rides.filter(r => r.avg_watts >= sp.w - 3).length / rides.filter(r => r.avg_watts).length : null,
+    feel: fl.length ? fl.reduce((a, b) => a + b, 0) / fl.length : null, feelN: fl.length, hr: sp.hrDelta, plan: spinDowSet().size, perWk: rides.length / wk };
+  const tA = [...new Set(Object.values(S.settings.split || {}).filter(k => k && TEMPLATES[k]).flatMap(k => TEMPLATES[k]))];
+  const cover = rvCover(tA.length ? tA : used.map(a => a.k));
   const rec = [];
-  ar.filter(x => x.st === 'low').sort((a, b) => (a.v / a.lo) - (b.v / b.lo)).forEach(x => rec.push(`${x.a.n}: להוסיף כ ${Math.max(2, Math.round(x.lo - x.v))} סטים בשבוע${x.mc < 2 && x.spare.length ? `, למשל ב${x.spare[0]}` : ''}`));
-  ar.filter(x => RV_BIG.includes(x.a.k) && x.mc < 2).forEach(x => rec.push(`${x.a.n}: רק מכשיר אחד. כדאי להוסיף ${x.spare.length ? x.spare[0] : 'מכשיר שני בזווית אחרת'}`));
-  ar.filter(x => RV_BIG.includes(x.a.k) && x.fr < 1.6 && x.v >= 6).forEach(x => rec.push(`${x.a.n}: פעם אחת בשבוע. לפצל את הסטים לשני ימים`));
-  ar.filter(x => x.st === 'high').forEach(x => rec.push(`${x.a.n}: מעל ${x.hi} סטים בשבוע. אפשר להוריד ולהעביר לשריר שחסר`));
-  if (rir != null && rir > 3) rec.push('המאמץ נמוך: לסיים סטים 1 עד 3 חזרות לפני כשל');
-  if (inR != null && inR < 0.7) rec.push('רוב הסטים מחוץ לטווח 6 עד 15 חזרות. להתאים משקל');
-  if (stall.length) rec.push(`תקועים: ${stall.slice(0, 2).join(', ')}. לשנות טווח חזרות או להחליף מכשיר`);
-  if (spMin < 150) rec.push(`ספינינג: כ ${Math.round(spMin)} דקות בשבוע. ההמלצה היא 150 לפחות`);
-  if (ratio != null && ratio > 1.5) rec.push('יותר דחיפה ממשיכה. להוסיף סטים לגב');
-  const checks = [...ar.map(x => x.st === 'ok'), inR == null || inR >= 0.7, rir == null || rir <= 3, pAvg == null || pAvg > 1, spMin >= 150];
-  return { from, wk, ar, inR, rir, pr, pAvg, up, stall, spMin, ratio, rides: rides.length, rec: rec.slice(0, 6), ok: checks.filter(Boolean).length, n: checks.length };
+  cover.slice(0, 3).forEach(c => rec.push({ txt: `${areaName(c.area)}: אין תרגיל ל${c.part}. כדאי להוסיף ${c.sug}`, act: { t: 'add', name: c.sug, area: c.area } }));
+  ar.filter(x => x.st === 'low').sort((a, b) => (a.v / a.lo) - (b.v / b.lo)).forEach(x => rec.push({ txt: `${x.a.n}: להוסיף כ ${Math.max(2, Math.round(x.lo - x.v))} סטים בשבוע${x.mc < 2 && x.spare.length ? `, למשל ב${x.spare[0]}` : ''}` }));
+  ar.filter(x => RV_BIG.includes(x.a.k) && x.mc < 2).forEach(x => rec.push({ txt: `${x.a.n}: רק מכשיר אחד. כדאי להוסיף ${x.spare.length ? x.spare[0] : 'מכשיר שני בזווית אחרת'}` }));
+  ar.filter(x => RV_BIG.includes(x.a.k) && x.fr < 1.6 && x.v >= 6).forEach(x => rec.push({ txt: `${x.a.n}: פעם אחת בשבוע. לפצל את הסטים לשני ימים` }));
+  ar.filter(x => x.st === 'high').forEach(x => rec.push({ txt: `${x.a.n}: מעל ${x.hi} סטים בשבוע. אפשר להוריד ולהעביר לשריר שחסר` }));
+  if (rir != null && rir > 3) rec.push({ txt: 'המאמץ נמוך: לסיים סטים 1 עד 3 חזרות לפני כשל' });
+  if (inR != null && inR < 0.7) rec.push({ txt: 'רוב הסטים מחוץ לטווח 6 עד 15 חזרות. להתאים משקל' });
+  if (stall.length) rec.push({ txt: `תקועים: ${stall.slice(0, 2).join(', ')}. לשנות טווח חזרות או להחליף מכשיר` });
+  if (spMin < 150) rec.push({ txt: `ספינינג: כ ${Math.round(spMin)} דקות בשבוע. ההמלצה היא 150 לפחות` });
+  if (ratio != null && ratio > 1.5) rec.push({ txt: 'יותר דחיפה ממשיכה. להוסיף סטים לגב' });
+  if (spin.wPct != null && spin.wPct < 0.5 && (spin.feel == null || spin.feel < 3)) rec.push({ txt: `ספינינג: הוואט לא עלה בשבועיים האחרונים. להוסיף 5 וואט ברכיבה אחת בשבוע` });
+  if (spin.feelN < rides.length / 2) rec.push({ txt: 'ספינינג: לדווח תחושת מאמץ אחרי כל רכיבה, אחרת היעד לא יכול לעלות' });
+  if (body.dLean != null && body.dLean < -0.5) rec.push({ txt: `גוף: המסה הרזה ירדה ב ${fmtW(Math.round(-body.dLean * 10) / 10)} ק״ג. לבדוק חלבון ולא לרדת מהר מדי במשקל` });
+  if (body.rate != null && body.rate < -1) rec.push({ txt: 'גוף: המשקל יורד מהר מ 1 אחוז בשבוע. להוסיף מעט קלוריות כדי לשמור על שריר' });
+  const checks = [...ar.map(x => x.st === 'ok'), !cover.length, inR == null || inR >= 0.7, rir == null || rir <= 3, pAvg == null || pAvg > 1, spMin >= 150, spin.wPct == null || spin.wPct >= 0, body.dLean == null || body.dLean >= -0.5];
+  return { from, wk, ar, inR, rir, pr, pAvg, up, stall, spMin, ratio, rides: rides.length, cover, body, spin, rec: rec.slice(0, 7), ok: checks.filter(Boolean).length, n: checks.length };
 }
 function reviewNote(R) {
   const f = v => Math.round(v * 10) / 10;
@@ -7395,9 +7440,12 @@ function reviewNote(R) {
     `מכשירים זמינים שלא היו בשימוש: ${R.ar.filter(x => x.spare.length).map(x => `${x.a.n}: ${x.spare.slice(0, 3).join(', ')}`).join('; ') || 'אין'}.`,
     R.inR != null ? `חזרות: ${Math.round(R.inR * 100)}% מהסטים בטווח 6-15${R.rir != null ? `, RIR ממוצע ${f(R.rir)}` : ''}.` : '',
     R.pAvg != null ? `כוח משוער לחזרה אחת: ממוצע ${R.pAvg > 0 ? '+' : ''}${f(R.pAvg)}%, משתפרים ${R.up} מתוך ${R.pr.length}${R.stall.length ? `, תקועים: ${R.stall.join(', ')}` : ''}.` : '',
-    `ספינינג: ${Math.round(R.spMin)} דקות לשבוע, ${R.rides} רכיבות. דחיפה מול משיכה: ${R.ratio != null ? f(R.ratio) : '-'}.`].filter(Boolean).join(' ');
+    `ספינינג: ${Math.round(R.spMin)} דקות לשבוע, ${R.rides} רכיבות, ${f(R.spin.perWk)} בשבוע מול ${R.spin.plan} ימי ספינינג מתוכננים. וואט ממוצע בשבועיים האחרונים ${R.spin.w ? Math.round(R.spin.w) : '-'}${R.spin.wPct != null ? ` (${R.spin.wPct > 0 ? '+' : ''}${f(R.spin.wPct)}% מול השבועיים שלפני)` : ''}, יעד ${R.spin.tgt} וואט, בדיקת עלייה הבאה ${shortDate(R.spin.next)}, עמידה ביעד ב ${R.spin.hit != null ? Math.round(R.spin.hit * 100) + '%' : '-'} מהרכיבות, תחושה ממוצעת ${R.spin.feel != null ? f(R.spin.feel) : 'לא דווחה'} (1 קל עד 4 מקסימום), דופק באותם וואטים ${R.spin.hr != null ? (R.spin.hr > 0 ? '+' : '') + R.spin.hr + ' פעימות' : 'אין השוואה'}.`,
+    `גוף: ${R.body.lean != null ? `מסה רזה ${fmtW(R.body.lean)} ק״ג, שומן ${fmtW(R.body.fat)} ק״ג (${fmtW(R.body.bf)}%)` : 'אין מדידת קליפר'}${R.body.dLean != null ? `, שינוי ב ${f(R.body.wks)} שבועות מאז ${shortDate(R.body.from)}: מסה רזה ${R.body.dLean > 0 ? '+' : ''}${f(R.body.dLean)} ק״ג, שומן ${R.body.dFat > 0 ? '+' : ''}${f(R.body.dFat)} ק״ג` : ''}. משקל מגמה ${R.body.w ? f(R.body.w) : '-'} ק״ג, קצב ${fmtRate(R.body.rate)} לשבוע.${R.body.sig ? ` היקפים: ${R.body.sig.title}.` : ''}`,
+    R.cover.length ? `חסר תרגיל לפי קבוצת שריר: ${R.cover.map(c => `${areaName(c.area)}, ${c.part}`).join('; ')}.` : 'כל קבוצות השריר מכוסות במכשירים.',
+    `דחיפה מול משיכה: ${R.ratio != null ? f(R.ratio) : '-'}. סטי הבטן נספרים מכל האימונים בשבוע יחד.`].filter(Boolean).join(' ');
 }
-const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתונים המצורפים של המתאמן. אל תמציא נתונים ואל תניח מה שלא מופיע בהם. אם חסר נתון, כתוב שהוא חסר. השווה לטווחים המקובלים במחקר: 10 עד 20 סטים בשבוע לכל שריר, כל שריר לפחות פעמיים בשבוע, 6 עד 15 חזרות קרוב לכשל (RIR 0 עד 3), התקדמות של 2 עד 5 אחוז בחודש בכוח המשוער, ו 150 דקות אירובי בשבוע. התחשב בימי האימון והספינינג הקבועים ובמכשירים שכבר יש לו. תן עד 5 שינויים קונקרטיים: מכשיר להוסיף, סטים או חזרות. כל שינוי בשורה אחת, עם הסיבה והמספר מהנתונים. בלי הקדמה ובלי סיכום.';
+const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתונים המצורפים של המתאמן. אל תמציא נתונים ואל תניח מה שלא מופיע בהם, ואם חסר נתון כתוב שהוא חסר. השווה לטווחים המקובלים במחקר: 10 עד 20 סטים בשבוע לשריר, כל שריר פעמיים בשבוע, 6 עד 15 חזרות קרוב לכשל, התקדמות של 2 עד 5 אחוז בחודש בכוח המשוער, 150 עד 300 דקות אירובי בשבוע, ירידה של 0.5 עד 1 אחוז ממשקל הגוף בשבוע תוך שמירה על המסה הרזה. כתוב בדיוק 4 כותרות מודגשות, ותחת כל אחת עד 2 שורות: מה המצב מול המקובל, ומה לעשות. **כוח ושריר**: התקדמות, נפח ותדירות לפי שריר. **מכשירים**: אם בנתונים יש שורת חסר תרגיל, או שריר עם מכשיר אחד, המלץ על מכשיר מסוים להוסיף. **ספינינג**: וואט, יעד, תחושה, דופק ודקות בשבוע. **גוף**: מסה רזה, שומן ומשקל, והאם הקצב מתאים. התייחס לכל אימון לפי החלוקה השבועית ואל תערבב בין אימונים. עד 220 מילים, בלי הקדמה.';
 /* 8.0: המבנה הקבוע של ההמלצות, תמיד מצורף ולא נערך, כדי שכפתורי החל יעבדו */
 const RV_FMT = 'בסוף התשובה הוסף שורה אחת בלבד שמתחילה ב ACTIONS: ואחריה JSON תקין בשורה אחת, בלי טקסט אחריו. המבנה: {"a":[...]}. סוגים: {"t":"reps","m":"שם מכשיר מדויק מהרשימה","lo":8,"hi":12} לשינוי טווח חזרות, {"t":"sets","m":"שם מכשיר מדויק","n":4} לשינוי מספר סטים, {"t":"add","name":"שם מכשיר או תרגיל חדש","area":"back|biceps|chest|triceps|shoulders|legs|abs"} למכשיר חדש. רק שינויים שהמלצת עליהם בתשובה. אם אין, {"a":[]}.';
 function rvSplit(ans) {
@@ -7498,7 +7546,8 @@ function vCoachReview() {
   const mx = Math.max(...R.ar.map(x => Math.max(x.v, x.hi))) * 1.08;
   const pos = v => (v / mx * 100).toFixed(1);
   h += `<section class="card rv-sum"><div class="rv-score"><b class="num">${R.ok}/${R.n}</b><span>בדיקות תקינות</span></div><p>לפי <span class="num">${Math.round(R.wk * 10) / 10}</span> השבועות האחרונים, מאז ${shortDate(R.from)}. החישוב נעשה באפליקציה ולא עולה כלום.</p></section>`;
-  if (R.rec.length) h += `<div class="section-title"><span>מה כדאי לשנות</span></div><section class="card rv-rec"><ol>${R.rec.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>`;
+  if (R.rec.length) h += `<div class="section-title"><span>מה כדאי לשנות</span></div><section class="card rv-rec"><ol>${R.rec.map((x, i) => { const o = x.act ? rvAct(x.act) : null;
+    return `<li><span class="rv-li">${esc(x.txt)}</span>${o && !o.bad ? (o.same ? '<span class="rv-st ok">נוסף</span>' : `<button type="button" class="rv-ap sm" data-a="rvLocal" data-i="${i}">הוספה</button>`) : ''}</li>`; }).join('')}</ol></section>`;
   else h += `<section class="card rv-rec ok"><b>הכול בטווח המקובל.</b> ממשיכים כך ומעלים משקל כשמגיעים לראש טווח החזרות.</section>`;
   h += `<div class="section-title"><span>סטים בשבוע לכל שריר</span></div><section class="card rv-vol">${R.ar.map(x => `<div class="rv-r"><span class="rv-n">${x.a.n}</span><span class="rv-b" aria-hidden="true"><i class="rv-z" style="left:${pos(x.lo)}%;width:${(pos(x.hi) - pos(x.lo)).toFixed(1)}%"></i><i class="rv-v ${x.st}" style="width:${pos(x.v)}%"></i></span><b class="num rv-x ${x.st}">${Math.round(x.v * 10) / 10}</b></div><div class="rv-m">${x.lo} עד ${x.hi} · ${x.fr >= 1.6 ? `${Math.round(x.fr * 10) / 10} ימים בשבוע` : '<em>פעם בשבוע</em>'} · ${x.mc < 2 && RV_BIG.includes(x.a.k) ? `<em>מכשיר ${x.mc}</em>` : `${x.mc} מכשירים`}</div>`).join('')}
     <p class="sub sm">הפס הבהיר הוא הטווח המקובל. סט עקיף נספר כחצי, למשל יד קדמית בחתירה. המחקר מראה שיותר סטים בונים יותר שריר עד כ 20 בשבוע, ושעדיף לפצל כל שריר לפחות לשני ימים.</p></section>`;
@@ -7508,8 +7557,20 @@ function vCoachReview() {
     <span><small>חזרות 6 עד 15</small><b class="num">${R.inR == null ? '-' : Math.round(R.inR * 100) + '%'}</b></span>
     ${R.rir != null ? `<span><small>RIR ממוצע</small><b class="num">${Math.round(R.rir * 10) / 10}</b></span>` : ''}</div>
     <p class="sub sm" style="margin:0">${R.pAvg == null ? 'עוד אין מספיק אימונים חוזרים כדי למדוד התקדמות.' : R.pAvg >= 2 ? 'התקדמות טובה. מתאמן לא מתחיל מתקדם בדרך כלל כ 2 עד 5 אחוז בחודש.' : R.pAvg > 0 ? 'התקדמות איטית. מתאמן לא מתחיל מתקדם בדרך כלל כ 2 עד 5 אחוז בחודש.' : 'אין התקדמות בתקופה. כדאי לבדוק מאמץ, שינה וחלבון.'}${R.stall.length ? ` תקועים: ${esc(R.stall.join(', '))}.` : ''}</p></section>`;
-  h += `<div class="section-title"><span>ספינינג</span></div><section class="card"><div class="dp-meta rv-meta"><span><small>דקות בשבוע</small><b class="num">${Math.round(R.spMin)}</b></span><span><small>המלצה</small><b><span class="num">150</span> לפחות</b></span><span><small>רכיבות</small><b class="num">${R.rides}</b></span></div>
-    <p class="sub sm" style="margin:0">ההמלצה של ארגון הבריאות העולמי: 150 עד 300 דקות בשבוע של מאמץ בינוני.</p></section>`;
+  { const Sp = R.spin, f1 = v => Math.round(v * 10) / 10;
+    h += `<div class="section-title"><span>ספינינג</span></div><section class="card"><div class="dp-meta rv-meta">
+      <span><small>וואט, שבועיים</small><b class="num">${Sp.w ? Math.round(Sp.w) : '-'}</b></span>
+      <span><small>שינוי</small><b class="ltr num">${Sp.wPct != null ? `${Sp.wPct > 0 ? '+' : ''}${f1(Sp.wPct)}%` : '-'}</b></span>
+      <span><small>ביעד ${Sp.tgt}</small><b class="num">${Sp.hit != null ? Math.round(Sp.hit * 100) + '%' : '-'}</b></span></div>
+      <div class="dp-meta rv-meta"><span><small>דקות בשבוע</small><b class="num">${Math.round(R.spMin)}</b></span><span><small>תחושה ממוצעת</small><b class="num">${Sp.feel != null ? f1(Sp.feel) : '-'}</b></span><span><small>דופק באותם וואט</small><b class="ltr num">${Sp.hr != null ? (Sp.hr > 0 ? '+' : '') + Sp.hr : '-'}</b></span></div>
+      <p class="sub sm" style="margin:0">${Sp.wPct == null ? 'עוד אין שבועיים קודמים להשוואה. ' : Sp.wPct >= 2 ? 'הכושר האירובי משתפר. ' : Sp.wPct >= 0 ? 'הוואט יציב. ' : 'הוואט ירד בשבועיים האחרונים. '}${Sp.hr != null && Sp.hr <= -3 ? 'הדופק באותם וואטים ירד, סימן לשיפור. ' : Sp.hr != null && Sp.hr >= 5 ? 'הדופק באותם וואטים עלה, אולי עייפות. ' : ''}ההמלצה של ארגון הבריאות העולמי: 150 עד 300 דקות בשבוע של מאמץ בינוני. ${Sp.feelN < R.rides / 2 ? 'חסרים דיווחי תחושה ברוב הרכיבות.' : ''}</p></section>`; }
+  { const B = R.body, f1 = v => Math.round(v * 10) / 10, sg = v => `${v > 0 ? '+' : ''}${fmtW(f1(v))}`;
+    h += `<div class="section-title"><span>גוף ומסת שריר</span></div><section class="card"><div class="dp-meta rv-meta">
+      <span><small>מסה רזה</small><b><span class="num">${B.lean != null ? fmtW(B.lean) : '-'}</span>${B.dLean != null ? ` <span class="ltr num rv-d${B.dLean >= 0 ? ' up' : ''}">${sg(B.dLean)}</span>` : ''}</b></span>
+      <span><small>שומן</small><b><span class="num">${B.fat != null ? fmtW(B.fat) : '-'}</span>${B.dFat != null ? ` <span class="ltr num rv-d${B.dFat <= 0 ? ' up' : ''}">${sg(B.dFat)}</span>` : ''}</b></span>
+      <span><small>קצב משקל</small><b class="ltr num">${fmtRate(B.rate)}</b></span></div>
+      <p class="sub sm" style="margin:0">${B.lean == null ? 'אין עדיין מדידת קליפר, אז אין מסה רזה. ' : B.dLean == null ? 'אחרי מדידת קליפר נוספת יופיע השינוי במסה הרזה. ' : B.dLean >= 0 && (B.dFat == null || B.dFat <= 0) ? `במדידות מאז ${shortDate(B.from)} המסה הרזה נשמרה או עלתה והשומן ירד: רקומפוזיציה. ` : B.dLean < -0.5 ? 'המסה הרזה ירדה. בירידה במשקל המטרה היא לשמור עליה. ' : 'המסה הרזה כמעט לא השתנתה. '}${B.sig ? esc(B.sig.title) + '. ' : ''}בירידה במשקל מקובל לרדת 0.5 עד 1 אחוז בשבוע ולשמור על המסה הרזה. מדידת קליפר סוטה בכקילוגרם, אז המגמה חשובה יותר מהמספר.</p></section>`; }
+  if (R.cover.length) h += `<div class="section-title"><span>תרגילים חסרים</span></div><section class="card rv-cov">${R.cover.map(c => `<div class="rv-cv"><span class="dot" style="background:${AREA[c.area].c}"></span><span class="grow"><b>${areaName(c.area)}</b>: אין תרגיל ל${c.part}<small>הצעה: ${esc(c.sug)}</small></span></div>`).join('')}<p class="sub sm" style="margin:10px 0 0">לפי שמות המכשירים שלך. אם יש מכשיר כזה בשם אחר, אפשר להתעלם.</p></section>`;
   reviewLoad();
   const last = (S.reviews || [])[0];
   h += S.coach.busy === 'review' ? `<section class="card rv-busy"><span class="spin"></span>המאמן בודק את הנתונים שלך</section>`
@@ -7657,6 +7718,7 @@ Object.assign(A, {
     coachAsk(v, el.dataset.mid ? { machine_id: el.dataset.mid } : el.dataset.area ? { area: el.dataset.area } : null);
   },
   cReview() { coachReviewRun(); },
+  rvLocal(el) { const R = trainReview(), x = R.rec && R.rec[Number(el.dataset.i)], o = x && x.act ? rvAct(x.act) : null; if (!o || o.bad || !o.add) return; S.edit = null; S.prefName = o.nm; go('#/edit/new' + (o.ar ? '/' + o.ar : '')); toast('ממלאים צילום ומשקל פתיחה ושומרים', 3200); },
   rvApply(el) {
     const x = (S.reviews || []).find(r => r.id === el.dataset.id); if (!x) return;
     const i = Number(el.dataset.i), o = rvAct(rvSplit(x.answer).acts[i]); if (!o || o.bad) return;
