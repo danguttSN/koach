@@ -2466,15 +2466,15 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .c10-w{display:flex;gap:8px;align-items:stretch}
 .c10-k{display:grid;grid-template-rows:16px 20px 40px 26px;gap:6px;padding:2px 0 2px 8px;color:var(--muted);flex-shrink:0;border-inline-end:1px solid var(--sep)}
 .c10-k span{display:flex;align-items:center;justify-content:center}
-.c10-g{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;direction:ltr;min-width:0}
+.c10-g{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;direction:ltr}
 .c10-d{display:grid;grid-template-rows:16px 20px 40px 26px;gap:6px;justify-items:center;align-items:center;text-decoration:none;color:var(--muted);border-radius:12px;padding:2px 0}
-.c10-d.td{background:rgba(252,193,0,.08)}
+.c10-d.td{background:rgba(252,193,0,.1);box-shadow:inset 0 0 0 1.5px rgba(252,193,0,.35)}
 .c10-l{font-size:12px;font-weight:800;white-space:nowrap}
 .c10-d.td .c10-l,.c10-d.td .c10-n{color:var(--accent)}
 .c10-n{font-size:14px;font-weight:800;color:var(--text)}
 .c10-s{width:100%;max-width:30px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .c10-s b{font-size:12px;color:var(--on-accent)}
-.c10-s.l1{background:rgba(252,193,0,.45)}.c10-s.l2{background:rgba(252,193,0,.75)}.c10-s.l3{background:var(--accent)}
+.c10-s.ok{background:var(--accent)}
 .c10-s.miss{border:2px solid #A0613A;background:transparent}
 .c10-s.due{border:2px dashed rgba(252,193,0,.6);background:transparent}
 .c10-s.off{background:var(--fill)}
@@ -2484,7 +2484,7 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .c10-r.due{border:2px dashed var(--a-shoulders);color:var(--a-shoulders)}
 .c10-r.off{background:none}
 .c10-leg{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13px;font-weight:700;color:var(--muted)}
-.c10-leg span{display:inline-flex;align-items:center;gap:6px}.c10-leg .c10-s{width:16px;height:16px;border-radius:5px}
+.c10-leg span{display:inline-flex;align-items:center;gap:6px}.c10-leg .c10-s{width:16px;height:16px;border-radius:5px}.c10-leg .c10-r{width:18px;height:18px}
 .spl-sum{display:flex;gap:10px;margin:0 0 12px}.spl-sum span{flex:1;background:var(--surface);border-radius:16px;padding:12px 14px;font-size:15px;font-weight:700;color:var(--muted)}
 .spl-sum b{font-family:var(--round);font-size:22px;font-weight:900;color:var(--text);margin-inline-end:6px}
 .spl{display:flex;flex-direction:column;gap:8px}
@@ -4868,19 +4868,18 @@ function dashHeat() {
   let sD = 0, sP = 0, rD = 0, rP = 0;
   const col = days.map(d => {
     const n = setsOn(d).length, r = rideOn(d), pl = !!templateFor(d), sp = spinOn(d), isT = d === t, on = !f0 || d >= f0;
-    const lv = n ? (n >= 20 ? 3 : n >= 10 ? 2 : 1) : 0;
     if (n) sD++; if ((pl && on && !(isT && !n)) || n) sP++;
     if (r) rD++; if ((sp && on && !(isT && !r)) || r) rP++;
-    const sc = n ? 'l' + lv : pl && on ? (isT ? 'due' : 'miss') : 'off';
+    const sc = n ? 'ok' : pl && on ? (isT ? 'due' : 'miss') : 'off';
     const rc = r ? 'on' : sp && on ? (isT ? 'due' : 'miss') : 'off';
     const pd = parseYmd(d), lab = `${fmtDate(d)}: ${n ? `${n} סטים` : pl ? (isT ? 'כוח מתוכנן' : 'כוח פוספס') : 'בלי כוח'}, ${r ? 'רכיבה' : sp ? (isT ? 'ספינינג מתוכנן' : 'ספינינג פוספס') : 'בלי ספינינג'}`;
-    return `<a class="c10-d${isT ? ' td' : ''}" href="#/history/${d}" aria-label="${lab}"><span class="c10-l">${isT ? 'היום' : DAY_LETTERS[pd.getDay()]}</span><span class="c10-n num">${pd.getDate()}</span><span class="c10-s ${sc}">${n ? `<b class="num">${n}</b>` : ''}</span><span class="c10-r ${rc}">${r || sp ? svg(I.bike, 13, 2.6) : ''}</span></a>`;
+    return `<a class="c10-d${isT ? ' td' : ''}" href="#/history/${d}" aria-label="${lab}"><span class="c10-l">${DAY_LETTERS[pd.getDay()]}</span><span class="c10-n num">${pd.getDate()}</span><span class="c10-s ${sc}">${n ? `<b class="num">${n}</b>` : ''}</span><span class="c10-r ${rc}">${r || sp ? svg(I.bike, 13, 2.6) : ''}</span></a>`;
   }).join('');
   const pc = sP + rP ? Math.round((sD + rD) / (sP + rP) * 100) : null;
   return `<div class="section-title"><span>עקביות</span><small>10 ימים אחרונים</small></div><section class="card c10" aria-label="עקביות ב 10 הימים האחרונים">
-    <div class="c10-sum"><div><b class="num ltr">${sD}/${sP}</b><span>אימוני כוח</span></div><div><b class="num ltr">${rD}/${rP}</b><span>רכיבות</span></div><div><b class="num">${pc == null ? '-' : pc + '%'}</b><span>עמידה בתוכנית</span></div></div>
-    <div class="c10-w"><div class="c10-k" aria-hidden="true"><span></span><span></span><span>${svg(I.dumbbell, 15, 2.4)}</span><span>${svg(I.bike, 15, 2.4)}</span></div><div class="c10-g">${col}</div></div>
-    <div class="c10-leg"><span><i class="c10-s l2"></i>בוצע</span><span><i class="c10-s miss"></i>פוספס</span><span><i class="c10-s off"></i>לא מתוכנן</span></div></section>`;
+    <div class="c10-sum"><div><b class="num ltr">${sD}/${sP}</b><span>אימוני כוח</span></div><div><b class="num ltr">${rD}/${rP}</b><span>רכיבות</span></div><div><b class="num">${pc == null ? '-' : pc + '%'}</b><span>מהתוכנית</span></div></div>
+    <div class="c10-g">${col}</div>
+    <div class="c10-leg"><span><i class="c10-s ok"></i>כוח, מספר הסטים</span><span><i class="c10-r on">${svg(I.bike, 10, 2.6)}</i>ספינינג</span><span><i class="c10-s miss"></i>פוספס</span><span><i class="c10-s off"></i>לא מתוכנן</span></div></section>`;
 }
 function dashAreas() {
   const t = today(), ws = weekStartOf(t), days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)), mm = Object.fromEntries(S.machines.map(m => [m.id, m]));
