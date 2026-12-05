@@ -2706,6 +2706,15 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 #app .xcard .xs .xl{display:inline}
 #app .xcard .xs .xtags{display:inline-flex;margin:0 6px 0 0;vertical-align:2px}
 #app .xcard .xdots{margin-top:8px}
+
+.rv-rt{display:flex;flex-direction:column}
+.rv-rh,.rv-rr{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.3fr;gap:8px;align-items:center;padding:8px 2px}
+.rv-rh{font-size:12px;font-weight:800;color:var(--faint);border-bottom:1px solid var(--sep)}
+.rv-rr{border-bottom:1px solid var(--sep);font-size:15px}.rv-rr:last-child{border-bottom:0}
+.rv-rr span:first-child{font-weight:800}
+.rv-rr b{font-weight:900}.rv-rr b.warn{color:#C27C0E}
+.rv-rr small{font-size:13px;color:var(--muted);text-align:end}
+.rv-rh span:last-child{text-align:end}
 </style>
 </head>
 <body>
@@ -2762,7 +2771,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '8.6';
+const APP_VERSION = '8.7';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -7427,6 +7436,24 @@ function setMinAvg() {
   const v = l.length ? l[Math.floor(l.length / 2)] : 2.5; return Math.min(5, Math.max(1.5, v));
 }
 const tplEst = (k, mins = S.settings.minSets) => Math.round((TEMPLATES[k] || []).reduce((a, x) => a + (mins[x] || 0), 0) * setMinAvg());
+/* 8.7: מנוחה בפועל, לפי השעה של כל סט. רק סטים רצופים באותו מכשיר, בלי סט במכשיר אחר באמצע */
+const RV_REST = { back: [120, 180], chest: [120, 180], legs: [120, 180], shoulders: [90, 150], biceps: [60, 120], triceps: [60, 120], abs: [45, 90] };
+function restActual(from, to) {
+  const by = {}, out = {};
+  S.sets.filter(x => x.workout_date >= from && x.workout_date <= to && x.created_at).forEach(x => { (by[x.workout_date] = by[x.workout_date] || []).push(x); });
+  Object.values(by).forEach(l => { l.sort((a, b) => a.created_at < b.created_at ? -1 : 1);
+    for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i]; if (a.machine_id !== b.machine_id) continue;
+      const g = (Date.parse(b.created_at) - Date.parse(a.created_at)) / 1000 - 35, m = machineById(b.machine_id);
+      if (m && g >= 20 && g <= 420) (out[m.area] = out[m.area] || []).push(g); } });
+  const med = l => { const x = l.slice().sort((a, b) => a - b); return x[Math.floor(x.length / 2)]; };
+  return Object.fromEntries(Object.entries(out).filter(([, l]) => l.length >= 4).map(([k, l]) => [k, { v: Math.round(med(l)), n: l.length }]));
+}
+function restSet(area) { const l = S.machines.filter(m => !m.archived && m.area === area).map(restFor).sort((a, b) => a - b); return l.length ? l[Math.floor(l.length / 2)] : areaRest(area); }
+function sessActual(from, to) {
+  const l = Object.entries(S.days).filter(([d, x]) => d >= from && d <= to && x.started_at && x.finished_at).map(([, x]) => (Date.parse(x.finished_at) - Date.parse(x.started_at)) / 60000).filter(m => m > 15 && m < 200);
+  return l.length ? { avg: Math.round(l.reduce((a, b) => a + b, 0) / l.length), max: Math.round(Math.max(...l)), n: l.length } : null;
+}
+const r15 = v => Math.round(v / 15) * 15;
 const splitTpls = () => [...new Set(Object.values(S.settings.split || {}).filter(k => k && TEMPLATES[k] && TEMPLATES[k].length))];
 function rvCover(areas) {
   const out = [];
@@ -7495,8 +7522,19 @@ function trainReview() {
   if (spin.feelN < rides.length / 2) rec.push({ txt: 'ספינינג: לדווח תחושת מאמץ אחרי כל רכיבה, אחרת היעד לא יכול לעלות' });
   if (body.dLean != null && body.dLean < -0.5) rec.push({ txt: `גוף: המסה הרזה ירדה ב ${fmtW(Math.round(-body.dLean * 10) / 10)} ק״ג. לבדוק חלבון ולא לרדת מהר מדי במשקל` });
   if (body.rate != null && body.rate < -1) rec.push({ txt: 'גוף: המשקל יורד מהר מ 1 אחוז בשבוע. להוסיף מעט קלוריות כדי לשמור על שריר' });
-  const checks = [...ar.map(x => x.st === 'ok'), !cover.length, inR == null || inR >= 0.7, rir == null || rir <= 3, pAvg == null || pAvg > 1, spMin >= 150, spin.wPct == null || spin.wPct >= 0, body.dLean == null || body.dLean >= -0.5];
-  return { from, wk, ar, inR, rir, pr, pAvg, up, stall, spMin, ratio, rides: rides.length, cover, body, spin, rec: rec.slice(0, 8), SM, apm, tEst: used2.map(k => ({ k, m: est(k, S.settings.minSets) })), ok: checks.filter(Boolean).length, n: checks.length };
+  const sess = sessActual(addDays(t, -42), t), rAct = restActual(addDays(t, -42), t);
+  const rest = used.map(a => ({ a, set: restSet(a.k), act: rAct[a.k] || null, ev: RV_REST[a.k] }));
+  const rec0 = rec.length;
+  if (sess && sess.n >= 3 && Math.abs(sess.avg - SM) >= 8) { const n5 = Math.round(sess.avg / 5) * 5;
+    rec.push({ txt: `משך אימון: בפועל האימונים שלך נמשכים כ ${sess.avg} דקות (${sess.n} אימונים), וקבעת ${SM}. ${sess.avg > SM ? `לעדכן ל ${n5}, או לקצר סטים כדי להישאר ב ${SM}.` : `לעדכן ל ${n5}.`}`, acts: [{ t: 'sess', n: n5 }] }); }
+  rest.forEach(x => { const [lo, hi] = x.ev;
+    if (x.set < lo) rec.push({ txt: `מנוחה ב${x.a.n}: קבעת ${fmtDur(x.set)}, והמקובל להיפרטרופיה ${fmtDur(lo)} עד ${fmtDur(hi)}. מנוחה קצרה מדי מורידה חזרות בסט הבא.`, acts: [{ t: 'rest', area: x.a.k, sec: lo }] });
+    else if (x.set > hi + 30) rec.push({ txt: `מנוחה ב${x.a.n}: קבעת ${fmtDur(x.set)}, יותר מהמקובל (${fmtDur(lo)} עד ${fmtDur(hi)}). קיצור יחסוך זמן באימון.`, acts: [{ t: 'rest', area: x.a.k, sec: hi }] });
+    else if (x.act && Math.abs(x.act.v - x.set) >= 40) { const nv = Math.min(hi, Math.max(lo, r15(x.act.v)));
+      rec.push({ txt: `מנוחה ב${x.a.n}: בפועל אתה נח כ ${fmtDur(x.act.v)}, וקבעת ${fmtDur(x.set)}. ${nv !== x.set ? `לעדכן ל ${fmtDur(nv)}, כדי שהטיימר והערכת הזמן יתאימו.` : 'כדאי להיצמד לטיימר.'}`, acts: nv !== x.set ? [{ t: 'rest', area: x.a.k, sec: nv }] : [] }); } });
+  { const tr = rec.splice(rec0); rec.splice(Math.min(cover.slice(0, 3).length, rec.length), 0, ...tr); }
+  const checks = [...ar.map(x => x.st === 'ok'), !cover.length, !sess || Math.abs(sess.avg - SM) < 8, ...rest.map(x => x.set >= x.ev[0] && x.set <= x.ev[1] + 30), inR == null || inR >= 0.7, rir == null || rir <= 3, pAvg == null || pAvg > 1, spMin >= 150, spin.wPct == null || spin.wPct >= 0, body.dLean == null || body.dLean >= -0.5];
+  return { from, wk, ar, inR, rir, pr, pAvg, up, stall, spMin, ratio, rides: rides.length, cover, body, spin, rec: rec.slice(0, 12), SM, apm, sess, rest, tEst: used2.map(k => ({ k, m: est(k, S.settings.minSets) })), ok: checks.filter(Boolean).length, n: checks.length };
 }
 function reviewNote(R) {
   const f = v => Math.round(v * 10) / 10;
@@ -7511,13 +7549,15 @@ function reviewNote(R) {
     `גוף: ${R.body.lean != null ? `מסה רזה ${fmtW(R.body.lean)} ק״ג, שומן ${fmtW(R.body.fat)} ק״ג (${fmtW(R.body.bf)}%)` : 'אין מדידת קליפר'}${R.body.dLean != null ? `, שינוי ב ${f(R.body.wks)} שבועות מאז ${shortDate(R.body.from)}: מסה רזה ${R.body.dLean > 0 ? '+' : ''}${f(R.body.dLean)} ק״ג, שומן ${R.body.dFat > 0 ? '+' : ''}${f(R.body.dFat)} ק״ג` : ''}. משקל מגמה ${R.body.w ? f(R.body.w) : '-'} ק״ג, קצב ${fmtRate(R.body.rate)} לשבוע.${R.body.sig ? ` היקפים: ${R.body.sig.title}.` : ''}`,
     R.cover.length ? `חסר תרגיל לפי קבוצת שריר: ${R.cover.map(c => `${areaName(c.area)}, ${c.part}`).join('; ')}.` : 'כל קבוצות השריר מכוסות במכשירים.',
     `דחיפה מול משיכה: ${R.ratio != null ? f(R.ratio) : '-'}. סטי הבטן נספרים מכל האימונים בשבוע יחד.`,
+    `מנוחה בין סטים לפי אזור, מוגדר מול בפועל ומקובל: ${R.rest.map(x => `${x.a.n} ${x.set}ש׳${x.act ? ` בפועל ${x.act.v}ש׳` : ''} (${x.ev[0]}-${x.ev[1]})`).join(', ')}.`,
+    R.sess ? `אימונים בפועל ב 6 שבועות: ממוצע ${R.sess.avg} דקות, הכי ארוך ${R.sess.max}, ${R.sess.n} אימונים.` : '',
     `משך אימון כוח מקסימלי: ${R.SM} דקות, כולל מנוחות. קצב ממוצע ${f(R.apm)} דקות לסט. זמן משוער לפי המינימום: ${R.tEst.map(x => `${TPL_NAME[x.k]} ${x.m} דקות`).join(', ')}.`,
     R.rec.length ? `המלצות האפליקציה: ${R.rec.map(x => x.txt).join(' | ')}` : ''].filter(Boolean).join(' ');
 }
-const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתונים המצורפים של המתאמן. אל תמציא נתונים ואל תניח מה שלא מופיע בהם, ואם חסר נתון כתוב שהוא חסר. השווה לטווחים המקובלים במחקר: 10 עד 20 סטים בשבוע לשריר, כל שריר פעמיים בשבוע, 6 עד 15 חזרות קרוב לכשל, התקדמות של 2 עד 5 אחוז בחודש בכוח המשוער, 150 עד 300 דקות אירובי בשבוע, ירידה של 0.5 עד 1 אחוז ממשקל הגוף בשבוע תוך שמירה על המסה הרזה. כתוב בדיוק 4 כותרות מודגשות, ותחת כל אחת עד 2 שורות: מה המצב מול המקובל, ומה לעשות. **כוח ושריר**: התקדמות, נפח ותדירות לפי שריר. **מכשירים**: אם בנתונים יש שורת חסר תרגיל, או שריר עם מכשיר אחד, המלץ על מכשיר מסוים להוסיף. **ספינינג**: וואט, יעד, תחושה, דופק ודקות בשבוע. **גוף**: מסה רזה, שומן ומשקל, והאם הקצב מתאים. התייחס לכל אימון לפי החלוקה השבועית ואל תערבב בין אימונים. כל אימון כוח חייב להיכנס במשך האימון שמופיע בנתונים, ואם אתה מוסיף סטים באימון, הורד במקום אחר. כל המלצה צריכה להיות שינוי שאפשר להחיל באפליקציה: מכשיר, סטים, טווח חזרות, מינימום סטים לאזור, אזורים באימון, או ימי אימון וספינינג. עד 220 מילים, בלי הקדמה.';
+const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתונים המצורפים של המתאמן. אל תמציא נתונים ואל תניח מה שלא מופיע בהם, ואם חסר נתון כתוב שהוא חסר. השווה לטווחים המקובלים במחקר: 10 עד 20 סטים בשבוע לשריר, כל שריר פעמיים בשבוע, 6 עד 15 חזרות קרוב לכשל, התקדמות של 2 עד 5 אחוז בחודש בכוח המשוער, 150 עד 300 דקות אירובי בשבוע, ירידה של 0.5 עד 1 אחוז ממשקל הגוף בשבוע תוך שמירה על המסה הרזה. כתוב בדיוק 4 כותרות מודגשות, ותחת כל אחת עד 2 שורות: מה המצב מול המקובל, ומה לעשות. **כוח ושריר**: התקדמות, נפח ותדירות לפי שריר. **מכשירים**: אם בנתונים יש שורת חסר תרגיל, או שריר עם מכשיר אחד, המלץ על מכשיר מסוים להוסיף. **ספינינג**: וואט, יעד, תחושה, דופק ודקות בשבוע. **גוף**: מסה רזה, שומן ומשקל, והאם הקצב מתאים. התייחס לכל אימון לפי החלוקה השבועית ואל תערבב בין אימונים. כל אימון כוח חייב להיכנס במשך האימון שמופיע בנתונים, ואם אתה מוסיף סטים באימון, הורד במקום אחר. בדוק גם את זמני המנוחה מול המקובל ומול המנוחה בפועל, ואת משך האימון בפועל מול מה שהוגדר. כל המלצה צריכה להיות שינוי שאפשר להחיל באפליקציה: מכשיר, סטים, טווח חזרות, מינימום סטים לאזור, אזורים באימון, או ימי אימון וספינינג. עד 220 מילים, בלי הקדמה.';
 /* 8.0: המבנה הקבוע של ההמלצות, תמיד מצורף ולא נערך, כדי שכפתורי החל יעבדו */
 /* 8.3: הפעולות באות בשורה הראשונה, כך שתשובה ארוכה לא חותכת אותן. כל המלצה בטקסט חייבת להופיע גם כפעולה */
-const RV_FMT = 'חובה: השורה הראשונה בתשובה היא ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}. כל שינוי שאתה ממליץ עליו בטקסט חייב להופיע שם כפעולה. סוגי פעולות: {"t":"reps","m":"שם מכשיר מדויק","lo":8,"hi":12} טווח חזרות; {"t":"sets","m":"שם מכשיר מדויק","n":4} מספר סטים במכשיר; {"t":"add","name":"מכשיר חדש","area":"legs"} מכשיר חדש; {"t":"drop","m":"שם מכשיר מדויק"} הוצאת מכשיר מהאימונים; {"t":"min","area":"abs","n":3} מינימום סטים לאזור בכל אימון שבו הוא נמצא; {"t":"area","w":"שם האימון","area":"abs","on":false} הוספה או הסרה של אזור מסוג אימון; {"t":"split","day":"ראשון","w":"שם האימון או מנוחה"} איזה אימון ביום; {"t":"spin","day":"שלישי","on":true} יום ספינינג. אזורים: back, biceps, chest, triceps, shoulders, legs, abs. אחרי השורה הזו כותבים את התשובה.';
+const RV_FMT = 'חובה: השורה הראשונה בתשובה היא ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}. כל שינוי שאתה ממליץ עליו בטקסט חייב להופיע שם כפעולה. סוגי פעולות: {"t":"reps","m":"שם מכשיר מדויק","lo":8,"hi":12} טווח חזרות; {"t":"sets","m":"שם מכשיר מדויק","n":4} מספר סטים במכשיר; {"t":"add","name":"מכשיר חדש","area":"legs"} מכשיר חדש; {"t":"drop","m":"שם מכשיר מדויק"} הוצאת מכשיר מהאימונים; {"t":"min","area":"abs","n":3} מינימום סטים לאזור בכל אימון שבו הוא נמצא; {"t":"area","w":"שם האימון","area":"abs","on":false} הוספה או הסרה של אזור מסוג אימון; {"t":"split","day":"ראשון","w":"שם האימון או מנוחה"} איזה אימון ביום; {"t":"spin","day":"שלישי","on":true} יום ספינינג; {"t":"rest","area":"legs","sec":150} מנוחה בין סטים לאזור, בשניות; {"t":"sess","n":60} משך אימון כוח בדקות. אזורים: back, biceps, chest, triceps, shoulders, legs, abs. אחרי השורה הזו כותבים את התשובה.';
 function rvSplit(ans) {
   ans = String(ans || ''); const i = ans.indexOf('ACTIONS:');
   if (i < 0) return { text: ans, acts: [] };
@@ -7564,6 +7604,12 @@ function rvAct(a) {
   if (a.t === 'split') { const d = rvDay(a.day), w = rvTpl(a.w); if (d < 0 || w == null) return bad(`יום ${esc(a.day || '')}`, d < 0 ? 'יום לא מוכר' : 'האימון לא נמצא');
     const c = S.settings.split[String(d)] || ''; return { txt: `יום <b>${DAY_NAMES[d]}</b>: ${w ? tplL(w) : 'מנוחה'}`, cur: `עכשיו ${c ? tplL(c) : 'מנוחה'}`, same: c === w,
       run: () => { if (!Array.isArray(S.settings.spinDays)) S.settings.spinDays = [...spinDowSet()]; S.settings.split[String(d)] = w || null; saveSettings(); return `יום ${DAY_NAMES[d]}: ${w ? TPL_NAME[w] : 'מנוחה'}`; } }; }
+  if (a.t === 'rest') { const k = AREA[a.area] ? a.area : null, v = r15(Number(a.sec)); if (!k || !(v >= 30 && v <= 300)) return bad(`מנוחה: ${esc(a.area || '')}`, 'ערך לא תקין');
+    const c = restSet(k); return { txt: `מנוחה ב<b>${areaName(k)}</b>: <span class="ltr num">${fmtDur(v)}</span>`, cur: `עכשיו <span class="ltr num">${fmtDur(c)}</span>`, same: c === v,
+      run: () => { S.settings.restByArea[k] = v; S.machines.filter(m => m.area === k && S.settings.machineRest?.[m.id]).forEach(m => { delete S.settings.machineRest[m.id]; }); saveSettings(); return `מנוחה ב${areaName(k)}: ${fmtDur(v)}`; } }; }
+  if (a.t === 'sess') { const n = Math.round(Number(a.n) / 5) * 5; if (!(n >= 20 && n <= 150)) return bad('משך אימון', 'ערך לא תקין');
+    return { txt: `משך אימון כוח: <span class="num">${n}</span> דקות`, cur: `עכשיו <span class="num">${sessMin()}</span>`, same: sessMin() === n,
+      run: () => { S.settings.sessionMin = n; saveSettings(); return `משך אימון: ${n} דקות`; } }; }
   if (a.t === 'spin') { const d = rvDay(a.day), on = a.on !== false; if (d < 0) return bad(`ספינינג ביום ${esc(a.day || '')}`, 'יום לא מוכר');
     const sd = spinDowSet(); return { txt: `ספינינג ביום <b>${DAY_NAMES[d]}</b>: ${on ? 'כן' : 'לא'}`, cur: sd.has(d) ? 'עכשיו כן' : 'עכשיו לא', same: sd.has(d) === on,
       run: () => { const x = spinDowSet(); if (on) x.add(d); else x.delete(d); S.settings.spinDays = [...x].sort(); saveSettings(); return `ספינינג ביום ${DAY_NAMES[d]}: ${on ? 'כן' : 'לא'}`; } }; }
@@ -7668,6 +7714,11 @@ function vCoachReview() {
       <span><small>שומן</small><b><span class="num">${B.fat != null ? fmtW(B.fat) : '-'}</span>${B.dFat != null ? ` <span class="ltr num rv-d${B.dFat <= 0 ? ' up' : ''}">${sg(B.dFat)}</span>` : ''}</b></span>
       <span><small>קצב משקל</small><b class="ltr num">${fmtRate(B.rate)}</b></span></div>
       <p class="sub sm" style="margin:0">${B.lean == null ? 'אין עדיין מדידת קליפר, אז אין מסה רזה. ' : B.dLean == null ? 'אחרי מדידת קליפר נוספת יופיע השינוי במסה הרזה. ' : B.dLean >= 0 && (B.dFat == null || B.dFat <= 0) ? `במדידות מאז ${shortDate(B.from)} המסה הרזה נשמרה או עלתה והשומן ירד: רקומפוזיציה. ` : B.dLean < -0.5 ? 'המסה הרזה ירדה. בירידה במשקל המטרה היא לשמור עליה. ' : 'המסה הרזה כמעט לא השתנתה. '}${B.sig ? esc(B.sig.title) + '. ' : ''}בירידה במשקל מקובל לרדת 0.5 עד 1 אחוז בשבוע ולשמור על המסה הרזה. מדידת קליפר סוטה בכקילוגרם, אז המגמה חשובה יותר מהמספר.</p></section>`; }
+  h += `<div class="section-title"><span>זמן ומנוחה</span></div><section class="card"><div class="dp-meta rv-meta">
+      <span><small>אימון בפועל</small><b><span class="num">${R.sess ? R.sess.avg : '-'}</span> דק׳</b></span><span><small>הוגדר</small><b><span class="num">${R.SM}</span> דק׳</b></span><span><small>לכל סט</small><b><span class="num">${Math.round(R.apm * 10) / 10}</span> דק׳</b></span></div>
+    <div class="rv-rt"><div class="rv-rh"><span>אזור</span><span>מוגדר</span><span>בפועל</span><span>מקובל</span></div>${R.rest.map(x => { const ok = x.set >= x.ev[0] && x.set <= x.ev[1] + 30;
+      return `<div class="rv-rr"><span>${x.a.n}</span><b class="ltr num${ok ? '' : ' warn'}">${fmtDur(x.set)}</b><span class="ltr num">${x.act ? fmtDur(x.act.v) : '-'}</span><small class="ltr num">${fmtDur(x.ev[0])}–${fmtDur(x.ev[1])}</small></div>`; }).join('')}</div>
+    <p class="sub sm" style="margin:10px 0 0">המנוחה בפועל מחושבת מהשעה של כל סט, רק כשסטים באותו מכשיר רצופים. המקובל לפי Schoenfeld ועמיתים 2016 ו Singer ועמיתים 2024: בתרגילים מורכבים 2 עד 3 דקות, במבודדים דקה עד שתיים.${R.sess ? ` ${R.sess.n} אימונים ב 6 שבועות, הארוך ביותר ${R.sess.max} דקות.` : ' אין עדיין אימונים עם שעת התחלה וסיום.'}</p></section>`;
   if (R.cover.length) h += `<div class="section-title"><span>תרגילים חסרים</span></div><section class="card rv-cov">${R.cover.map(c => `<div class="rv-cv"><span class="dot" style="background:${AREA[c.area].c}"></span><span class="grow"><b>${areaName(c.area)}</b>: אין תרגיל ל${c.part}<small>הצעה: ${esc(c.sug)}</small></span></div>`).join('')}<p class="sub sm" style="margin:10px 0 0">לפי שמות המכשירים שלך. אם יש מכשיר כזה בשם אחר, אפשר להתעלם.</p></section>`;
   reviewLoad();
   const last = (S.reviews || [])[0];
