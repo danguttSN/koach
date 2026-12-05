@@ -2678,6 +2678,7 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .rv-ah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
 .rv-ah .rv-l{margin:0}
 .rv-noact{margin:0 16px 12px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:14px;color:var(--muted)}
+.cp-undo{margin-top:8px}.cp-undo.cf{background:rgba(252,193,0,.14);color:var(--accent)}.cp-note{text-align:center;margin:8px 6px 0}
 </style>
 </head>
 <body>
@@ -2734,7 +2735,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '8.3';
+const APP_VERSION = '8.4';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -7232,7 +7233,8 @@ async function coachAfterLoad() {
     ]);
     const e = p.error || msg.error;
     if (e) { S.coach.tables = false; log('המאמן: הטבלאות עוד לא קיימות או לא נגישות', errInfo(e)); render(); return; }
-    S.coach.tables = true; S.coach.plan = p.data || null; S.coach.msgs = msgOrder((msg.data || []).reverse());
+    S.coach.tables = true; S.coach.plan = p.data || null;
+    { const ov = S.settings.coach.planOverride; if (ov && ov.week_start === ws) S.coach.plan = ov; } S.coach.msgs = msgOrder((msg.data || []).reverse());
     coachSave(); render(); coachAutoPlan();
   } catch (x) { log('המאמן: טעינה נכשלה', errInfo(x)); }
 }
@@ -7246,7 +7248,7 @@ async function coachBuildPlan(force) {
   S.coach.busy = 'plan'; S.coach.err = null; render();
   try {
     const d = await coachCall('plan', { week_start: weekStartOf(today()), force: !!force });
-    S.coach.plan = d.plan; coachSave(); toast('התוכנית השבועית מוכנה');
+    S.coach.plan = d.plan; if (S.settings.coach.planOverride) { S.settings.coach.planOverride = null; saveSettings(); } coachSave(); toast('התוכנית השבועית מוכנה');
   } catch (e) { S.coach.err = coachErrText(e); log('המאמן: בניית תוכנית נכשלה', errInfo(e)); toast(S.coach.err, 5000); }
   S.coach.busy = null; render();
 }
@@ -7323,7 +7325,9 @@ function coachPlanHtml(spin = '') {
   }).join('');
   return `<section class="cplan2">${planStaleHtml(P)}${P.data.week_note ? `<div class="cpw cpw-call"><span class="cpw-i">${svg(I.spark, 18, 2.4)}</span><div><b>סיכום השבוע מהמאמן</b><p>${esc(P.data.week_note)}</p></div></div>` : ''}${spin}${days || '<div class="sub">אין ימי אימון בחלוקה השבועית.</div>'}
     ${P.data.fixed ? `<div class="sub sm" style="margin-top:10px">האפליקציה תיקנה ${P.data.fixed} פרטים בתוכנית כדי לעמוד במינימום הסטים.</div>` : ''}
-    <button class="btn btn-ghost btn-block cp-rebuild" data-a="cPlan" data-f="1">${svg(I.swap, 20, 2.4)}בנה מחדש</button></section>`;
+    <button class="btn btn-ghost btn-block cp-rebuild" data-a="cPlan" data-f="1">${svg(I.swap, 20, 2.4)}בנה מחדש</button>
+    ${(() => { const pv = S.settings.coach.prevPlan; return pv && pv.plan && pv.plan.week_start === weekStartOf(today()) ? `<button class="btn btn-ghost btn-block cp-undo" data-a="planRestore">${svg(I.back, 20, 2.4)}<span>חזרה לתוכנית הקודמת</span></button>` : ''; })()}
+    <p class="sub sm cp-note">לפני כל בנייה מחדש התוכנית הנוכחית נשמרת, ואפשר לחזור אליה.</p></section>`;
 }
 function swapSheet(date, mid, orig) {
   const m = machineById(mid), dn = DAY_NAMES[parseYmd(date).getDay()], c = swapCands(date, mid);
@@ -7716,7 +7720,28 @@ Object.assign(A, {
     const v = String(el.dataset.v), on = inp.value !== v; inp.value = on ? v : '';
     document.querySelectorAll('#rfeels button').forEach(b => { const x = on && b.dataset.v === v; b.classList.toggle('on', x); b.setAttribute('aria-checked', x); });
   },
-  cPlan(el) { if (el.dataset.f) { const sw = S.settings.coach.swaps; if (sw) { (S.coach.plan?.data?.days || []).forEach(d => { delete sw[d.date]; }); saveSettings(); } } coachBuildPlan(!!el.dataset.f); },
+  cPlan(el) {
+    if (el.dataset.f) {
+      const c = S.settings.coach, sw = c.swaps, P = S.coach.plan;
+      /* 8.4: לפני בנייה מחדש שומרים את התוכנית הנוכחית, כדי שאפשר יהיה לחזור אליה */
+      if (P && P.data) { const keep = {}; (P.data.days || []).forEach(d => { if (sw && sw[d.date]) keep[d.date] = { ...sw[d.date] }; }); c.prevPlan = { plan: P, swaps: keep, at: new Date().toISOString() }; }
+      if (sw) (P?.data?.days || []).forEach(d => { delete sw[d.date]; });
+      saveSettings();
+    }
+    coachBuildPlan(!!el.dataset.f);
+  },
+  async planRestore(el) {
+    if (!el.classList.contains('cf')) { el.classList.add('cf'); el.lastChild.textContent = 'בטוח? לחיצה נוספת מחזירה'; return; }
+    const c = S.settings.coach, pv = c.prevPlan, cur = S.coach.plan; if (!pv || !pv.plan) return;
+    const sw = c.swaps || (c.swaps = {}), curSw = {};
+    (cur?.data?.days || []).forEach(d => { if (sw[d.date]) curSw[d.date] = { ...sw[d.date] }; delete sw[d.date]; });
+    Object.entries(pv.swaps || {}).forEach(([d, v]) => { sw[d] = { ...v }; });
+    c.prevPlan = cur && cur.data ? { plan: cur, swaps: curSw, at: new Date().toISOString() } : null;
+    S.coach.plan = pv.plan; c.planOverride = pv.plan; saveSettings(); coachSave();
+    /* מנסים לכתוב גם לשרת, כדי שגם המאמן יראה את התוכנית שחזרת אליה. אם אין הרשאה, היא נשמרת בהגדרות */
+    try { const row = { ...pv.plan }; const { error } = await sb.from('coach_plans').upsert(row); if (!error) { c.planOverride = null; saveSettings(); } else log('המאמן: שחזור התוכנית נשמר רק בהגדרות', errInfo(error)); } catch (e) {}
+    toast('חזרת לתוכנית הקודמת. אפשר לחזור שוב לחדשה באותו כפתור', 3600); render();
+  },
   cSwap(el) { swapSheet(el.dataset.d, el.dataset.mid, el.dataset.orig); },
   cSwapDo(el) {
     const m = machineById(el.dataset.to); setSwap(el.dataset.d, el.dataset.from, el.dataset.to);
