@@ -2674,6 +2674,10 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .rv-cv:first-child{border-top:0;padding-top:0}
 .rv-cv .dot{margin-top:7px}
 .rv-cv small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+
+.rv-ah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
+.rv-ah .rv-l{margin:0}
+.rv-noact{margin:0 16px 12px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -2730,7 +2734,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '8.2';
+const APP_VERSION = '8.3';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -7445,33 +7449,59 @@ function reviewNote(R) {
     R.cover.length ? `חסר תרגיל לפי קבוצת שריר: ${R.cover.map(c => `${areaName(c.area)}, ${c.part}`).join('; ')}.` : 'כל קבוצות השריר מכוסות במכשירים.',
     `דחיפה מול משיכה: ${R.ratio != null ? f(R.ratio) : '-'}. סטי הבטן נספרים מכל האימונים בשבוע יחד.`].filter(Boolean).join(' ');
 }
-const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתונים המצורפים של המתאמן. אל תמציא נתונים ואל תניח מה שלא מופיע בהם, ואם חסר נתון כתוב שהוא חסר. השווה לטווחים המקובלים במחקר: 10 עד 20 סטים בשבוע לשריר, כל שריר פעמיים בשבוע, 6 עד 15 חזרות קרוב לכשל, התקדמות של 2 עד 5 אחוז בחודש בכוח המשוער, 150 עד 300 דקות אירובי בשבוע, ירידה של 0.5 עד 1 אחוז ממשקל הגוף בשבוע תוך שמירה על המסה הרזה. כתוב בדיוק 4 כותרות מודגשות, ותחת כל אחת עד 2 שורות: מה המצב מול המקובל, ומה לעשות. **כוח ושריר**: התקדמות, נפח ותדירות לפי שריר. **מכשירים**: אם בנתונים יש שורת חסר תרגיל, או שריר עם מכשיר אחד, המלץ על מכשיר מסוים להוסיף. **ספינינג**: וואט, יעד, תחושה, דופק ודקות בשבוע. **גוף**: מסה רזה, שומן ומשקל, והאם הקצב מתאים. התייחס לכל אימון לפי החלוקה השבועית ואל תערבב בין אימונים. עד 220 מילים, בלי הקדמה.';
+const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתונים המצורפים של המתאמן. אל תמציא נתונים ואל תניח מה שלא מופיע בהם, ואם חסר נתון כתוב שהוא חסר. השווה לטווחים המקובלים במחקר: 10 עד 20 סטים בשבוע לשריר, כל שריר פעמיים בשבוע, 6 עד 15 חזרות קרוב לכשל, התקדמות של 2 עד 5 אחוז בחודש בכוח המשוער, 150 עד 300 דקות אירובי בשבוע, ירידה של 0.5 עד 1 אחוז ממשקל הגוף בשבוע תוך שמירה על המסה הרזה. כתוב בדיוק 4 כותרות מודגשות, ותחת כל אחת עד 2 שורות: מה המצב מול המקובל, ומה לעשות. **כוח ושריר**: התקדמות, נפח ותדירות לפי שריר. **מכשירים**: אם בנתונים יש שורת חסר תרגיל, או שריר עם מכשיר אחד, המלץ על מכשיר מסוים להוסיף. **ספינינג**: וואט, יעד, תחושה, דופק ודקות בשבוע. **גוף**: מסה רזה, שומן ומשקל, והאם הקצב מתאים. התייחס לכל אימון לפי החלוקה השבועית ואל תערבב בין אימונים. כל המלצה צריכה להיות שינוי שאפשר להחיל באפליקציה: מכשיר, סטים, טווח חזרות, מינימום סטים לאזור, אזורים באימון, או ימי אימון וספינינג. עד 220 מילים, בלי הקדמה.';
 /* 8.0: המבנה הקבוע של ההמלצות, תמיד מצורף ולא נערך, כדי שכפתורי החל יעבדו */
-const RV_FMT = 'בסוף התשובה הוסף שורה אחת בלבד שמתחילה ב ACTIONS: ואחריה JSON תקין בשורה אחת, בלי טקסט אחריו. המבנה: {"a":[...]}. סוגים: {"t":"reps","m":"שם מכשיר מדויק מהרשימה","lo":8,"hi":12} לשינוי טווח חזרות, {"t":"sets","m":"שם מכשיר מדויק","n":4} לשינוי מספר סטים, {"t":"add","name":"שם מכשיר או תרגיל חדש","area":"back|biceps|chest|triceps|shoulders|legs|abs"} למכשיר חדש. רק שינויים שהמלצת עליהם בתשובה. אם אין, {"a":[]}.';
+/* 8.3: הפעולות באות בשורה הראשונה, כך שתשובה ארוכה לא חותכת אותן. כל המלצה בטקסט חייבת להופיע גם כפעולה */
+const RV_FMT = 'חובה: השורה הראשונה בתשובה היא ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}. כל שינוי שאתה ממליץ עליו בטקסט חייב להופיע שם כפעולה. סוגי פעולות: {"t":"reps","m":"שם מכשיר מדויק","lo":8,"hi":12} טווח חזרות; {"t":"sets","m":"שם מכשיר מדויק","n":4} מספר סטים במכשיר; {"t":"add","name":"מכשיר חדש","area":"legs"} מכשיר חדש; {"t":"drop","m":"שם מכשיר מדויק"} הוצאת מכשיר מהאימונים; {"t":"min","area":"abs","n":3} מינימום סטים לאזור בכל אימון שבו הוא נמצא; {"t":"area","w":"שם האימון","area":"abs","on":false} הוספה או הסרה של אזור מסוג אימון; {"t":"split","day":"ראשון","w":"שם האימון או מנוחה"} איזה אימון ביום; {"t":"spin","day":"שלישי","on":true} יום ספינינג. אזורים: back, biceps, chest, triceps, shoulders, legs, abs. אחרי השורה הזו כותבים את התשובה.';
 function rvSplit(ans) {
-  ans = String(ans || ''); const i = ans.lastIndexOf('ACTIONS:');
+  ans = String(ans || ''); const i = ans.indexOf('ACTIONS:');
   if (i < 0) return { text: ans, acts: [] };
-  let acts = []; const j = ans.slice(i + 8).replace(/```(json)?/g, '');
-  try { const o = JSON.parse(j.slice(j.indexOf('{'), j.lastIndexOf('}') + 1)); acts = Array.isArray(o.a) ? o.a : Array.isArray(o.actions) ? o.actions : []; } catch (e) {}
-  return { text: ans.slice(0, i).replace(/```(json)?\s*$/, '').trim(), acts: acts.slice(0, 8) };
+  const b = ans.indexOf('{', i); let depth = 0, e = -1, q = false;
+  if (b >= 0) for (let k = b; k < ans.length; k++) { const ch = ans[k]; if (ch === '"' && ans[k - 1] !== '\\') q = !q; if (q) continue; if (ch === '{') depth++; else if (ch === '}') { depth--; if (!depth) { e = k; break; } } }
+  let acts = []; if (e > 0) { try { const o = JSON.parse(ans.slice(b, e + 1)); acts = Array.isArray(o.a) ? o.a : Array.isArray(o.actions) ? o.actions : []; } catch (x) {} }
+  const text = (ans.slice(0, i) + ans.slice(e > 0 ? e + 1 : ans.length)).replace(/```(json)?/g, '').trim();
+  return { text, acts: acts.slice(0, 12) };
 }
+function rvMark(id, idx) { const d = S.settings.rvDone = S.settings.rvDone || {}; idx.forEach(i => { d[`${id}:${i}`] = 1; }); const ks = Object.keys(d); if (ks.length > 150) ks.slice(0, ks.length - 150).forEach(k => delete d[k]); saveSettings(); }
 function rvMachine(name) {
   const n = String(name || '').trim(); if (!n) return null;
   const l = S.machines.filter(m => !m.archived);
   return l.find(m => m.name === n) || l.find(m => m.name.includes(n) || n.includes(m.name)) || null;
 }
-/* פעולה מתוך ההמלצה: מה היא, האם תקינה, והאם כבר מוגדרת */
+const rvDay = d => { const n = String(d || '').replace(/^יום\s*/, '').trim(); const i = DAY_NAMES.indexOf(n); return i >= 0 ? i : DAY_LETTERS.indexOf(n); };
+const rvTpl = w => { const n = String(w || '').replace(/^אימון\s*/, '').trim(); if (!n) return null; if (/^מנוחה$/.test(n)) return ''; const ks = Object.keys(TPL_NAME).filter(k => k !== 'F'); return ks.find(k => TPL_NAME[k] === n) || ks.find(k => TPL_NAME[k].includes(n) || n.includes(TPL_NAME[k])) || null; };
+/* פעולה מתוך ההמלצה: תיאור, מצב נוכחי, והפעלה */
 function rvAct(a) {
   if (!a || typeof a !== 'object') return null;
+  const bad = (txt, why) => ({ bad: txt, why });
   if (a.t === 'reps') { const m = rvMachine(a.m), lo = Math.round(Number(a.lo)), hi = Math.round(Number(a.hi));
-    if (!m || !(lo >= 1 && hi > lo && hi <= 40)) return { bad: `טווח חזרות: ${esc(a.m || '')}`, why: m ? 'טווח לא תקין' : 'המכשיר לא נמצא' };
-    const rg = coachRange(m); return { m, lo, hi, txt: `<b>${esc(m.name)}</b>: טווח חזרות <span class="ltr num">${lo}–${hi}</span>`, cur: `עכשיו <span class="ltr num">${rg.lo}–${rg.hi}</span>`, same: rg.lo === lo && rg.hi === hi }; }
+    if (!m || !(lo >= 1 && hi > lo && hi <= 40)) return bad(`טווח חזרות: ${esc(a.m || '')}`, m ? 'טווח לא תקין' : 'המכשיר לא נמצא');
+    const rg = coachRange(m); return { txt: `<b>${esc(m.name)}</b>: טווח חזרות <span class="ltr num">${lo}–${hi}</span>`, cur: `עכשיו <span class="ltr num">${rg.lo}–${rg.hi}</span>`, same: rg.lo === lo && rg.hi === hi,
+      run: () => { const mr = S.settings.machineReps = S.settings.machineReps || {}; mr[m.id] = { ...(mr[m.id] || {}), lo, hi }; saveSettings(); return `${m.name}: ${lo} עד ${hi} חזרות`; } }; }
   if (a.t === 'sets') { const m = rvMachine(a.m), n = Math.round(Number(a.n));
-    if (!m || !(n >= 1 && n <= 8)) return { bad: `סטים: ${esc(a.m || '')}`, why: m ? 'מספר לא תקין' : 'המכשיר לא נמצא' };
-    return { m, n, txt: `<b>${esc(m.name)}</b>: <span class="num">${n}</span> סטים`, cur: `עכשיו <span class="num">${m.default_sets}</span>`, same: m.default_sets === n }; }
-  if (a.t === 'add') { const nm = String(a.name || '').trim().slice(0, 60), ar = AREA[a.area] ? a.area : null;
-    if (!nm) return null;
+    if (!m || !(n >= 1 && n <= 8)) return bad(`סטים: ${esc(a.m || '')}`, m ? 'מספר לא תקין' : 'המכשיר לא נמצא');
+    return { txt: `<b>${esc(m.name)}</b>: <span class="num">${n}</span> סטים`, cur: `עכשיו <span class="num">${m.default_sets}</span>`, same: m.default_sets === n,
+      run: () => { enqueue({ table: 'machines', op: 'upsert', row: { ...m, default_sets: n } }); return `${m.name}: ${n} סטים`; } }; }
+  if (a.t === 'add') { const nm = String(a.name || '').trim().slice(0, 60), ar = AREA[a.area] ? a.area : null; if (!nm) return null;
     const ex = rvMachine(nm); return { add: true, nm, ar, txt: `מכשיר חדש: <b>${esc(nm)}</b>`, cur: ar ? areaName(ar) : 'בלי אזור', same: !!(ex && ex.name === nm) }; }
+  if (a.t === 'drop') { const m = rvMachine(a.m); if (!m) return bad(`הוצאת מכשיר: ${esc(a.m || '')}`, 'המכשיר לא נמצא');
+    return { txt: `להוציא את <b>${esc(m.name)}</b> מהאימונים`, cur: 'עובר לארכיון, אפשר להחזיר בעריכת המכשיר', same: !!m.archived,
+      run: () => { enqueue({ table: 'machines', op: 'upsert', row: { ...m, archived: true } }); return `${m.name} הועבר לארכיון`; } }; }
+  if (a.t === 'min') { const k = AREA[a.area] ? a.area : null, n = Math.round(Number(a.n)); if (!k || !(n >= 1 && n <= 20)) return bad(`מינימום סטים: ${esc(a.area || '')}`, 'ערך לא תקין');
+    const c = S.settings.minSets[k]; return { txt: `<b>${areaName(k)}</b>: מינימום <span class="num">${n}</span> סטים באימון`, cur: `עכשיו <span class="num">${c}</span>`, same: c === n,
+      run: () => { S.settings.minSets[k] = n; saveSettings(); return `${areaName(k)}: מינימום ${n} סטים`; } }; }
+  if (a.t === 'area') { const w = rvTpl(a.w), k = AREA[a.area] ? a.area : null, on = a.on !== false;
+    if (!w || !k) return bad(`אזור באימון: ${esc(a.w || '')}`, w ? 'אזור לא מוכר' : 'האימון לא נמצא');
+    const has = TEMPLATES[w].includes(k), left = TEMPLATES[w].filter(x => x !== k);
+    if (!on && !left.length) return bad(`${esc(TPL_NAME[w])}: להסיר את ${areaName(k)}`, 'חייב להישאר אזור אחד');
+    return { txt: `<b>${tplL(w)}</b>: ${on ? 'להוסיף' : 'להסיר'} את ${areaName(k)}`, cur: `עכשיו: ${TEMPLATES[w].map(areaName).join(', ')}`, same: has === on,
+      run: () => { const W = S.settings.wtypes = S.settings.wtypes || {}, x = W[w] = { ...(W[w] || {}), name: TPL_NAME[w] }; x.areas = on ? [...TEMPLATES[w], k] : left; saveSettings(); syncTemplates(); return `${TPL_NAME[w]}: ${x.areas.map(areaName).join(', ')}`; } }; }
+  if (a.t === 'split') { const d = rvDay(a.day), w = rvTpl(a.w); if (d < 0 || w == null) return bad(`יום ${esc(a.day || '')}`, d < 0 ? 'יום לא מוכר' : 'האימון לא נמצא');
+    const c = S.settings.split[String(d)] || ''; return { txt: `יום <b>${DAY_NAMES[d]}</b>: ${w ? tplL(w) : 'מנוחה'}`, cur: `עכשיו ${c ? tplL(c) : 'מנוחה'}`, same: c === w,
+      run: () => { if (!Array.isArray(S.settings.spinDays)) S.settings.spinDays = [...spinDowSet()]; S.settings.split[String(d)] = w || null; saveSettings(); return `יום ${DAY_NAMES[d]}: ${w ? TPL_NAME[w] : 'מנוחה'}`; } }; }
+  if (a.t === 'spin') { const d = rvDay(a.day), on = a.on !== false; if (d < 0) return bad(`ספינינג ביום ${esc(a.day || '')}`, 'יום לא מוכר');
+    const sd = spinDowSet(); return { txt: `ספינינג ביום <b>${DAY_NAMES[d]}</b>: ${on ? 'כן' : 'לא'}`, cur: sd.has(d) ? 'עכשיו כן' : 'עכשיו לא', same: sd.has(d) === on,
+      run: () => { const x = spinDowSet(); if (on) x.add(d); else x.delete(d); S.settings.spinDays = [...x].sort(); saveSettings(); return `ספינינג ביום ${DAY_NAMES[d]}: ${on ? 'כן' : 'לא'}`; } }; }
   return null;
 }
 const rvPrompt = () => (S.settings.coach.reviewPrompt || '').trim() || RV_PROMPT;
@@ -7488,7 +7518,8 @@ function reviewData(R) {
   const rides = S.rides.filter(r => r.ride_date >= R.from && r.ride_date <= t).sort((a, b) => a.ride_date < b.ride_date ? -1 : 1)
     .map(r => `${shortDate(r.ride_date)} ${Math.round((Number(r.duration_sec) || 0) / 60)} דק ${r.avg_watts ? Math.round(r.avg_watts) + 'W' : ''}${feelOf(r) != null ? ` תחושה ${feelOf(r)}` : ''}`).join('; ');
   let rn = ''; try { rn = reportNote(); } catch (e) {}
-  return [reviewNote(R), `חלוקה שבועית: ${split}.`, `מכשירים: ${ms}.`, rides ? `רכיבות: ${rides}.` : 'אין רכיבות בתקופה.', bodyNote(), rn].filter(Boolean).join('\n');
+  const mins = AREAS.map(a => `${a.n} ${S.settings.minSets[a.k]}`).join(', '), tps = Object.keys(TPL_NAME).filter(k => k !== 'F' && !TPL_HIDDEN.has(k)).map(k => `${TPL_NAME[k]}: ${TEMPLATES[k].map(areaName).join(', ')}`).join('; ');
+  return [reviewNote(R), `סוגי אימונים ואזורים: ${tps}.`, `חלוקה שבועית: ${split}.`, `מינימום סטים לאזור בכל אימון שבו הוא נמצא: ${mins}.`, `מכשירים: ${ms}.`, rides ? `רכיבות: ${rides}.` : 'אין רכיבות בתקופה.', bodyNote(), rn].filter(Boolean).join('\n');
 }
 async function coachReviewRun() {
   const R = trainReview(); if (R.few || S.coach.busy) return;
@@ -7521,7 +7552,8 @@ function reviewItem(x, open) {
   return `<details class="card rv-h"${open ? ' open' : ''}><summary><span class="grow"><b>${fmtDate(x.created_at.slice(0, 10))}</b><small class="ltr">${hhmm(Date.parse(x.created_at))}</small></span>${svg(I.down, 20, 2.4)}</summary>
     ${(() => { const sp = rvSplit(x.answer || ''), done = S.settings.rvDone || {};
       const acts = sp.acts.map((a, i) => ({ i, o: rvAct(a) })).filter(z => z.o);
-      return `<div class="rv-a">${coachTxt(sp.text || 'אין תשובה')}</div>${acts.length ? `<div class="rv-acts"><div class="rv-l">שינויים מוצעים</div>${acts.map(({ i, o }) => {
+      const open = acts.filter(({ i, o }) => !o.bad && !o.add && !o.same && !done[`${x.id}:${i}`]).length;
+      return `<div class="rv-a">${coachTxt(sp.text || 'אין תשובה')}</div>${!acts.length ? '<div class="rv-noact">בתשובה הזו אין שינויים להחלה. בבדיקה הבאה המאמן יתבקש לצרף אותם.</div>' : ''}${acts.length ? `<div class="rv-acts"><div class="rv-ah"><span class="rv-l">שינויים מוצעים</span>${open > 1 ? `<button type="button" class="rv-ap sm" data-a="rvApplyAll" data-id="${x.id}">החל הכול (${open})</button>` : ''}</div>${acts.map(({ i, o }) => {
         const k = `${x.id}:${i}`, st = o.bad ? 'bad' : done[k] ? 'done' : o.same ? 'same' : '';
         const btn = st === 'bad' ? `<span class="rv-st">${o.why}</span>` : st === 'done' ? `<span class="rv-st ok">${svg(I.check, 14, 3)}הוחל</span>` : st === 'same' ? `<span class="rv-st${o.add ? ' ok' : ''}">${o.add ? `${svg(I.check, 14, 3)}נוסף` : 'כבר מוגדר'}</span>`
           : `<button type="button" class="rv-ap" data-a="rvApply" data-id="${x.id}" data-i="${i}">${o.add ? 'הוספה' : 'החל'}</button>`;
@@ -7722,10 +7754,14 @@ Object.assign(A, {
   rvApply(el) {
     const x = (S.reviews || []).find(r => r.id === el.dataset.id); if (!x) return;
     const i = Number(el.dataset.i), o = rvAct(rvSplit(x.answer).acts[i]); if (!o || o.bad) return;
-    const mark = () => { const d = S.settings.rvDone = S.settings.rvDone || {}; d[`${x.id}:${i}`] = 1; const ks = Object.keys(d); if (ks.length > 120) ks.slice(0, ks.length - 120).forEach(k => delete d[k]); saveSettings(); };
     if (o.add) { S.edit = null; S.prefName = o.nm; go('#/edit/new' + (o.ar ? '/' + o.ar : '')); toast('ממלאים צילום ומשקל פתיחה ושומרים', 3200); return; }
-    if (o.lo) { const mr = S.settings.machineReps = S.settings.machineReps || {}; mr[o.m.id] = { ...(mr[o.m.id] || {}), lo: o.lo, hi: o.hi }; mark(); toast(`${o.m.name}: טווח ${o.lo} עד ${o.hi} חזרות`); render(); return; }
-    if (o.n) { enqueue({ table: 'machines', op: 'upsert', row: { ...o.m, default_sets: o.n } }); mark(); toast(`${o.m.name}: ${o.n} סטים`); render(); }
+    const msg = o.run(); rvMark(x.id, [i]); toast(msg); render();
+  },
+  rvApplyAll(el) {
+    const x = (S.reviews || []).find(r => r.id === el.dataset.id); if (!x) return;
+    const done = S.settings.rvDone || {}, idx = [], msgs = [];
+    rvSplit(x.answer).acts.forEach((a, i) => { const o = rvAct(a); if (!o || o.bad || o.add || o.same || done[`${x.id}:${i}`]) return; msgs.push(o.run()); idx.push(i); });
+    if (!idx.length) return; rvMark(x.id, idx); toast(`הוחלו ${idx.length} שינויים`); render();
   },
   rvPromptSave() { const v = ($('#rvprompt').value || '').trim(); S.settings.coach.reviewPrompt = v && v !== RV_PROMPT ? v : ''; const t = $('#rvprompt'); if (t) delete t.dataset.dirty; saveSettings(); toast('ההנחיה נשמרה'); render(); },
   rvPromptReset() { S.settings.coach.reviewPrompt = ''; const t = $('#rvprompt'); if (t) { t.value = RV_PROMPT; delete t.dataset.dirty; } saveSettings(); toast('חזרת להנחיה המקורית'); render(); },
