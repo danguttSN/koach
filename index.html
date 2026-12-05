@@ -2679,6 +2679,33 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .rv-ah .rv-l{margin:0}
 .rv-noact{margin:0 16px 12px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:14px;color:var(--muted)}
 .cp-undo{margin-top:8px}.cp-undo.cf{background:rgba(252,193,0,.14);color:var(--accent)}.cp-note{text-align:center;margin:8px 6px 0}
+
+/* 8.5 */
+.cwrap .cp-hist{display:none}
+.cwrap[data-tab="hist"] .cp-hist{display:block}
+.cwrap[data-tab="hist"] .cp-plan,.cwrap[data-tab="hist"] .cp-chat{display:none!important}
+@media (min-width:900px){.ctabs{display:grid!important}.cwrap[data-tab="hist"]{display:block}}
+.chf{margin:4px 0 6px}
+.ch-d{font-size:14px;font-weight:800;color:var(--muted);margin:16px 4px 8px}
+.ch-i{padding:0;margin-bottom:8px;overflow:hidden}
+.ch-i>summary,.ch-rv{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;text-decoration:none;color:var(--text)}
+.ch-i>summary::-webkit-details-marker{display:none}
+.ch-k{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;font-size:12px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--muted)}
+.ch-k.sum{background:rgba(252,193,0,.14);color:var(--accent)}
+.ch-k.rev{background:rgba(252,193,0,.14);color:var(--accent)}
+.ch-t{min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-i[open] .ch-t{white-space:normal}
+.ch-i small{color:var(--faint);font-weight:700;flex-shrink:0}
+.ch-a{padding:0 14px 14px;font-size:15.5px;line-height:1.55}
+.rv-reb{margin-top:12px}
+#app .xcard{min-height:88px;padding:12px;gap:14px;border-radius:22px}
+#app .xcard .xt{width:64px;height:64px;border-radius:16px}
+#app .xcard .xn{font-size:19px}
+#app .xcard .xs{font-size:15.5px}
+#app .xcard .xtags{margin-top:4px}
+#app .xcard .xs .xl{display:inline}
+#app .xcard .xs .xtags{display:inline-flex;margin:0 6px 0 0;vertical-align:2px}
+#app .xcard .xdots{margin-top:8px}
 </style>
 </head>
 <body>
@@ -2735,7 +2762,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '8.4';
+const APP_VERSION = '8.5';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -6674,6 +6701,9 @@ const A = {
   },
   jumpArea(el) { const x = document.getElementById('ha-' + el.dataset.k); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   cTab(el) { S.cTab = el.dataset.k; render(); window.scrollTo({ top: 0 }); },
+  chF(el) { S.chF = el.dataset.k; render(); },
+  chMore() { coachHistLoad(true); },
+  rvRebuild() { S.cTab = 'plan'; go('#/coach'); setTimeout(() => A.cPlan({ dataset: { f: '1' } }), 60); },
   async appUpdate() {
     try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
     try { const rs = await navigator.serviceWorker?.getRegistrations?.(); if (rs) for (const r of rs) await r.update(); } catch (e) {}
@@ -7247,7 +7277,10 @@ async function coachBuildPlan(force) {
   if (S.coach.busy) return;
   S.coach.busy = 'plan'; S.coach.err = null; render();
   try {
-    const d = await coachCall('plan', { week_start: weekStartOf(today()), force: !!force });
+    const lr = (S.reviews || [])[0], rv = lr && Date.now() - Date.parse(lr.created_at) < 14 * 864e5 ? rvSplit(lr.answer).text.slice(0, 1400) : '';
+    const sd = [...spinDowSet()].sort().map(i => DAY_NAMES[i]).join(', ');
+    const note = [rv ? `המלצות בדיקת המצב האחרונה (${shortDate(lr.created_at.slice(0, 10))}), לשלב בתוכנית: ${rv}` : '', `ימי ספינינג: ${sd || 'אין'}.`, `מינימום סטים לאזור: ${AREAS.map(a => `${a.n} ${S.settings.minSets[a.k]}`).join(', ')}.`].filter(Boolean).join('\n');
+    const d = await coachCall('plan', { week_start: weekStartOf(today()), force: !!force, note, ctx: { note } });
     S.coach.plan = d.plan; if (S.settings.coach.planOverride) { S.settings.coach.planOverride = null; saveSettings(); } coachSave(); toast('התוכנית השבועית מוכנה');
   } catch (e) { S.coach.err = coachErrText(e); log('המאמן: בניית תוכנית נכשלה', errInfo(e)); toast(S.coach.err, 5000); }
   S.coach.busy = null; render();
@@ -7258,7 +7291,7 @@ async function coachSummary(date) {
     await flush();
     if (S.queue.length) { log('המאמן: יש פעולות שעוד לא נשמרו, הסיכום נדחה'); return; }
     const d = await coachCall('summary', { date });
-    if (d && d.message) { S.coach.msgs.push(d.message); coachSave(); toast('המאמן סיכם את האימון', 3200); render(); }
+    if (d && d.message) { S.coach.msgs.push(d.message); S.coach.hist = null; coachSave(); toast('המאמן סיכם את האימון', 3200); render(); }
   } catch (e) { log('המאמן: סיכום נכשל', errInfo(e)); }
 }
 function coachCtxNote(ctx) {
@@ -7278,7 +7311,7 @@ async function coachAsk(text, ctx) {
     S.coach.msgs = S.coach.msgs.filter(x => x.id !== tmp.id);
     if (d.user) S.coach.msgs.push(d.user); else S.coach.msgs.push({ ...tmp, id: 'u' + Date.now() });
     if (d.message) S.coach.msgs.push(d.message);
-    coachSave();
+    S.coach.hist = null; coachSave();
   } catch (e) {
     S.coach.msgs = S.coach.msgs.filter(x => x.id !== tmp.id);
     const q = $('#cq'); if (q) q.value = text;
@@ -7531,7 +7564,7 @@ async function coachReviewRun() {
   S.coach.busy = 'review'; render();
   try {
     const d = await coachCall('chat', { message: 'בדיקת מצב.\n' + prompt + '\n\n' + RV_FMT, ctx: { review: 1, note: data } });
-    if (d.user) S.coach.msgs.push(d.user); if (d.message) S.coach.msgs.push(d.message); coachSave();
+    if (d.user) S.coach.msgs.push(d.user); if (d.message) S.coach.msgs.push(d.message); S.coach.hist = null; coachSave();
     const row = { id: uuid(), user_id: S.user.id, created_at: new Date().toISOString(), system_prompt: prompt, data_note: data, answer: (d.message && d.message.content) || '', model: d.model || S.settings.coach.model || null };
     await reviewSave(row); toast('המאמן ענה. התשובה נשמרה');
   } catch (e) { toast(coachErrText(e), 5200); log('המאמן: בדיקת מצב נכשלה', errInfo(e)); }
@@ -7612,10 +7645,50 @@ function vCoachReview() {
   h += S.coach.busy === 'review' ? `<section class="card rv-busy"><span class="spin"></span>המאמן בודק את הנתונים שלך</section>`
     : `<button type="button" class="btn btn-primary btn-big btn-block rv-ask" data-a="cReview"${S.coach.busy ? ' disabled' : ''}>${svg(I.spark, 22, 2.4)}שאל את המאמן מה לשנות</button>`;
   h += `<p class="sub sm rv-cost">שאלה אחת, על בסיס הנתונים שלך בלבד, כ <span class="num">${rvTok(rvPrompt() + reviewData(R))}</span> טוקנים. <a href="#/coach/review/prompt">ההנחיה והנתונים שנשלחים</a></p>`;
-  if (last) h += `<div class="section-title"><span>תשובת המאמן</span></div>${reviewItem(last, true)}`;
+  if (last) { h += `<div class="section-title"><span>תשובת המאמן</span></div>${reviewItem(last, true)}`;
+    h += `<button type="button" class="btn btn-tinted btn-block rv-reb" data-a="rvRebuild">${svg(I.swap, 20, 2.4)}לבנות את התוכנית לשבוע לפי ההמלצות</button><p class="sub sm rv-cost">התוכנית הנוכחית נשמרת, ואפשר לחזור אליה במסך המאמן.</p>`; }
   if ((S.reviews || []).length > 1) h += `<div class="section-title"><span>בדיקות קודמות</span></div>${S.reviews.slice(1).map(x => reviewItem(x, false)).join('')}`;
   h += `<p class="sub sm rv-src">הטווחים לפי: Schoenfeld ועמיתים 2016 ו 2017, Pelland ועמיתים 2024, ההנחיות של ACSM והנחיות ארגון הבריאות העולמי 2020. אלה טווחים כלליים ולא מרשם אישי.</p>`;
   return h + nav('coach');
+}
+/* 8.5: היסטוריה של כל מה שקרה מול המאמן: שאלות ותשובות, סיכומי אימון ובדיקות מצב */
+async function coachHistLoad(more) {
+  if (S.coach.histBusy || (S.coach.hist && !more) || S.coach.tables !== true) return;
+  S.coach.histBusy = true; const from = more ? (S.coach.hist || []).length : 0;
+  try { const { data, error } = await sb.from('coach_messages').select('*').order('created_at', { ascending: false }).range(from, from + 99);
+    if (!error) { const l = data || []; S.coach.hist = [...(more ? S.coach.hist || [] : []), ...l]; S.coach.histEnd = l.length < 100; } } catch (e) {}
+  reviewLoad();
+  S.coach.histBusy = false; render();
+}
+function coachHistHtml() {
+  if (S.coach.tables !== true) return '<div class="sub">ההיסטוריה זמינה אחרי שהמאמן מותקן.</div>';
+  if (!S.coach.hist) return '<div class="cbusy"><span class="spin"></span>טוען את ההיסטוריה</div>';
+  const f = S.chF || 'all', msgs = msgOrder(S.coach.hist), items = [];
+  for (let i = 0; i < msgs.length; i++) {
+    const x = msgs[i], isRv = x.role === 'user' && (x.ctx?.review || /^בדיקת מצב\./.test(x.content || ''));
+    if (x.kind === 'summary') { items.push({ k: 'sum', at: x.created_at, a: x }); continue; }
+    if (x.role === 'user') { const n = msgs[i + 1]; const ans = n && n.role !== 'user' && n.kind !== 'summary' ? n : null; if (ans) i++;
+      if (!isRv) items.push({ k: 'chat', at: x.created_at, q: x, a: ans }); continue; }
+    items.push({ k: 'chat', at: x.created_at, q: null, a: x });
+  }
+  (S.reviews || []).forEach(r => items.push({ k: 'rev', at: r.created_at, r }));
+  items.sort((a, b) => (a.at < b.at ? 1 : -1));
+  const cnt = k => items.filter(x => x.k === k).length, vis = items.filter(x => f === 'all' || x.k === f);
+  const chip = (k, l, n) => `<button type="button" class="chip${f === k ? ' on' : ''}" data-a="chF" data-k="${k}" aria-pressed="${f === k}">${l}${n != null ? ` <span class="num">${n}</span>` : ''}</button>`;
+  let h = `<div class="chips chf">${chip('all', 'הכול')}${chip('chat', 'שאלות', cnt('chat'))}${chip('sum', 'סיכומי אימון', cnt('sum'))}${chip('rev', 'בדיקות מצב', cnt('rev'))}</div>`;
+  if (!vis.length) return h + '<div class="sub" style="margin:10px 4px">אין עדיין כלום כאן.</div>';
+  let day = '';
+  vis.forEach(x => {
+    const d = (x.at || '').slice(0, 10);
+    if (d !== day) { day = d; h += `<div class="ch-d">${d === today() ? 'היום' : d === addDays(today(), -1) ? 'אתמול' : fmtDate(d)}</div>`; }
+    const tm = `<small class="ltr">${hhmm(Date.parse(x.at))}</small>`;
+    const pv = v => esc(String(v || '').replace(/\*\*/g, '').split('\n').map(l => l.trim()).filter(Boolean).join(' · ').slice(0, 100));
+    if (x.k === 'sum') h += `<details class="card ch-i"><summary><span class="ch-k sum">${svg(I.check, 13, 3)}סיכום אימון</span><span class="grow ch-t">${pv(rvSplit(x.a.content).text)}</span>${tm}</summary><div class="ch-a">${coachTxt(x.a.content)}</div></details>`;
+    else if (x.k === 'rev') h += `<a class="card ch-i ch-rv" href="#/coach/review"><span class="ch-k rev">${svg(I.target, 13, 2.6)}בדיקת מצב</span><span class="grow ch-t">${pv(rvSplit(x.r.answer).text)}</span>${tm}</a>`;
+    else h += `<details class="card ch-i"><summary><span class="ch-k">${svg(I.chat, 13, 2.4)}שאלה</span><span class="grow ch-t">${pv(x.q ? x.q.content : rvSplit(x.a.content).text)}</span>${tm}</summary>${x.a ? `<div class="ch-a">${coachTxt(rvSplit(x.a.content).text)}</div>` : '<div class="ch-a sub">אין תשובה שמורה.</div>'}</details>`;
+  });
+  if (!S.coach.histEnd) h += `<button class="btn btn-ghost btn-block" style="margin-top:10px" data-a="chMore"${S.coach.histBusy ? ' disabled' : ''}>הודעות ישנות יותר</button>`;
+  return h;
 }
 function vCoach(a, b) {
   if (a === 'review') return b === 'prompt' ? vCoachReviewPrompt() : vCoachReview();
@@ -7632,8 +7705,9 @@ function vCoach(a, b) {
   if (!coachOn()) return h + `<section class="card stack-sm"><div>המאמן כבוי.</div><a class="btn btn-tinted btn-block" href="#/coach/settings">להפעלה בהגדרות המאמן</a></section>` + nav('coach');
   if (S.coach.tables === false) h += `<section class="card stack-sm cwarn"><b>המאמן עוד לא הותקן</b><div class="sub">צריך להריץ את קובץ ה SQL של גרסה 4.0 ולהעלות את פונקציית המאמן ל Supabase. ההוראות המלאות בקובץ README. היעדים במכשירים ויעד הספינינג כבר עובדים גם בלי זה.</div></section>`;
   /* 6.0: בטלפון שתי לשוניות, בדסקטופ שני טורים זה לצד זה */
-  const tab = S.cTab === 'chat' ? 'chat' : 'plan';
-  h += `<div class="spseg ctabs" role="tablist" aria-label="אזור במסך המאמן">${[['plan', 'התוכנית לשבוע'], ['chat', 'שאל את המאמן']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-a="cTab" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const tab = ['chat', 'hist'].includes(S.cTab) ? S.cTab : 'plan';
+  if (tab === 'hist') coachHistLoad();
+  h += `<div class="spseg ctabs" role="tablist" aria-label="אזור במסך המאמן">${[['plan', 'תוכנית'], ['chat', 'שאלה'], ['hist', 'היסטוריה']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-a="cTab" data-k="${k}">${l}</button>`).join('')}</div>`;
   h += `<a class="card more-link rv-go" href="#/coach/review"><span class="mr-ic">${svg(I.target, 24, 2.2)}</span><span class="grow"><b>בדיקת מצב</b><small>האם אני מתאמן נכון, מול מה שמקובל במחקר</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   const sp = spinTarget(today());
   const spin = `<section class="card cspin"><span class="cspin-i">${svg(I.bike, 22, 2.2)}</span><div class="grow"><div class="cspin-t">ספינינג, יעד: <b>${sp.min} דקות ב ${ltr(sp.w)} וואט</b></div><div class="sub sm">${esc(spinWhy(sp))}</div></div></section>`;
@@ -7642,7 +7716,7 @@ function vCoach(a, b) {
   const chat = `<div class="cpane cp-chat"><div class="section-title cp-h"><span>שאל את המאמן</span></div>
     <div class="clbl">שאל על שריר:</div><div class="chips cmus">${AREAS.filter(x => S.machines.some(m => !m.archived && m.area === x.k)).map(x => `<a class="chip${areas.includes(x.k) ? '' : ' dim'}" href="#/coach/a/${x.k}"><span class="dot" style="background:${x.c}"></span>${x.n}</a>`).join('')}</div>
     ${coachChatHtml(null)}</div>`;
-  return h + `<div class="cwrap" data-tab="${tab}">${plan}${chat}</div>` + nav('coach');
+  return h + `<div class="cwrap" data-tab="${tab}">${plan}${chat}<div class="cpane cp-hist">${tab === 'hist' ? coachHistHtml() : ''}</div></div>` + nav('coach');
 }
 function vCoachPrompt() {
   const c = S.settings.coach, def = S.coach.promptDefault;
