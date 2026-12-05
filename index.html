@@ -2762,7 +2762,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '8.5';
+const APP_VERSION = '8.6';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -6050,6 +6050,7 @@ function vSettings(sec) {
     const sd = spinDowSet(), nS = DAY_NAMES.filter((_, i) => st.split[String(i)]).length;
     h += `<p class="sub" style="margin:0 4px 14px">לכל יום בוחרים אימון כוח, ומסמנים אם יש ספינינג. ספינינג אפשר לקבוע גם ביום מנוחה.</p>
     <div class="spl-sum"><span><b class="num">${nS}</b> ימי כוח</span><span><b class="num">${sd.size}</b> ימי ספינינג</span></div>
+    <div class="list" style="margin:0 0 12px"><div class="srow2"><div class="grow">משך אימון כוח, דקות<div class="sub sm">המאמן ובדיקת המצב בונים לפי הזמן הזה</div></div>${sMini('sessMin', sessMin(), 'משך האימון')}</div></div>
     <div class="spl">${DAY_NAMES.map((n, i) => `<div class="spl-r${st.split[String(i)] ? '' : ' rest'}"><label class="spl-d" for="sp${i}">${n}</label>
       <select class="input spl-s" id="sp${i}" data-s="split" data-dow="${i}">${[...visibleTpls().map(k => [k, TPL_NAME[k] && TPL_NAME[k].length <= 2 ? 'אימון ' + TPL_NAME[k] : TPL_NAME[k]]), ['', 'מנוחה']].map(([k, l]) => `<option value="${k}" ${(st.split[String(i)] || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
       <button type="button" class="spl-b${sd.has(i) ? ' on' : ''}" data-a="spinDay" data-dow="${i}" aria-pressed="${sd.has(i)}" aria-label="ספינינג ביום ${n}">${svg(I.bike, 20, 2.4)}</button></div>`).join('')}</div>
@@ -6975,6 +6976,7 @@ const A = {
     const k = el.dataset.k, d = parseInt(el.dataset.d, 10);
     if (k === 'rest') S.settings.rest = Math.min(600, Math.max(15, S.settings.rest + d * 15));
     else if (k.startsWith('restA.')) { const a = k.slice(6), v = Math.min(600, Math.max(15, areaRest(a) + d * 15)); if (v === S.settings.rest) delete S.settings.restByArea[a]; else S.settings.restByArea[a] = v; }
+    else if (k === 'sessMin') S.settings.sessionMin = Math.min(150, Math.max(20, sessMin() + d * 5));
     else if (k === 'repTop') S.settings.repTop = Math.min(30, Math.max(4, (S.settings.repTop || 12) + d));
     else if (coachStep(k, d)) {}
     else if (k.startsWith('min.')) { const a = k.slice(4); S.settings.minSets[a] = Math.min(40, Math.max(1, S.settings.minSets[a] + d)); }
@@ -7279,7 +7281,8 @@ async function coachBuildPlan(force) {
   try {
     const lr = (S.reviews || [])[0], rv = lr && Date.now() - Date.parse(lr.created_at) < 14 * 864e5 ? rvSplit(lr.answer).text.slice(0, 1400) : '';
     const sd = [...spinDowSet()].sort().map(i => DAY_NAMES[i]).join(', ');
-    const note = [rv ? `המלצות בדיקת המצב האחרונה (${shortDate(lr.created_at.slice(0, 10))}), לשלב בתוכנית: ${rv}` : '', `ימי ספינינג: ${sd || 'אין'}.`, `מינימום סטים לאזור: ${AREAS.map(a => `${a.n} ${S.settings.minSets[a.k]}`).join(', ')}.`].filter(Boolean).join('\n');
+    let lrec = ''; try { const R0 = trainReview(); if (!R0.few) lrec = R0.rec.map(x => x.txt).join(' | '); } catch (e) {}
+    const note = [`משך אימון כוח מקסימלי: ${sessMin()} דקות כולל מנוחות. קצב ממוצע ${Math.round(setMinAvg() * 10) / 10} דקות לסט. כל יום בתוכנית חייב להיכנס בזמן הזה.`, lrec ? `המלצות האפליקציה: ${lrec}` : '', rv ? `המלצות בדיקת המצב האחרונה (${shortDate(lr.created_at.slice(0, 10))}), לשלב בתוכנית: ${rv}` : '', `ימי ספינינג: ${sd || 'אין'}.`, `מינימום סטים לאזור: ${AREAS.map(a => `${a.n} ${S.settings.minSets[a.k]}`).join(', ')}.`].filter(Boolean).join('\n');
     const d = await coachCall('plan', { week_start: weekStartOf(today()), force: !!force, note, ctx: { note } });
     S.coach.plan = d.plan; if (S.settings.coach.planOverride) { S.settings.coach.planOverride = null; saveSettings(); } coachSave(); toast('התוכנית השבועית מוכנה');
   } catch (e) { S.coach.err = coachErrText(e); log('המאמן: בניית תוכנית נכשלה', errInfo(e)); toast(S.coach.err, 5000); }
@@ -7417,6 +7420,14 @@ const RV_COVER = {
   triceps: [['פשיטה', /פשיטת מרפקים|יד אחורית|מקבילים|טרייספס/, 'פשיטת מרפקים בכבל']],
   abs: [['כפיפה', /בטן|כפיפות|קראנץ/, 'כפיפות בטן בכבל']]
 };
+/* 8.6: משך אימון הכוח, וזמן משוער לכל סוג אימון לפי הקצב האמיתי שלך */
+const sessMin = () => Number(S.settings.sessionMin) || 60;
+function setMinAvg() {
+  const l = Object.entries(S.days).filter(([d, x]) => x.started_at && x.finished_at && d >= addDays(today(), -42)).map(([d, x]) => { const n = setsOn(d).length, m = (Date.parse(x.finished_at) - Date.parse(x.started_at)) / 60000; return n >= 8 && m > 15 && m < 200 ? m / n : null; }).filter(Boolean).sort((a, b) => a - b);
+  const v = l.length ? l[Math.floor(l.length / 2)] : 2.5; return Math.min(5, Math.max(1.5, v));
+}
+const tplEst = (k, mins = S.settings.minSets) => Math.round((TEMPLATES[k] || []).reduce((a, x) => a + (mins[x] || 0), 0) * setMinAvg());
+const splitTpls = () => [...new Set(Object.values(S.settings.split || {}).filter(k => k && TEMPLATES[k] && TEMPLATES[k].length))];
 function rvCover(areas) {
   const out = [];
   areas.forEach(k => { const l = S.machines.filter(m => !m.archived && m.area === k).map(m => m.name);
@@ -7455,22 +7466,37 @@ function trainReview() {
   const tA = [...new Set(Object.values(S.settings.split || {}).filter(k => k && TEMPLATES[k]).flatMap(k => TEMPLATES[k]))];
   const cover = rvCover(tA.length ? tA : used.map(a => a.k));
   const rec = [];
-  cover.slice(0, 3).forEach(c => rec.push({ txt: `${areaName(c.area)}: אין תרגיל ל${c.part}. כדאי להוסיף ${c.sug}`, act: { t: 'add', name: c.sug, area: c.area } }));
-  ar.filter(x => x.st === 'low').sort((a, b) => (a.v / a.lo) - (b.v / b.lo)).forEach(x => rec.push({ txt: `${x.a.n}: להוסיף כ ${Math.max(2, Math.round(x.lo - x.v))} סטים בשבוע${x.mc < 2 && x.spare.length ? `, למשל ב${x.spare[0]}` : ''}` }));
-  ar.filter(x => RV_BIG.includes(x.a.k) && x.mc < 2).forEach(x => rec.push({ txt: `${x.a.n}: רק מכשיר אחד. כדאי להוסיף ${x.spare.length ? x.spare[0] : 'מכשיר שני בזווית אחרת'}` }));
-  ar.filter(x => RV_BIG.includes(x.a.k) && x.fr < 1.6 && x.v >= 6).forEach(x => rec.push({ txt: `${x.a.n}: פעם אחת בשבוע. לפצל את הסטים לשני ימים` }));
-  ar.filter(x => x.st === 'high').forEach(x => rec.push({ txt: `${x.a.n}: מעל ${x.hi} סטים בשבוע. אפשר להוריד ולהעביר לשריר שחסר` }));
+  cover.slice(0, 3).forEach(c => rec.push({ txt: `${areaName(c.area)}: אין תרגיל ל${c.part}. כדאי להוסיף ${c.sug}`, acts: [{ t: 'add', name: c.sug, area: c.area }] }));
+  /* 8.6: כל המלצה עם פעולה שאפשר להחיל, ובדיקה שהאימון נכנס במשך שקבעת */
+  const SM = sessMin(), mins = { ...S.settings.minSets }, used2 = splitTpls(), apm = setMinAvg(), est = (k, m) => Math.round((TEMPLATES[k] || []).reduce((a, x) => a + (m[x] || 0), 0) * apm);
+  const tn = k => `אימון ${TPL_NAME[k]}`, fit = (k, m) => { const e = est(k, m); return e > SM ? ` ${tn(k)} יגיע לכ ${e} דקות, מעל ${SM}.` : ` ${tn(k)} יהיה כ ${e} דקות.`; };
+  ar.filter(x => RV_BIG.includes(x.a.k) && x.fr < 1.6 && x.v >= 6).forEach(x => {
+    const cand = used2.filter(k => !TEMPLATES[k].includes(x.a.k)).sort((a, b) => est(a, mins) - est(b, mins))[0];
+    if (!cand) { rec.push({ txt: `${x.a.n}: פעם אחת בשבוע. כדאי לפצל את הסטים לשני ימים` }); return; }
+    const n2 = Math.max(3, Math.ceil(mins[x.a.k] / 2)), m2 = { ...mins, [x.a.k]: n2 };
+    rec.push({ txt: `${x.a.n}: פעם אחת בשבוע. לפצל לשני ימים: להוסיף ${x.a.n} ל${tn(cand)}, ומינימום ${n2} סטים בכל אימון במקום ${mins[x.a.k]}.${fit(cand, m2)}`, acts: [{ t: 'area', w: TPL_NAME[cand], area: x.a.k, on: true }, { t: 'min', area: x.a.k, n: n2 }] });
+    mins[x.a.k] = n2;
+  });
+  ar.filter(x => x.st === 'low' && !(RV_BIG.includes(x.a.k) && x.fr < 1.6 && x.v >= 6)).sort((a, b) => (a.v / a.lo) - (b.v / b.lo)).forEach(x => {
+    const per = Math.max(1, Math.round(x.fr)), n2 = Math.min(20, mins[x.a.k] + Math.ceil((x.lo - x.v) / per)), k0 = used2.find(k => TEMPLATES[k].includes(x.a.k));
+    rec.push({ txt: `${x.a.n}: כ ${Math.round(x.v)} סטים בשבוע, מתחת ל ${x.lo}. מינימום ${n2} סטים באימון במקום ${mins[x.a.k]}.${k0 ? fit(k0, { ...mins, [x.a.k]: n2 }) : ''}`, acts: [{ t: 'min', area: x.a.k, n: n2 }] }); mins[x.a.k] = n2; });
+  ar.filter(x => x.st === 'high').forEach(x => {
+    const n2 = Math.max(1, Math.floor(mins[x.a.k] * x.hi / x.v));
+    rec.push({ txt: `${x.a.n}: כ ${Math.round(x.v)} סטים בשבוע, מעל ${x.hi}. מינימום ${n2} סטים באימון במקום ${mins[x.a.k]}, וזה מפנה כ ${Math.round((mins[x.a.k] - n2) * apm)} דקות בכל אימון.`, acts: [{ t: 'min', area: x.a.k, n: n2 }] }); mins[x.a.k] = n2; });
+  ar.filter(x => RV_BIG.includes(x.a.k) && x.mc < 2).forEach(x => rec.push({ txt: `${x.a.n}: רק מכשיר אחד. כדאי להוסיף ${x.spare.length ? x.spare[0] : 'מכשיר שני בזווית אחרת'}`, acts: x.spare.length ? [] : [{ t: 'add', name: (RV_COVER[x.a.k] || [])[1]?.[2] || 'מכשיר נוסף', area: x.a.k }] }));
+  used2.filter(k => est(k, mins) > SM + 5).forEach(k => rec.push({ txt: `${tn(k)}: כ ${est(k, mins)} דקות לפי הקצב שלך, מעל ${SM}. כדאי להוריד סטים באזור הגדול ביותר בו` }));
   if (rir != null && rir > 3) rec.push({ txt: 'המאמץ נמוך: לסיים סטים 1 עד 3 חזרות לפני כשל' });
   if (inR != null && inR < 0.7) rec.push({ txt: 'רוב הסטים מחוץ לטווח 6 עד 15 חזרות. להתאים משקל' });
   if (stall.length) rec.push({ txt: `תקועים: ${stall.slice(0, 2).join(', ')}. לשנות טווח חזרות או להחליף מכשיר` });
-  if (spMin < 150) rec.push({ txt: `ספינינג: כ ${Math.round(spMin)} דקות בשבוע. ההמלצה היא 150 לפחות` });
+  if (spMin < 150) { const sd = spinDowSet(), cand = [0, 1, 2, 3, 4, 5, 6].find(i => !sd.has(i) && S.settings.split[String(i)]) ?? [0, 1, 2, 3, 4, 5, 6].find(i => !sd.has(i));
+    rec.push({ txt: `ספינינג: כ ${Math.round(spMin)} דקות בשבוע, מתחת ל 150.${cand != null ? ` להוסיף ספינינג ביום ${DAY_NAMES[cand]}.` : ''}`, acts: cand != null ? [{ t: 'spin', day: DAY_NAMES[cand], on: true }] : [] }); }
   if (ratio != null && ratio > 1.5) rec.push({ txt: 'יותר דחיפה ממשיכה. להוסיף סטים לגב' });
   if (spin.wPct != null && spin.wPct < 0.5 && (spin.feel == null || spin.feel < 3)) rec.push({ txt: `ספינינג: הוואט לא עלה בשבועיים האחרונים. להוסיף 5 וואט ברכיבה אחת בשבוע` });
   if (spin.feelN < rides.length / 2) rec.push({ txt: 'ספינינג: לדווח תחושת מאמץ אחרי כל רכיבה, אחרת היעד לא יכול לעלות' });
   if (body.dLean != null && body.dLean < -0.5) rec.push({ txt: `גוף: המסה הרזה ירדה ב ${fmtW(Math.round(-body.dLean * 10) / 10)} ק״ג. לבדוק חלבון ולא לרדת מהר מדי במשקל` });
   if (body.rate != null && body.rate < -1) rec.push({ txt: 'גוף: המשקל יורד מהר מ 1 אחוז בשבוע. להוסיף מעט קלוריות כדי לשמור על שריר' });
   const checks = [...ar.map(x => x.st === 'ok'), !cover.length, inR == null || inR >= 0.7, rir == null || rir <= 3, pAvg == null || pAvg > 1, spMin >= 150, spin.wPct == null || spin.wPct >= 0, body.dLean == null || body.dLean >= -0.5];
-  return { from, wk, ar, inR, rir, pr, pAvg, up, stall, spMin, ratio, rides: rides.length, cover, body, spin, rec: rec.slice(0, 7), ok: checks.filter(Boolean).length, n: checks.length };
+  return { from, wk, ar, inR, rir, pr, pAvg, up, stall, spMin, ratio, rides: rides.length, cover, body, spin, rec: rec.slice(0, 8), SM, apm, tEst: used2.map(k => ({ k, m: est(k, S.settings.minSets) })), ok: checks.filter(Boolean).length, n: checks.length };
 }
 function reviewNote(R) {
   const f = v => Math.round(v * 10) / 10;
@@ -7484,9 +7510,11 @@ function reviewNote(R) {
     `ספינינג: ${Math.round(R.spMin)} דקות לשבוע, ${R.rides} רכיבות, ${f(R.spin.perWk)} בשבוע מול ${R.spin.plan} ימי ספינינג מתוכננים. וואט ממוצע בשבועיים האחרונים ${R.spin.w ? Math.round(R.spin.w) : '-'}${R.spin.wPct != null ? ` (${R.spin.wPct > 0 ? '+' : ''}${f(R.spin.wPct)}% מול השבועיים שלפני)` : ''}, יעד ${R.spin.tgt} וואט, בדיקת עלייה הבאה ${shortDate(R.spin.next)}, עמידה ביעד ב ${R.spin.hit != null ? Math.round(R.spin.hit * 100) + '%' : '-'} מהרכיבות, תחושה ממוצעת ${R.spin.feel != null ? f(R.spin.feel) : 'לא דווחה'} (1 קל עד 4 מקסימום), דופק באותם וואטים ${R.spin.hr != null ? (R.spin.hr > 0 ? '+' : '') + R.spin.hr + ' פעימות' : 'אין השוואה'}.`,
     `גוף: ${R.body.lean != null ? `מסה רזה ${fmtW(R.body.lean)} ק״ג, שומן ${fmtW(R.body.fat)} ק״ג (${fmtW(R.body.bf)}%)` : 'אין מדידת קליפר'}${R.body.dLean != null ? `, שינוי ב ${f(R.body.wks)} שבועות מאז ${shortDate(R.body.from)}: מסה רזה ${R.body.dLean > 0 ? '+' : ''}${f(R.body.dLean)} ק״ג, שומן ${R.body.dFat > 0 ? '+' : ''}${f(R.body.dFat)} ק״ג` : ''}. משקל מגמה ${R.body.w ? f(R.body.w) : '-'} ק״ג, קצב ${fmtRate(R.body.rate)} לשבוע.${R.body.sig ? ` היקפים: ${R.body.sig.title}.` : ''}`,
     R.cover.length ? `חסר תרגיל לפי קבוצת שריר: ${R.cover.map(c => `${areaName(c.area)}, ${c.part}`).join('; ')}.` : 'כל קבוצות השריר מכוסות במכשירים.',
-    `דחיפה מול משיכה: ${R.ratio != null ? f(R.ratio) : '-'}. סטי הבטן נספרים מכל האימונים בשבוע יחד.`].filter(Boolean).join(' ');
+    `דחיפה מול משיכה: ${R.ratio != null ? f(R.ratio) : '-'}. סטי הבטן נספרים מכל האימונים בשבוע יחד.`,
+    `משך אימון כוח מקסימלי: ${R.SM} דקות, כולל מנוחות. קצב ממוצע ${f(R.apm)} דקות לסט. זמן משוער לפי המינימום: ${R.tEst.map(x => `${TPL_NAME[x.k]} ${x.m} דקות`).join(', ')}.`,
+    R.rec.length ? `המלצות האפליקציה: ${R.rec.map(x => x.txt).join(' | ')}` : ''].filter(Boolean).join(' ');
 }
-const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתונים המצורפים של המתאמן. אל תמציא נתונים ואל תניח מה שלא מופיע בהם, ואם חסר נתון כתוב שהוא חסר. השווה לטווחים המקובלים במחקר: 10 עד 20 סטים בשבוע לשריר, כל שריר פעמיים בשבוע, 6 עד 15 חזרות קרוב לכשל, התקדמות של 2 עד 5 אחוז בחודש בכוח המשוער, 150 עד 300 דקות אירובי בשבוע, ירידה של 0.5 עד 1 אחוז ממשקל הגוף בשבוע תוך שמירה על המסה הרזה. כתוב בדיוק 4 כותרות מודגשות, ותחת כל אחת עד 2 שורות: מה המצב מול המקובל, ומה לעשות. **כוח ושריר**: התקדמות, נפח ותדירות לפי שריר. **מכשירים**: אם בנתונים יש שורת חסר תרגיל, או שריר עם מכשיר אחד, המלץ על מכשיר מסוים להוסיף. **ספינינג**: וואט, יעד, תחושה, דופק ודקות בשבוע. **גוף**: מסה רזה, שומן ומשקל, והאם הקצב מתאים. התייחס לכל אימון לפי החלוקה השבועית ואל תערבב בין אימונים. כל המלצה צריכה להיות שינוי שאפשר להחיל באפליקציה: מכשיר, סטים, טווח חזרות, מינימום סטים לאזור, אזורים באימון, או ימי אימון וספינינג. עד 220 מילים, בלי הקדמה.';
+const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתונים המצורפים של המתאמן. אל תמציא נתונים ואל תניח מה שלא מופיע בהם, ואם חסר נתון כתוב שהוא חסר. השווה לטווחים המקובלים במחקר: 10 עד 20 סטים בשבוע לשריר, כל שריר פעמיים בשבוע, 6 עד 15 חזרות קרוב לכשל, התקדמות של 2 עד 5 אחוז בחודש בכוח המשוער, 150 עד 300 דקות אירובי בשבוע, ירידה של 0.5 עד 1 אחוז ממשקל הגוף בשבוע תוך שמירה על המסה הרזה. כתוב בדיוק 4 כותרות מודגשות, ותחת כל אחת עד 2 שורות: מה המצב מול המקובל, ומה לעשות. **כוח ושריר**: התקדמות, נפח ותדירות לפי שריר. **מכשירים**: אם בנתונים יש שורת חסר תרגיל, או שריר עם מכשיר אחד, המלץ על מכשיר מסוים להוסיף. **ספינינג**: וואט, יעד, תחושה, דופק ודקות בשבוע. **גוף**: מסה רזה, שומן ומשקל, והאם הקצב מתאים. התייחס לכל אימון לפי החלוקה השבועית ואל תערבב בין אימונים. כל אימון כוח חייב להיכנס במשך האימון שמופיע בנתונים, ואם אתה מוסיף סטים באימון, הורד במקום אחר. כל המלצה צריכה להיות שינוי שאפשר להחיל באפליקציה: מכשיר, סטים, טווח חזרות, מינימום סטים לאזור, אזורים באימון, או ימי אימון וספינינג. עד 220 מילים, בלי הקדמה.';
 /* 8.0: המבנה הקבוע של ההמלצות, תמיד מצורף ולא נערך, כדי שכפתורי החל יעבדו */
 /* 8.3: הפעולות באות בשורה הראשונה, כך שתשובה ארוכה לא חותכת אותן. כל המלצה בטקסט חייבת להופיע גם כפעולה */
 const RV_FMT = 'חובה: השורה הראשונה בתשובה היא ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}. כל שינוי שאתה ממליץ עליו בטקסט חייב להופיע שם כפעולה. סוגי פעולות: {"t":"reps","m":"שם מכשיר מדויק","lo":8,"hi":12} טווח חזרות; {"t":"sets","m":"שם מכשיר מדויק","n":4} מספר סטים במכשיר; {"t":"add","name":"מכשיר חדש","area":"legs"} מכשיר חדש; {"t":"drop","m":"שם מכשיר מדויק"} הוצאת מכשיר מהאימונים; {"t":"min","area":"abs","n":3} מינימום סטים לאזור בכל אימון שבו הוא נמצא; {"t":"area","w":"שם האימון","area":"abs","on":false} הוספה או הסרה של אזור מסוג אימון; {"t":"split","day":"ראשון","w":"שם האימון או מנוחה"} איזה אימון ביום; {"t":"spin","day":"שלישי","on":true} יום ספינינג. אזורים: back, biceps, chest, triceps, shoulders, legs, abs. אחרי השורה הזו כותבים את התשובה.';
@@ -7615,8 +7643,9 @@ function vCoachReview() {
   const mx = Math.max(...R.ar.map(x => Math.max(x.v, x.hi))) * 1.08;
   const pos = v => (v / mx * 100).toFixed(1);
   h += `<section class="card rv-sum"><div class="rv-score"><b class="num">${R.ok}/${R.n}</b><span>בדיקות תקינות</span></div><p>לפי <span class="num">${Math.round(R.wk * 10) / 10}</span> השבועות האחרונים, מאז ${shortDate(R.from)}. החישוב נעשה באפליקציה ולא עולה כלום.</p></section>`;
-  if (R.rec.length) h += `<div class="section-title"><span>מה כדאי לשנות</span></div><section class="card rv-rec"><ol>${R.rec.map((x, i) => { const o = x.act ? rvAct(x.act) : null;
-    return `<li><span class="rv-li">${esc(x.txt)}</span>${o && !o.bad ? (o.same ? '<span class="rv-st ok">נוסף</span>' : `<button type="button" class="rv-ap sm" data-a="rvLocal" data-i="${i}">הוספה</button>`) : ''}</li>`; }).join('')}</ol></section>`;
+  if (R.rec.length) h += `<div class="section-title"><span>מה כדאי לשנות</span><small>משך אימון ${R.SM} דקות</small></div><section class="card rv-rec"><ol>${R.rec.map((x, i) => { const os = (x.acts || []).map(rvAct).filter(o => o && !o.bad);
+    const add = os.find(o => o.add), all = os.length && os.every(o => o.same);
+    return `<li><span class="rv-li">${esc(x.txt)}</span>${os.length ? (all ? `<span class="rv-st ok">${svg(I.check, 14, 3)}${add ? 'נוסף' : 'הוחל'}</span>` : `<button type="button" class="rv-ap sm" data-a="rvLocal" data-i="${i}">${add ? 'הוספה' : 'החל'}</button>`) : ''}</li>`; }).join('')}</ol></section>`;
   else h += `<section class="card rv-rec ok"><b>הכול בטווח המקובל.</b> ממשיכים כך ומעלים משקל כשמגיעים לראש טווח החזרות.</section>`;
   h += `<div class="section-title"><span>סטים בשבוע לכל שריר</span></div><section class="card rv-vol">${R.ar.map(x => `<div class="rv-r"><span class="rv-n">${x.a.n}</span><span class="rv-b" aria-hidden="true"><i class="rv-z" style="left:${pos(x.lo)}%;width:${(pos(x.hi) - pos(x.lo)).toFixed(1)}%"></i><i class="rv-v ${x.st}" style="width:${pos(x.v)}%"></i></span><b class="num rv-x ${x.st}">${Math.round(x.v * 10) / 10}</b></div><div class="rv-m">${x.lo} עד ${x.hi} · ${x.fr >= 1.6 ? `${Math.round(x.fr * 10) / 10} ימים בשבוע` : '<em>פעם בשבוע</em>'} · ${x.mc < 2 && RV_BIG.includes(x.a.k) ? `<em>מכשיר ${x.mc}</em>` : `${x.mc} מכשירים`}</div>`).join('')}
     <p class="sub sm">הפס הבהיר הוא הטווח המקובל. סט עקיף נספר כחצי, למשל יד קדמית בחתירה. המחקר מראה שיותר סטים בונים יותר שריר עד כ 20 בשבוע, ושעדיף לפצל כל שריר לפחות לשני ימים.</p></section>`;
@@ -7849,7 +7878,12 @@ Object.assign(A, {
     coachAsk(v, el.dataset.mid ? { machine_id: el.dataset.mid } : el.dataset.area ? { area: el.dataset.area } : null);
   },
   cReview() { coachReviewRun(); },
-  rvLocal(el) { const R = trainReview(), x = R.rec && R.rec[Number(el.dataset.i)], o = x && x.act ? rvAct(x.act) : null; if (!o || o.bad || !o.add) return; S.edit = null; S.prefName = o.nm; go('#/edit/new' + (o.ar ? '/' + o.ar : '')); toast('ממלאים צילום ומשקל פתיחה ושומרים', 3200); },
+  rvLocal(el) {
+    const R = trainReview(), x = R.rec && R.rec[Number(el.dataset.i)]; if (!x) return;
+    const os = (x.acts || []).map(rvAct).filter(o => o && !o.bad && !o.same); if (!os.length) return;
+    const ad = os.find(o => o.add); if (ad) { S.edit = null; S.prefName = ad.nm; go('#/edit/new' + (ad.ar ? '/' + ad.ar : '')); toast('ממלאים צילום ומשקל פתיחה ושומרים', 3200); return; }
+    const msgs = os.map(o => o.run()); toast(msgs.join('. '), 3600); render();
+  },
   rvApply(el) {
     const x = (S.reviews || []).find(r => r.id === el.dataset.id); if (!x) return;
     const i = Number(el.dataset.i), o = rvAct(rvSplit(x.answer).acts[i]); if (!o || o.bad) return;
