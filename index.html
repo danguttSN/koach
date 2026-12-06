@@ -2738,6 +2738,15 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 .rt-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:13.5px}
 .west-b{border:0;background:rgba(252,193,0,.16);color:var(--accent);font:inherit;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;margin-inline-start:6px;cursor:pointer}
 #west .faint{color:var(--faint)}
+
+.wl{display:flex;flex-direction:column;gap:4px;align-self:stretch;direction:ltr}
+.wl svg{width:100%;height:64px;overflow:visible}
+.wl-tg{stroke:rgba(255,255,255,.28);stroke-width:1.2;stroke-dasharray:4 4}
+.wl-l{fill:none;stroke:rgba(244,162,97,.55);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.wl-p{fill:#3a3a40;stroke:rgba(244,162,97,.7);stroke-width:1.4}
+.wl-now{fill:var(--a-shoulders);stroke:var(--surface);stroke-width:2}
+.wl-k{display:block;font-size:11.5px;font-weight:700;color:var(--faint);direction:rtl;text-align:start;line-height:1.3}
+.wl-tgk{display:inline-flex;align-items:center;gap:4px}.wl-tgk::before{content:'';width:12px;border-top:1.5px dashed rgba(255,255,255,.4)}
 </style>
 </head>
 <body>
@@ -2794,7 +2803,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '8.9';
+const APP_VERSION = '9.0';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -5072,14 +5081,19 @@ function wattBars(t, rd) {
   const hist = S.rides.filter(r => r.ride_date < t && r.avg_watts).sort((a, b) => a.ride_date < b.ride_date ? -1 : 1).slice(-7);
   const wNow = rd && rd.avg_watts ? Math.round(rd.avg_watts) : null, wAvg = hist.length ? hist.reduce((a, r) => a + Number(r.avg_watts), 0) / hist.length : null;
   const bl = [...hist.map(r => ({ v: Number(r.avg_watts), on: false })), ...(wNow != null ? [{ v: wNow, on: true }] : [])];
-  const lo = Math.min(...bl.map(x => x.v)) - 8, hi = Math.max(...bl.map(x => x.v));
-  const hp = v => Math.max(14, (v - lo) / Math.max(1, hi - lo) * 100);
-  /* 8.8: קו מגמה לפי רגרסיה על כל הרכיבות בגרף */
-  let tl = '';
-  if (bl.length >= 3) { const n = bl.length, xs = bl.map((_, i) => i), mx = (n - 1) / 2, my = bl.reduce((a, x) => a + x.v, 0) / n, sl = xs.reduce((a, x, i) => a + (x - mx) * (bl[i].v - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
-    const y = i => (100 - hp(my + sl * (i - mx))).toFixed(1), X = i => ((i + 0.5) / n * 100).toFixed(1);
-    tl = `<svg class="wb-t" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${X(0)}" y1="${y(0)}" x2="${X(n - 1)}" y2="${y(n - 1)}" vector-effect="non-scaling-stroke"/></svg>`; }
-  const bars = bl.length > 1 ? `<span class="wb" aria-hidden="true">${bl.map(x => `<i class="${x.on ? 'on' : ''}" style="height:${hp(x.v).toFixed(0)}%"></i>`).join('')}${tl}</span>` : '';
+  /* 8.9: גרף קו פשוט: וואט בכל רכיבה, משמאל לימין. היום בכתום עם המספר, היעד כקו מקווקו */
+  let bars = '';
+  if (bl.length > 1) {
+    const tg = spinTarget(t).w, vs = bl.map(x => x.v), lo = Math.min(...vs, tg) - 6, hi = Math.max(...vs, tg) + 6, W = 160, H = 64, P = 8;
+    const X = i => P + i * (W - 2 * P) / (bl.length - 1), Y = v => H - 6 - (v - lo) / Math.max(1, hi - lo) * (H - 14);
+    const pts = bl.map((x, i) => `${X(i).toFixed(1)},${Y(x.v).toFixed(1)}`).join(' '), L = bl.length - 1, last = bl[L];
+    bars = `<span class="wl" aria-label="וואט ב ${bl.length} הרכיבות האחרונות, יעד ${tg}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      <line x1="0" x2="${W}" y1="${Y(tg).toFixed(1)}" y2="${Y(tg).toFixed(1)}" class="wl-tg"/>
+      <polyline points="${pts}" class="wl-l"/>
+      ${bl.slice(0, L).map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="2.6" class="wl-p"/>`).join('')}
+      <circle cx="${X(L).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="5" class="${last.on ? 'wl-now' : 'wl-p'}"/></svg>
+      <span class="wl-k">${bl.length} רכיבות אחרונות. מקווקו: יעד <span class="num">${tg}</span></span></span>`;
+  }
   return { wNow, dW: wNow != null && wAvg != null ? Math.round(wNow - wAvg) : null, bars };
 }
 function workoutDone(t) {
