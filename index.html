@@ -2771,6 +2771,27 @@ textarea#fhow{min-height:96px;line-height:1.5;resize:vertical}
 @keyframes c2nx{from{transform:translateX(-40%);opacity:0}to{transform:none;opacity:1}}
 @keyframes c2pv{from{transform:translateX(40%);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cal2.c2-nx,.cal2.c2-pv{animation:none}}
+
+/* 9.4 */
+button.c2{border:0;background:none;font:inherit;cursor:pointer}
+.c2.sel .cn{background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:none}
+.hsx{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.hsx-h{display:flex;align-items:center;gap:10px}
+.hsx-h .grow{min-width:0}.hsx-h b{display:block;white-space:nowrap;font-size:18px;font-weight:800}.hsx-h small{display:block;font-size:13px;font-weight:700;color:var(--accent);margin-top:2px}
+.hsx-tp{flex-shrink:0;max-width:48%;padding:6px 12px;border-radius:999px;background:rgba(252,193,0,.14);color:var(--accent);font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsx-m{margin:0;border-top:0}
+.hsx-a{display:flex;flex-wrap:wrap;gap:6px}
+.hsx-ac{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--fill);font-size:13.5px;font-weight:700}
+.hsx-ac i{width:8px;height:8px;border-radius:50%}.hsx-ac b{font-weight:900}
+.hsx-ms{display:flex;flex-direction:column}
+.hsx-mr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--sep);font-size:15px}
+.hsx-mr .grow{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.hsx-mn{font-size:13px;color:var(--muted);flex-shrink:0}.hsx-mr b{flex-shrink:0;font-weight:900}
+.hsx-rd{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(244,162,97,.1)}
+.hsx-ri{width:36px;height:36px;border-radius:10px;background:rgba(244,162,97,.18);color:var(--a-shoulders);display:grid;place-items:center;flex-shrink:0}
+.hsx-rd b{display:block;font-size:15px}.hsx-rd small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.hsx-e{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0}
+.hsx-go{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;color:var(--accent)!important;font-weight:800}
 </style>
 </head>
 <body>
@@ -2827,7 +2848,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '9.3';
+const APP_VERSION = '9.4';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -5835,16 +5856,18 @@ function vMonth(ym) {
   const dir = S.calYm && S.calYm !== ym ? (ym > S.calYm ? 'nx' : 'pv') : ''; S.calYm = ym;
   let cal = `<section class="card cal2${dir ? ' c2-' + dir : ''}" aria-label="לוח החודש, החלקה לצדדים מעבירה חודש" data-ym="${ym}"><div class="c2-grid c2-head" aria-hidden="true">${DAY_LETTERS.map(l => `<span>${l}</span>`).join('')}</div><div class="c2-grid">`;
   for (let i = 0; i < parseYmd(first).getDay(); i++) cal += '<span></span>';
+  /* 9.4: נגיעה ביום מציגה את הסיכום שלו מתחת ללוח. ברירת המחדל: היום, או היום האחרון עם אימון בחודש */
+  let sel = S.histSel && ymOf(S.histSel) === ym && S.histSel <= t ? S.histSel : null;
+  if (!sel) sel = ym === curYm ? t : (days.filter(d => info[d].n || info[d].r).pop() || first);
   days.forEach(d => {
     const x = info[d], fut = d > t;
-    const cls = ['c2', x.n ? 'w' : '', d === t ? 'today' : '', fut ? 'fut' : ''].join(' ');
+    const cls = ['c2', x.n ? 'w' : '', d === t ? 'today' : '', fut ? 'fut' : '', d === sel ? 'sel' : ''].join(' ');
     const lab = `${fmtDate(d)}${x.n ? ', ' + (x.tpl ? 'אימון ' + TPL_NAME[x.tpl] : 'אימון כוח') : ''}${x.r ? ', ספינינג' : ''}`;
     const inner = `<span class="cn num">${parseYmd(d).getDate()}</span><span class="rd${x.r ? ' on' : ''}"></span>`;
-    cal += fut ? `<span class="${cls}" aria-label="${lab}">${inner}</span>` : `<a class="${cls}" href="#/history/${d}" aria-label="${lab}">${inner}</a>`;
+    cal += fut ? `<span class="${cls}" aria-label="${lab}">${inner}</span>` : `<button type="button" class="${cls}" data-a="histSel" data-d="${d}" aria-label="${lab}" aria-pressed="${d === sel}">${inner}</button>`;
   });
   cal += `</div><div class="wk3-leg" style="text-align:center"><span class="ok">צהוב</span>: יום עם אימון כוח. <span class="mi">נקודה</span>: ספינינג</div></section>`;
-  h += cal;
-  if (!days.some(d => info[d].n || info[d].r) && S.monthLoaded[ym] !== 'err') h += `<div class="empty">אין אימונים רשומים בחודש הזה.</div>`;
+  h += cal + histSum(sel);
   h += `<a class="card more-link" href="#/heart" style="margin-top:16px"><span class="grow"><b>דופק בכל האימונים</b><small>ממוצע, שיא וגרף לכל אימון כוח ורכיבה</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   return h + nav('history');
 }
@@ -5855,6 +5878,25 @@ function dayLabel(d) {
   let k = dayTpl(d); if (!k || !TPL_NAME[k]) k = S.settings.split[String(parseYmd(d).getDay())] || null;
   if (!k || !TPL_NAME[k]) return { k: null, txt: 'כוח', name: 'כוח' };
   const nm = TPL_NAME[k]; return { k, name: nm, txt: nm.length <= 2 ? `אימון ${nm}` : nm };
+}
+function histSum(d) {
+  const t = today(), l = setsOn(d), rd = rideOn(d), dy = S.days[d] || {}, pd = parseYmd(d);
+  const when = d === t ? 'היום' : d === addDays(t, -1) ? 'אתמול' : '';
+  const head = `<div class="hsx-h"><span class="grow"><b>${DAY_NAMES[pd.getDay()]}, ${pd.getDate()} ב${HE_MONTHS[pd.getMonth()]}</b>${when ? `<small>${when}</small>` : ''}</span>${l.length ? `<span class="hsx-tp">${esc(dayLabel(d).txt)}</span>` : ''}</div>`;
+  if (!l.length && !rd) return `<section class="card hsx" id="hsum">${head}<div class="hsx-e">${svg(I.moon, 22, 2.2)}<span>${d === t ? 'עוד לא נרשם אימון היום' : 'יום מנוחה, לא נרשם אימון'}</span></div>${d === t ? `<a class="btn btn-tinted btn-block" href="#/workout">${svg(I.dumbbell, 20, 2.4)}לאימון של היום</a>` : ''}</section>`;
+  let h = `<section class="card hsx" id="hsum">${head}`;
+  if (l.length) {
+    const vol = l.reduce((a, x) => a + (Number(x.weight) || 0) * (Number(x.reps) || 0), 0);
+    const dur = dy.started_at && dy.finished_at ? Math.round((Date.parse(dy.finished_at) - Date.parse(dy.started_at)) / 60000) : null;
+    h += `<div class="dp-meta hsx-m"><span><small>סטים</small><b class="num">${l.length}</b></span><span><small>זמן</small><b>${dur ? `<span class="num">${dur}</span> דק׳` : '-'}</b></span><span><small>נפח</small><b><span class="num">${vol >= 1000 ? (vol / 1000).toFixed(1) : Math.round(vol)}</span> ${vol >= 1000 ? 'טון' : 'ק״ג'}</b></span></div>`;
+    const ac = {}; l.forEach(x => { const m = machineById(x.machine_id); if (m) ac[m.area] = (ac[m.area] || 0) + 1; });
+    h += `<div class="hsx-a">${AREAS.filter(a => ac[a.k]).map(a => `<span class="hsx-ac"><i style="background:${a.c}"></i>${a.n}<b class="num">${ac[a.k]}</b></span>`).join('')}</div>`;
+    const bm = {}; l.forEach(x => { const b = bm[x.machine_id] || (bm[x.machine_id] = { n: 0, top: x }); b.n++; if (x.weight > b.top.weight || (x.weight === b.top.weight && x.reps > b.top.reps)) b.top = x; });
+    h += `<div class="hsx-ms">${Object.entries(bm).map(([id, b]) => { const m = machineById(id); return m ? `<div class="hsx-mr"><span class="dot" style="background:${areaColor(m.area)}"></span><span class="grow">${esc(m.name)}</span><span class="hsx-mn"><span class="num">${b.n}</span> סטים</span><b class="ltr num">${fmtW(b.top.weight)}×${b.top.reps}</b></div>` : ''; }).join('')}</div>`;
+  }
+  if (rd) { const fl = feelOf(rd), fn = fl != null ? (FEEL.find(f => f[0] === fl) || [])[1] : null;
+    h += `<div class="hsx-rd"><span class="hsx-ri">${svg(I.bike, 18, 2.4)}</span><span class="grow"><b>ספינינג</b><small>${[rd.avg_watts ? `${rd.watts_estimated ? '≈' : ''}${Math.round(rd.avg_watts)} וואט` : '', rd.duration_sec ? `${Math.round(rd.duration_sec / 60)} דק׳` : '', rd.distance_km ? `${fmtD(Number(rd.distance_km), 1)} ק״מ` : '', fn ? `תחושה ${fn}` : ''].filter(Boolean).join(' · ')}</small></span></div>`; }
+  return h + `<a class="btn btn-tinted btn-block hsx-go" href="#/history/${d}">לפירוט המלא${svg(I.fwd, 18, 2.6)}</a></section>`;
 }
 function vHistory(a, b) {
   if (!a || isYm(a)) return vMonth(isYm(a) ? a : ymOf(today()));
@@ -8035,6 +8077,7 @@ Object.assign(A, {
     coachAsk(v, el.dataset.mid ? { machine_id: el.dataset.mid } : el.dataset.area ? { area: el.dataset.area } : null);
   },
   cReview() { coachReviewRun(); },
+  histSel(el) { S.histSel = el.dataset.d; render(); setTimeout(() => { const x = $('#hsum'); if (x) { const r = x.getBoundingClientRect(); if (r.top > innerHeight * 0.75) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 40); },
   rvLocal(el) {
     const R = trainReview(), x = R.rec && R.rec[Number(el.dataset.i)]; if (!x) return;
     const os = (x.acts || []).map(rvAct).filter(o => o && !o.bad && !o.same); if (!os.length) return;
