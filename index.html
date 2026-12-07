@@ -2867,6 +2867,27 @@ body.has-timer .cin-dock{bottom:calc(var(--above-nav) + var(--tb-h) + 10px - var
 .gt-t i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
 .gt-r.hit .gt-t{background:var(--accent)}.gt-r.hit .gt-t b{color:var(--on-accent)}.gt-r.hit .gt-t i{background:var(--on-accent);color:var(--accent)}
 .gt-r.hit .gt-v{color:var(--text)}
+
+/* 10.1 */
+.gl-due{display:flex;flex-direction:column;gap:2px}
+.gl-dl{font-size:13px;font-weight:800;color:var(--accent)}
+.gl-due b{font-size:clamp(19px,5.6vw,24px);font-weight:900;line-height:1.15}
+.gl-due small{font-size:13.5px;font-weight:700;color:var(--muted)}
+.gl-pb{display:block;height:8px;border-radius:99px;background:var(--fill);overflow:hidden;direction:ltr}.gl-pb i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.gl-btn{white-space:normal;height:auto;min-height:50px;padding:10px 14px;font-size:16px}
+.gt-r{grid-template-columns:minmax(0,1fr) 70px 94px;gap:6px;padding:10px 12px}
+.gt-hd span:nth-child(2),.gt-hd span:nth-child(3){text-align:center}
+.gt-hd span:nth-child(2),.gt-hd span:nth-child(3){min-width:0}
+.gt-n{display:block}
+.gt-n b{display:block;font-size:clamp(13.5px,3.9vw,15px);font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.gt-n small{display:block;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;vertical-align:2px}
+.gt-v{min-width:0;overflow:hidden;font-size:clamp(13px,3.7vw,15px);white-space:nowrap}
+.gt-t{min-width:0;padding:0 6px;overflow:hidden;gap:4px;white-space:nowrap}
+.gt-t b{font-size:clamp(12.5px,3.7vw,15.5px)}
+.gt-t svg{flex-shrink:0;color:var(--on-accent)}
+.gt-r.hit .gt-t svg{color:var(--on-accent)}
+.gt-hd{padding-top:8px}
 </style>
 </head>
 <body>
@@ -2923,7 +2944,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '10.0';
+const APP_VERSION = '10.1';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -8001,9 +8022,13 @@ function goalsCalc() {
     const top = bestRecent(m.id); if (!top || !(top.weight > 0)) return;
     const st = Number(m.weight_step) || 2.5, rg = coachRange(m), stall = stallOf(m.id);
     let w = Number(top.weight), r = Number(top.reps), kind = 'up', why;
+    /* 10.1: היעד תמיד גבוה מנקודת המוצא. בראש הטווח עוברים למשקל הבא, ובאמצע הטווח מוסיפים חזרות או משקל */
+    const nx = nextUp(m, w);
     if (stall) { kind = 'keep'; why = 'תקוע כמה אימונים. קודם לשמור, ואז לשנות טווח חזרות'; }
-    else if ((w + st) / w > 1.08 || r < rg.lo) { r = Math.min(rg.hi, r + 2); why = 'קפיצת משקל גדולה, אז קודם עוד 2 חזרות'; }
-    else { w = w + (cut || (w + 2 * st) / w > 1.06 ? st : 2 * st); why = cut ? 'שלב עם ירידה במשקל: עלייה של קפיצה אחת' : 'עלייה של כ 3 עד 5 אחוז בכוח'; }
+    else if (r >= rg.hi) { w = nx; r = rg.lo; why = `הגעת לראש הטווח, אז המשקל הבא ב ${rg.lo} חזרות`; }
+    else if (nx / w > 1.08 || r < rg.lo) { r = Math.min(rg.hi, r + 2); why = 'קפיצת משקל גדולה, אז קודם עוד חזרות'; }
+    else { w = cut ? nx : nextUp(m, nx); if (w / Number(top.weight) > 1.08) w = nx; why = cut ? 'שלב עם ירידה במשקל: משקל אחד יותר' : 'עלייה של כ 3 עד 5 אחוז בכוח'; }
+    if (kind !== 'keep' && e1x({ weight: w, reps: r }) <= e1x(top) + 0.01) { w = nx; r = Math.max(rg.lo, Math.min(r, Number(top.reps))); }
     items.push({ t: 'm', id: m.id, area: m.area, sw: Number(top.weight), sr: Number(top.reps), tw: w, tr: r, kind, why });
   });
   /* סטים בשבוע לאזור, מול הטווח המקובל */
@@ -8030,7 +8055,7 @@ function goalsCalc() {
 function goalNow(g) {
   const t = today(), es = S.settings.rideEstSrc || {}, f1 = v => Math.round(v * 10) / 10;
   if (g.t === 'm') { const c = lastTop(g.id); if (!c) return { txt: '-', hit: false };
-    const hit = e1x(c) >= e1x({ weight: g.tw, reps: g.tr }) - 0.01; return { txt: setTxt(c.weight, c.reps), hit, d: c.weight > g.tw ? 0 : null }; }
+    const hit = e1x(c) >= e1x({ weight: g.tw, reps: g.tr }) - 0.01; return { txt: setTxt(c.weight, c.reps), hit, cw: Number(c.weight), cr: Number(c.reps), d: c.weight > g.tw ? 0 : null }; }
   if (g.t === 'a') { const fc = fracCounts(addDays(t, -6), t), v = Math.round(fc[g.area].d + fc[g.area].f); return { txt: String(v), hit: v >= g.lo && v <= g.hi }; }
   if (g.t === 's') { const pick = n => S.rides.filter(x => x.ride_date > addDays(t, -n) && x.ride_date <= t && x.avg_watts && es[x.ride_date] !== 'hr').map(x => Number(x.avg_watts)); let rw = pick(7); if (!rw.length) rw = pick(14);
     const v = rw.length ? Math.round(rw.reduce((a, b) => a + b, 0) / rw.length) : null; return { txt: v ? String(v) : '-', hit: v != null && v >= g.tv - 2 }; }
@@ -8052,24 +8077,31 @@ function goalsNote() {
 }
 function vCoachGoals() {
   let h = pageHead('היעדים שלי', { back: '#/coach', backLabel: 'המאמן', small: true });
-  const saved = S.settings.goals, G = saved || goalsCalc();
-  const left = Math.max(0, dayDiff(G.end, today()));
-  h += `<section class="card gl-top"><div class="gl-tt"><span class="grow"><b>${saved ? 'יעדים ל 4 שבועות' : 'הצעה ליעדים ל 4 שבועות'}</b><small>${saved ? `עד ${fmtDate(G.end)}, נשארו ${left} ימים` : `מ ${shortDate(G.at)} עד ${shortDate(G.end)}`}</small></span>${saved ? `<span class="gl-cnt"><b class="num">${G.items.filter(g => goalNow(g).hit).length}</b><small>מתוך ${G.items.length} הושגו</small></span>` : ''}</div>
-    <p>${G.cut ? 'המשקל שלך יורד, לכן היעדים בכוח צנועים: משקל אחד יותר בכל מכשיר שמתקדם, ושימור בשאר. המטרה: לרדת בשומן בלי לאבד שריר.' : 'היעדים בנויים להתקדמות של כ 3 עד 5 אחוז בכוח בחודש, ולנפח בתוך הטווח המקובל.'}</p>
-    ${saved ? `<button class="btn btn-ghost btn-block" data-a="goalsReset">${svg(I.swap, 18, 2.4)}<span>חישוב מחדש לפי הנתונים של היום</span></button>` : `<button class="btn btn-primary btn-block" data-a="goalsSave">${svg(I.check, 20, 2.8)}קביעת היעדים</button>`}</section>`;
+  const saved = S.settings.goals;
+  /* יעדים ישנים שנשמרו נמוכים מנקודת המוצא: מחשבים מחדש רק אותם */
+  if (saved) { const fresh = goalsCalc(); let ch = false;
+    saved.items = saved.items.map(g => { if (g.t !== 'm' || g.kind === 'keep' || e1x({ weight: g.tw, reps: g.tr }) > e1x({ weight: g.sw, reps: g.sr }) + 0.01) return g; const f = fresh.items.find(x => x.t === 'm' && x.id === g.id); ch = true; return f || g; });
+    if (ch) saveSettings(); }
+  const G = saved || goalsCalc(), left = Math.max(0, dayDiff(G.end, today())), ed = parseYmd(G.end), due = `${DAY_NAMES[ed.getDay()]}, ${ed.getDate()} ב${HE_MONTHS[ed.getMonth()]}`;
+  const hits = G.items.filter(g => goalNow(g).hit).length;
+  h += `<section class="card gl-top">
+    <div class="gl-due"><span class="gl-dl">${saved ? 'להשיג עד' : 'יעד מוצע עד'}</span><b>${due}</b><small>${saved ? `נשארו ${left} ימים · ${hits} מתוך ${G.items.length} הושגו` : '4 שבועות מהיום'}</small></div>
+    ${saved ? `<span class="gl-pb"><i style="width:${Math.round(hits / Math.max(1, G.items.length) * 100)}%"></i></span>` : ''}
+    <p>${G.cut ? 'המשקל שלך יורד, לכן היעדים בכוח צנועים: משקל אחד יותר בכל מכשיר שמתקדם, ושימור בשאר.' : 'כ 3 עד 5 אחוז יותר כוח בחודש, ונפח בתוך הטווח המקובל.'}</p>
+    ${saved ? `<button class="btn btn-ghost btn-block gl-btn" data-a="goalsReset">${svg(I.swap, 18, 2.4)}<span>חישוב מחדש</span></button>` : `<button class="btn btn-primary btn-block gl-btn" data-a="goalsSave">${svg(I.check, 20, 2.8)}<span>קביעת היעדים</span></button>`}</section>`;
   const st = k => k === 'up' ? 'שיפור' : k === 'down' ? 'הורדה' : 'שימור';
-  const row = (name, sub, now, to, g) => { const n = goalNow(g);
-    return `<div class="gt-r${n.hit ? ' hit' : ''}"><span class="gt-n">${name}<small>${sub}</small></span><span class="gt-v ltr num">${now}</span><span class="gt-t"><b class="ltr num">${to}</b>${n.hit ? `<i>${svg(I.check, 11, 3.4)}</i>` : ''}</span></div>`; };
-  const tbl = (title, unit, rows) => rows ? `<div class="section-title"><span>${title}</span>${unit ? `<small>${unit}</small>` : ''}</div><section class="card gt"><div class="gt-r gt-hd"><span></span><span>עכשיו</span><span>יעד</span></div>${rows}</section>` : '';
+  const row = (dot, name, sub, now, to, g) => { const n = goalNow(g);
+    return `<div class="gt-r${n.hit ? ' hit' : ''}"><span class="gt-n"><b>${dot ? `<i class="gt-dot" style="background:${dot}"></i>` : ''}${name}</b><small>${sub}</small></span><span class="gt-v ltr num">${now}</span><span class="gt-t">${n.hit ? svg(I.check, 13, 3.4) : ''}<b class="ltr num">${to}</b></span></div>`; };
+  const tbl = (title, rows) => rows ? `<div class="section-title"><span>${title}</span></div><section class="card gt"><div class="gt-r gt-hd"><span></span><span>עכשיו</span><span>יעד</span></div>${rows}</section>` : '';
   const M = G.items.filter(g => g.t === 'm' && machineById(g.id));
-  h += tbl('כוח לפי מכשיר', 'הסט הכבד: משקל × חזרות', M.map(g => row(`<span class="dot" style="background:${areaColor(g.area)}"></span>${esc(machineById(g.id).name)}`, g.kind === 'keep' ? 'שימור' : g.tw > g.sw ? `שיפור: +${fmtW(round2(g.tw - g.sw))} ק״ג` : `שיפור: +${g.tr - g.sr} חזרות`, goalNow(g).txt, setTxt(g.tw, g.tr), g)).join(''));
+  h += tbl('כוח, משקל × חזרות', M.map(g => row(areaColor(g.area), esc(machineById(g.id).name), (() => { const n = goalNow(g), bw = n.cw ?? g.sw, br = n.cr ?? g.sr; if (n.hit) return 'הושג'; if (g.kind === 'keep') return 'שימור'; return g.tw > bw ? `עוד ${fmtW(round2(g.tw - bw))} ק״ג${g.tr > br ? ` ו ${g.tr - br} חזרות` : ''}` : g.tr > br ? `עוד ${g.tr - br} ${g.tr - br === 1 ? 'חזרה' : 'חזרות'}` : 'שימור'; })(), goalNow(g).txt, setTxt(g.tw, g.tr), g)).join(''));
   const A = G.items.filter(g => g.t === 'a');
-  h += tbl('סטים בשבוע לאזור', 'עכשיו: 7 הימים האחרונים', A.map(g => row(`<span class="dot" style="background:${areaColor(g.area)}"></span>${areaName(g.area)}`, `${st(g.kind)}, מקובל ${g.lo} עד ${g.hi}`, goalNow(g).txt, g.tv, g)).join(''));
+  h += tbl('סטים בשבוע', A.map(g => row(areaColor(g.area), areaName(g.area), `${st(g.kind)} · מקובל ${g.lo}–${g.hi}`, goalNow(g).txt, g.tv, g)).join(''));
   const Sp = G.items.filter(g => g.t === 's' || g.t === 'sm');
-  h += tbl('ספינינג', '', Sp.map(g => g.t === 's' ? row('וואט ממוצע', 'עכשיו: ממוצע השבוע האחרון', goalNow(g).txt, g.tv, g) : row('דקות בשבוע', 'המלצה: 150 לפחות', goalNow(g).txt, g.tv, g)).join(''));
+  h += tbl('ספינינג', Sp.map(g => g.t === 's' ? row('', 'וואט ממוצע', 'ממוצע השבוע', goalNow(g).txt, g.tv, g) : row('', 'דקות בשבוע', '150 לפחות', goalNow(g).txt, g.tv, g)).join(''));
   const B = G.items.filter(g => g.t === 'w' || g.t === 'l');
-  h += tbl('גוף', 'ק״ג', B.map(g => g.t === 'w' ? row('משקל מגמה', g.tv < g.sv ? 'ירידה של כ 0.75% בשבוע' : 'שימור', goalNow(g).txt, fmtW(g.tv), g) : row('מסה רזה', 'שימור, לא לרדת', goalNow(g).txt, `${fmtW(g.tv)}+`, g)).join(''));
-  h += `<p class="sub sm rv-src">${svg(I.check, 12, 3)} מסמן יעד שהושג. החישוב נעשה באפליקציה ולא עולה כלום, והמאמן מקבל את היעדים בכל שאלה.</p>`;
+  h += tbl('גוף, ק״ג', B.map(g => g.t === 'w' ? row('', 'משקל', g.tv < g.sv ? 'ירידה' : 'שימור', goalNow(g).txt, fmtW(g.tv), g) : row('', 'מסה רזה', 'לשמור לפחות', goalNow(g).txt, fmtW(g.tv), g)).join(''));
+  h += `<p class="sub sm rv-src">עכשיו: הסט הכבד באימון האחרון, וסטים ודקות ב 7 הימים האחרונים. יעד צהוב מלא עם וי: הושג. החישוב באפליקציה ולא עולה כלום, והמאמן מקבל את היעדים בכל שאלה.</p>`;
   return h + nav('coach');
 }
 function vCoachReviewPrompt() {
