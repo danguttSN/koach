@@ -2905,7 +2905,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '9.8';
+const APP_VERSION = '9.9';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -8453,11 +8453,11 @@ document.addEventListener('submit', async e => {
 const isEditable = el => !!el && ((el.tagName === 'INPUT' && !el.readOnly && !['checkbox', 'radio', 'file', 'button', 'submit'].includes(el.type)) || el.tagName === 'TEXTAREA');
 /* 9.5: באייפון, אחרי מקלדת או מעבר מסך, הדפדפן משאיר לפעמים חלון קצר מדי, והתפריט התחתון נתקע באמצע המסך. מודדים את הגובה האמיתי ומזיזים את התפריט למטה */
 function fixVV() {
-  const ae = document.activeElement, kb = isEditable(ae);
-  let real = window.visualViewport ? visualViewport.height + visualViewport.offsetTop : innerHeight;
-  const sa = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (sa && !kb) real = Math.max(real, screen.height);
-  const d = kb ? 0 : Math.round(real - innerHeight);
+  /* 9.9: לא מנחשים לפי גובה המסך. זוכרים את הגובה הגדול ביותר שנמדד בלי מקלדת, לכל כיוון של הטלפון, ומשלימים רק פער מולו */
+  const kb = isEditable(document.activeElement), key = innerWidth > innerHeight ? 'l' : 'p', M = S.vvMax || (S.vvMax = {});
+  const real = Math.max(innerHeight, window.visualViewport ? Math.round(visualViewport.height + visualViewport.offsetTop) : 0);
+  if (!kb && !document.body.classList.contains('kb')) M[key] = Math.max(M[key] || 0, real);
+  const d = kb ? 0 : Math.round((M[key] || innerHeight) - innerHeight);
   document.documentElement.style.setProperty('--vvfix', (d > 24 && d < 600 ? d : 0) + 'px');
 }
 function settleViewport() {
