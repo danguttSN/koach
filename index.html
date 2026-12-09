@@ -3023,6 +3023,25 @@ html[data-vt=tab]::view-transition-new(root){animation:vtFadeI .2s ease-out both
 .ab-logo{transition:opacity .2s,transform .2s}
 body.past-title .ab-ttl{opacity:1;transform:none}
 body.past-title .ab-logo{opacity:0;transform:translateY(-6px);pointer-events:none}
+
+/* 10.3 */
+.rt-ph{background:#fff}
+.rt-ph img{mix-blend-mode:normal;display:block}
+.rt-c.idle .rt-ph{filter:none;opacity:.7}
+.tc-h{flex-wrap:wrap;row-gap:8px}
+.tc-k{font-size:clamp(13px,3.8vw,14px)}
+.dta .dn{width:min(112px,100%)!important;height:auto!important;aspect-ratio:1/1;margin:2px auto}
+.dta .dn svg{width:100%;height:100%;display:block}
+.dta .dn-in b{font-size:clamp(22px,8vw,30px)}
+.dn-in small{white-space:nowrap;font-size:11px;max-width:72%;overflow:hidden;text-overflow:ellipsis}
+.wc-r{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"l v" "b b";row-gap:4px;column-gap:6px}
+.wc-l{grid-area:l;overflow:hidden;text-overflow:ellipsis}
+.wc-r b{grid-area:v}
+.wc-b{grid-area:b;width:100%}
+.dta .wc{height:auto!important;display:flex!important;flex-direction:column;border-radius:0;font:inherit;place-items:stretch}
+.dta .wc-k{flex-wrap:wrap;margin-top:2px}
+.lg-p i{flex:none}
+.lg-ps .lg-p{padding:0 6px;gap:4px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3079,7 +3098,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '10.2';
+const APP_VERSION = '10.3';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -3329,9 +3348,9 @@ const areaRest = a => S.settings.restByArea?.[a] || S.settings.rest;
 const restFor = m => (m && (S.settings.machineRest?.[m.id] || S.settings.restByArea?.[m.area] || kindRest(m))) || S.settings.rest;
 const setupOf = m => (m && S.settings.machineSetup?.[m.id]) || '';
 function photoUrl(m) { return m && m.photo_path ? S.photoUrls[m.photo_path]?.url || null : null; }
-function photoHtml(m, size = 22) {
+function photoHtml(m, size = 22, eager) {
   const u = photoUrl(m);
-  return u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : svg(I.image, size, 1.7);
+  return u ? `<img src="${esc(u)}" alt=""${eager ? '' : ' loading="lazy"'} decoding="async" data-pp="${esc(m.photo_path)}" onerror="photoErr(this)">` : svg(I.image, size, 1.7);
 }
 
 /* ---------- persistence: cache, queue ---------- */
@@ -3505,6 +3524,13 @@ async function fetchAll() {
     if (navigator.onLine) toast(e.code === '42501' ? 'אין הרשאה לטבלאות. צריך להריץ שוב את קובץ ה SQL' : 'טעינת הנתונים מהשרת נכשלה', 5000);
     if (!S.loaded) { S.loaded = true; render(); }
   }
+}
+/* 10.3: קישור תמונה שפג או נשבר: מוחקים אותו ומבקשים קישור חדש, פעם בחצי דקה לכל היותר */
+let photoRetryAt = 0;
+function photoErr(img) {
+  const p = img.dataset.pp; if (p && S.photoUrls[p]) { delete S.photoUrls[p]; saveCache(); }
+  img.style.display = 'none';
+  if (Date.now() - photoRetryAt > 30000 && navigator.onLine) { photoRetryAt = Date.now(); setTimeout(refreshPhotos, 300); }
 }
 async function refreshPhotos() {
   const now = Date.now();
@@ -5792,7 +5818,7 @@ function rotStrip(m, t) {
     const mm = machineById(x), n = cnt[x] || 0, pl = plannedOf(mm), done = n >= pl, on = x === m.id, run = T && T.mid === x && T.end > Date.now();
     const ready = !done && !on && !run && S.restDone && S.restDone.mid === x && Date.now() - S.restDone.at < 180000, idle = !n && !on;
     return `<a class="rt-c${on ? ' on' : ''}${done ? ' done' : ''}${ready ? ' ready' : ''}${run ? ' run' : ''}${idle ? ' idle' : ''}" href="#/m/${x}" ${on ? 'aria-current="page"' : ''} aria-label="${esc(mm.name)}, ${n} מתוך ${pl}, מנוחה ${fmtDur(restFor(mm))}${run ? ', במנוחה' : ready ? ', המנוחה נגמרה' : ''}">
-      <span class="rt-ph">${photoHtml(mm, 18)}</span><span class="rt-b"><span class="rt-n">${esc(mm.name)}</span><span class="rt-s">${done ? svg(I.check, 13, 3.4) : `<span class="ltr num">${n}/${pl}</span>`}${run ? `<span class="rt-t num ltr" id="rtT">${fmtDur(Math.ceil((T.end - Date.now()) / 1000))}</span>` : ready ? '<b>מוכן</b>' : `<span class="rt-r">${svg(I.timer, 11, 2.6)}<span class="ltr num">${fmtDur(restFor(mm))}</span></span>`}</span></span></a>`;
+      <span class="rt-ph">${photoHtml(mm, 18, true)}</span><span class="rt-b"><span class="rt-n">${esc(mm.name)}</span><span class="rt-s">${done ? svg(I.check, 13, 3.4) : `<span class="ltr num">${n}/${pl}</span>`}${run ? `<span class="rt-t num ltr" id="rtT">${fmtDur(Math.ceil((T.end - Date.now()) / 1000))}</span>` : ready ? '<b>מוכן</b>' : `<span class="rt-r">${svg(I.timer, 11, 2.6)}<span class="ltr num">${fmtDur(restFor(mm))}</span></span>`}</span></span></a>`;
   }).join('');
   return `<nav class="rt" aria-label="מכשירי האימון של היום">${chips}<button type="button" class="rt-add" data-a="rotAdd" aria-label="מכשיר מאזור אחר">${svg(I.plus, 18, 2.8)}<span>מאזור אחר</span></button></nav>`;
 }
@@ -8727,12 +8753,12 @@ document.addEventListener('submit', async e => {
 const isEditable = el => !!el && ((el.tagName === 'INPUT' && !el.readOnly && !['checkbox', 'radio', 'file', 'button', 'submit'].includes(el.type)) || el.tagName === 'TEXTAREA');
 /* 9.5: באייפון, אחרי מקלדת או מעבר מסך, הדפדפן משאיר לפעמים חלון קצר מדי, והתפריט התחתון נתקע באמצע המסך. מודדים את הגובה האמיתי ומזיזים את התפריט למטה */
 function fixVV() {
-  /* 9.9: לא מנחשים לפי גובה המסך. זוכרים את הגובה הגדול ביותר שנמדד בלי מקלדת, לכל כיוון של הטלפון, ומשלימים רק פער מולו */
-  const kb = isEditable(document.activeElement), key = innerWidth > innerHeight ? 'l' : 'p', M = S.vvMax || (S.vvMax = {});
-  const real = Math.max(innerHeight, window.visualViewport ? Math.round(visualViewport.height + visualViewport.offsetTop) : 0);
-  if (!kb && !document.body.classList.contains('kb')) M[key] = Math.max(M[key] || 0, real);
+  /* 10.3: רק גובה החלון עצמו. בגלילת קפיץ באייפון הגובה הנראה קופץ זמנית למעלה, ובגרסה הקודמת זה נזכר בטעות והוריד את התפריט מתחת למסך */
+  const kb = isEditable(document.activeElement) || document.body.classList.contains('kb'), key = innerWidth > innerHeight ? 'l' : 'p', M = S.vvMax || (S.vvMax = {});
+  const vvh = window.visualViewport ? visualViewport.height : innerHeight;
+  if (!kb && Math.abs(vvh - innerHeight) < 4) M[key] = Math.max(M[key] || 0, innerHeight);
   const d = kb ? 0 : Math.round((M[key] || innerHeight) - innerHeight);
-  document.documentElement.style.setProperty('--vvfix', (d > 24 && d < 600 ? d : 0) + 'px');
+  document.documentElement.style.setProperty('--vvfix', (d > 40 && d < 500 ? d : 0) + 'px');
 }
 function settleViewport() {
   fixVV();
