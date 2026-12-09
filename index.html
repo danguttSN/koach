@@ -3024,6 +3024,60 @@ html[data-vt=tab]::view-transition-new(root){animation:vtFadeI .2s ease-out both
 body.past-title .ab-ttl{opacity:1;transform:none}
 body.past-title .ab-logo{opacity:0;transform:translateY(-6px);pointer-events:none}
 
+/* 10.5: זוגות */
+.pr-info{display:flex;align-items:center;gap:8px;margin:4px 4px 10px;font-size:13px;font-weight:700;color:var(--muted)}
+.pr-info svg{color:var(--accent);flex:none}
+.prl{display:flex;flex-direction:column;gap:10px}
+.pr{background:var(--surface);border-radius:20px;padding:10px 10px 12px;border:1.5px solid transparent}
+.pr.cur{border-color:var(--accent);background:linear-gradient(180deg,rgba(252,193,0,.09),rgba(252,193,0,.02))}
+.pr.dn{opacity:.6;padding:10px}
+.pr-h{display:flex;align-items:center;gap:8px;padding:0 4px 8px}
+.pr-h b{font-size:14px;font-weight:800;color:var(--muted)}
+.pr.cur .pr-h b{color:var(--text)}
+.pr-h i{font-style:normal;font-size:11.5px;font-weight:800;color:#1a1a1a;background:var(--accent);padding:2px 8px;border-radius:99px}
+.pr-ch{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;padding:4px 2px}
+.pr-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pr-m{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;border-radius:15px;background:var(--surface2);color:var(--text);text-decoration:none;border:1.5px solid transparent;font:inherit;text-align:start}
+.pr-m.go{border-color:rgba(252,193,0,.5)}
+.pr-m.done{opacity:.55}
+.pr-ph{width:100%;aspect-ratio:2/1;border-radius:11px;background:#fff;overflow:hidden;display:grid;place-items:center;color:#6b6b73}
+.pr-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pr-b{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pr-n{font-size:14.5px;font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.pr-s{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+.pr-s i{width:8px;height:8px;border-radius:50%;flex:none}
+.pr-s b{margin-inline-start:auto;font-size:13px;font-weight:800;color:var(--text);display:inline-flex}
+.pr-m.done .pr-s b{color:var(--accent)}
+.pr-add{align-items:center;justify-content:center;border:1.5px dashed rgba(252,193,0,.45);background:none;color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;min-height:120px}
+.rt-pg{display:flex;gap:4px;flex-shrink:0;padding:3px;border-radius:19px;background:rgba(255,255,255,.035)}
+.rt-pg.on{background:rgba(252,193,0,.08)}
+.rt-pg .rt-c{min-width:136px}
+.prb{display:flex;align-items:stretch;gap:6px;margin:0 0 12px}
+.prb-a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:16px;background:var(--surface);color:var(--text);text-decoration:none;border:1.5px solid transparent}
+.prb.hot .prb-a{border-color:var(--accent);background:rgba(252,193,0,.1)}
+.prb.dn .prb-a{opacity:.6}
+.prb-ph{width:40px;height:40px;border-radius:11px;background:#fff;overflow:hidden;display:grid;place-items:center;color:#6b6b73;flex:none}
+.prb-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.prb-a .grow{display:flex;flex-direction:column;min-width:0}
+.prb-a small{font-size:11.5px;font-weight:700;color:var(--muted)}
+.prb.hot .prb-a small{color:var(--accent)}
+.prb-a b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prb-n{font-size:14px;font-weight:800;color:var(--muted);display:inline-flex}
+.prb-go{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#1a1a1a;flex:none}
+.prb-ch{flex:none;width:46px;border:0;border-radius:16px;background:var(--surface);color:var(--accent);display:grid;place-items:center;cursor:pointer}
+.prb-e{width:100%;align-items:center;gap:8px;padding:12px 14px;border:1.5px dashed rgba(252,193,0,.45);border-radius:16px;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-align:start}
+.rs-m.on{border-color:var(--accent)}
+.pr-few{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:16px;background:var(--surface);color:var(--text);text-decoration:none;border:1.5px solid rgba(252,193,0,.35)}
+.pr-few>svg{color:var(--accent);flex:none}
+.pr-few .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pr-few b{font-size:14px;font-weight:800}
+.pr-few small{font-size:12px;font-weight:600;color:var(--muted);line-height:1.35}
+.pr-fa{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:13px;font-weight:800;color:var(--accent)}
+.lg-post:has(.lg-pgo){flex-wrap:wrap;row-gap:8px}
+.lg-pgo{flex:1 1 100%;order:3;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px;border-radius:11px;background:var(--accent);color:#1a1a1a;font-size:13px;font-weight:800;text-decoration:none}
+.lg-pgo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prs-l{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.prs-l .rs-m{width:100%}
 /* 10.4 */
 .prg-nw{font-size:12px;font-weight:700;color:var(--faint);margin:6px 0 2px}
 .prg-sp{min-width:0}.prg-sp .prg-big{min-width:0}
@@ -3124,7 +3178,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '10.4';
+const APP_VERSION = '10.7';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -3312,7 +3366,7 @@ function mergeSettings(d) {
     minSets: { ...DEFAULT_SETTINGS.minSets, ...(d.minSets || {}) },
     split: { ...DEFAULT_SETTINGS.split, ...(d.split || {}) },
     restByArea: { ...(d.restByArea || {}) }, machineRest: { ...(d.machineRest || {}) }, machineSetup: { ...(d.machineSetup || {}) }, machineLink: { ...(d.machineLink || {}) }, machineReps: { ...(d.machineReps || {}) }, bikeTypes: Array.isArray(d.bikeTypes) && d.bikeTypes.length ? [...d.bikeTypes] : ['ספינינג'], wtypes: JSON.parse(JSON.stringify(d.wtypes || {})),
-    machineKind: { ...(d.machineKind || {}) }, machineHow: { ...(d.machineHow || {}) }, body: { ...(d.body || {}) }, bodyLog: Array.isArray(d.bodyLog) ? d.bodyLog.map(x => ({ ...x })) : [], coach: { ...COACH_DEF, ...(d.coach || {}), spin: { ...COACH_DEF.spin, ...((d.coach && d.coach.spin) || {}) } } };
+    machineKind: { ...(d.machineKind || {}) }, pairs: { ...(d.pairs || {}) }, machineHow: { ...(d.machineHow || {}) }, body: { ...(d.body || {}) }, bodyLog: Array.isArray(d.bodyLog) ? d.bodyLog.map(x => ({ ...x })) : [], coach: { ...COACH_DEF, ...(d.coach || {}), spin: { ...COACH_DEF.spin, ...((d.coach && d.coach.spin) || {}) } } };
 }
 const normSet = s => ({ ...s, weight: Number(s.weight) || 0, reps: Number(s.reps) || 0 });
 const normMachine = m => ({ ...m, min_weight: Number(m.min_weight) || 0, weight_step: Number(m.weight_step) || 5, default_sets: Number(m.default_sets) || 3 });
@@ -5435,11 +5489,146 @@ function saveBusy() { try { localStorage.setItem(BK, JSON.stringify(S.busy)); } 
 function wfArea(tpl, counts) {
   const t = today(), areas = TEMPLATES[tpl];
   if (S.wf && S.wf.date === t && (S.wf.area === 'all' || AREA[S.wf.area])) return S.wf.area;
+  if (pairOn()) return 'all';
   const ts = sortSets(setsOn(t)), lm = ts.length ? machineById(ts[ts.length - 1].machine_id) : null;
   if (lm && areas.includes(lm.area) && counts[lm.area] < S.settings.minSets[lm.area]) return lm.area;
   return areas.find(a => counts[a] < S.settings.minSets[a]) || 'all';
 }
 /* בתוך אזור: מכשירים שהתחלת, אחר כך שלא נגעת בהם, אחר כך תפוסים, ובסוף מה שהושלם */
+/* ===================== 10.5: אימון בזוגות =====================
+   שני מכשירים מאזורים שלא מתחרים: סט באחד, ובמנוחה סט בשני. הזוג הבא לא חוזר על אותו אזור.
+   אף פעם לא שני מכשירים מאותו אזור בזוג. בן הזוג המועדף הוא מכשיר בטן, ואם אין, מכשיר מאזור אחר באימון.
+   כדי שהאזורים יתחלפו, בכל אזור באימון לפחות 3 מכשירים */
+const pairOn = () => S.settings.pairMode !== false;
+/* 10.7: כל שני אזורים שונים מתאימים לזוג, כולל גב עם יד קדמית. רק אותו אזור אסור */
+const PAIR_BAD = new Set(), PAIR_MEH = new Set();
+const pairCost = (a, b) => { if (a === b) return 3; const k = [a, b].sort().join('|'); return PAIR_BAD.has(k) ? 2 : PAIR_MEH.has(k) ? 1 : 0; };
+const PAIR_NOTE = 'שיטת האימון של המתאמן: תמיד בזוגות. כל זוג הוא שני מכשירים משני אזורים שונים, אף פעם לא מאותו אזור (למשל גב עם בטן, חזה עם בטן או כתפיים). סט באחד ובזמן המנוחה סט בשני. הזוג הבא לא חוזר על אותו אזור (אחרי פולי לא חתירה, אלא יד קדמית), ובטן משולבת לאורך כל האימון. גב עם יד קדמית בזוג זה בסדר. ברגליים כל זוג עובד על חלק אחר ברגל. כדי שזה יעבוד צריך לפחות 3 מכשירים לכל אזור באימון. כשאתה בונה יום, סדר אותו כרשימת זוגות לפי הכללים האלה, וחשב זמן לפי זה: זוג חוסך כמעט חצי מזמן המנוחה.';
+function setCnt(t) { const c = {}; setsOn(t).forEach(x => { c[x.machine_id] = (c[x.machine_id] || 0) + 1; }); return c; }
+/* המכשירים של היום: לפי סדר התוכנית, עד שמגיעים למינימום הסטים של האזור, ועוד כל מכשיר שכבר עבדת עליו */
+function dayPool(t) {
+  const tpl = templateFor(t) || dayTpl(t), tA = tpl && TEMPLATES[tpl] ? TEMPLATES[tpl] : [], cnt = setCnt(t), out = [];
+  tA.forEach(a => {
+    const l = coachSort(sortMachines(S.machines.filter(m => !m.archived && m.area === a))), inPl = l.filter(m => !cpOff(m)), base = inPl.length ? inPl : l;
+    const mn = S.settings.minSets[a] || 0, need = pairOn() && a !== 'abs' ? 3 : 0; let sum = 0, k = 0;
+    base.forEach(m => { if (cnt[m.id] || sum < mn || k < need) { out.push(m); sum += Math.max(cnt[m.id] || 0, plannedOf(m)); k++; } });
+    l.filter(m => !base.includes(m) && cnt[m.id]).forEach(m => out.push(m));
+  });
+  return out;
+}
+/* 10.6: חיפוש הסידור הטוב ביותר. עונש גבוה על אזור שחוזר בזוג הבא, בינוני על מכשיר בלי בן זוג,
+   נמוך על שריר עוזר משותף ועל תרגיל בטן נוסף מעבר לתוכנית. אף פעם לא שני מכשירים מאותו אזור בזוג */
+/* זוג שכבר התחלת נשאר במקום שלו עד סוף היום, גם אם הסידור של השאר משתנה */
+const PRK = 'koach-pairs-v1';
+function pairLock(t) {
+  if (!S.pairLock || S.pairLock.date !== t) { let r = null; try { r = JSON.parse(localStorage.getItem(PRK) || 'null'); } catch (e) {} S.pairLock = r && r.date === t && Array.isArray(r.l) ? r : { date: t, l: [] }; }
+  return S.pairLock;
+}
+function pairLockSave() { try { localStorage.setItem(PRK, JSON.stringify(S.pairLock)); } catch (e) {} }
+function dayPairs(t = today()) {
+  const L = pairLock(t), cnt = setCnt(t), keep = [], kept = new Set();
+  L.l.forEach(([x, y]) => { const a = machineById(x), b = y ? machineById(y) : null; if (a && (cnt[x] || (y && cnt[y])) && !kept.has(x) && !(y && kept.has(y))) { keep.push({ a, b, fix: false }); kept.add(x); if (y) kept.add(y); } });
+  const lp = keep[keep.length - 1], rest = pairSearch(t, kept, lp ? [lp.a.area, lp.b && lp.b.area].filter(z => z && z !== 'abs') : []);
+  const out = [...keep, ...rest], sig = out.map(p => [p.a.id, p.b ? p.b.id : null]);
+  if (JSON.stringify(sig) !== JSON.stringify(L.l)) { L.l = sig; pairLockSave(); }
+  return out;
+}
+function pairSearch(t, kept, prev0) {
+  const pool = dayPool(t).filter(m => !kept.has(m.id)), P = S.settings.pairs || {};
+  const absPl = pool.filter(m => m.area === 'abs'), abs = [...absPl, ...coachSort(sortMachines(S.machines.filter(m => !m.archived && m.area === 'abs' && !pool.includes(m) && !kept.has(m.id))))];
+  const Q = {}; pool.filter(m => m.area !== 'abs').forEach(m => (Q[m.area] = Q[m.area] || []).push(m));
+  const areas = Object.keys(Q), nMain = areas.reduce((x, k) => x + Q[k].length, 0);
+  const prefOf = m => { const v = P[m.id]; if (!v || v === '-') return v || null; const x = machineById(v); return x && !x.archived && x.area !== m.area ? x : null; };
+  const reservedAbs = new Set(pool.filter(m => m.area !== 'abs').map(m => prefOf(m)).filter(x => x && x !== '-' && x.area === 'abs').map(x => x.id));
+  let beam = [{ used: new Set(), pairs: [], prev: prev0 || [], sc: 0 }];
+  for (let step = 0; step < nMain; step++) {
+    const nx = [];
+    for (const st of beam) {
+      const nextIn = k => Q[k].find(m => !st.used.has(m.id));
+      const ks = areas.filter(k => nextIn(k)); if (!ks.length) { nx.push(st); continue; }
+      for (const k of ks) {
+        const a = nextIn(k), rep = st.prev.includes(k) ? 6 : 0, pr = prefOf(a), opts = [];
+        if (pr === '-') opts.push({ b: null, c: 0 });
+        else if (pr && !st.used.has(pr.id) && !kept.has(pr.id)) opts.push({ b: pr, c: 0 });
+        else {
+          const ab = abs.find(x => !st.used.has(x.id) && !reservedAbs.has(x.id));
+          if (ab) opts.push({ b: ab, c: absPl.includes(ab) ? 0 : 0.6 });
+          ks.filter(j => j !== k).forEach(j => { const x = Q[j].find(m => !st.used.has(m.id) && m.id !== a.id && !prefOf(m)); if (x) opts.push({ b: x, c: 0.3 + (st.prev.includes(j) ? 6 : 0) }); });
+          opts.push({ b: null, c: 9 });
+        }
+        for (const o of opts) {
+          const used = new Set(st.used); used.add(a.id); if (o.b) used.add(o.b.id);
+          nx.push({ used, pairs: [...st.pairs, { a, b: o.b, fix: !!(pr && pr !== '-') }], prev: [a.area, o.b && o.b.area].filter(x => x && x !== 'abs'), sc: st.sc + rep + o.c + step * 0.001 });
+        }
+      }
+    }
+    nx.sort((x, y) => x.sc - y.sc);
+    /* בלי כפילויות: אותם מכשירים שנוצלו ואותו אזור אחרון */
+    const seen = new Set(); beam = [];
+    for (const st of nx) { const key = [...st.used].sort().join(',') + '|' + st.prev.join(','); if (seen.has(key)) continue; seen.add(key); beam.push(st); if (beam.length >= 120) break; }
+    if (beam.every(st => areas.every(k => !Q[k].some(m => !st.used.has(m.id))))) break;
+  }
+  const best = beam[0] || { used: new Set(), pairs: [] }, out = best.pairs.slice();
+  absPl.filter(x => !best.used.has(x.id)).forEach(x => out.push({ a: x, b: null }));
+  return out;
+}
+/* כמה תרגילי בטן חסרים כדי שלכל מכשיר יהיה בן זוג בלי שאזור יחזור */
+function pairGaps(ps) {
+  let single = 0, rep = 0;
+  ps.forEach((p, i) => { if (!p.b && p.a.area !== 'abs') single++; if (i) { const pa = [ps[i - 1].a.area, ps[i - 1].b && ps[i - 1].b.area].filter(x => x && x !== 'abs'); if ([p.a.area, p.b && p.b.area].some(x => x && x !== 'abs' && pa.includes(x))) rep++; } });
+  return { single, rep };
+}
+const pmDone = (m, cnt) => !m || (cnt[m.id] || 0) >= plannedOf(m);
+const pairDone = (p, cnt) => pmDone(p.a, cnt) && pmDone(p.b, cnt);
+const pairOf = (id, ps) => (ps || dayPairs()).find(p => p.a.id === id || (p.b && p.b.id === id)) || null;
+/* מסך האימון: רשימת זוגות. הזוג הנוכחי מודגש, מה שבוצע מתקפל */
+function pairsBlock(t) {
+  const ps = dayPairs(t), cnt = setCnt(t);
+  if (!ps.length) return '<div class="empty">אין מכשירים באימון של היום</div>';
+  const cur = ps.findIndex(p => !pairDone(p, cnt)), todo = ps.map((p, i) => ({ p, i })).filter(x => !pairDone(x.p, cnt)), done = ps.filter(p => pairDone(p, cnt));
+  const pm = m => { const n = cnt[m.id] || 0, pl = plannedOf(m), dn = n >= pl;
+    return `<a class="pr-m${dn ? ' done' : ''}${n && !dn ? ' go' : ''}" href="#/m/${m.id}"><span class="pr-ph">${photoHtml(m, 22, true)}</span><span class="pr-b"><span class="pr-n">${esc(m.name)}</span><span class="pr-s"><i style="background:${areaColor(m.area)}"></i>${areaName(m.area)}<b class="ltr num">${dn ? svg(I.check, 12, 3.4) : `${n}/${pl}`}</b></span></span></a>`; };
+  let h = `<div class="pr-info">${svg(I.swap, 16, 2.4)}<span>כל זוג משני אזורים שונים: סט באחד, ובמנוחה סט בשני. הזוג הבא באזור אחר.</span></div>`;
+  /* פחות מ־3 מכשירים באזור: אי אפשר להחליף אזור בכל זוג */
+  const tpl = templateFor(t) || dayTpl(t), few = (tpl && TEMPLATES[tpl] ? TEMPLATES[tpl] : []).filter(a => a !== 'abs').map(a => ({ a, n: S.machines.filter(m => !m.archived && m.area === a).length })).filter(x => x.n < 3);
+  if (few.length) h += few.map(x => `<a class="pr-few" href="#/edit/new/${x.a}">${svg(I.info, 18, 2.4)}<span class="grow"><b>ב${areaName(x.a)} ${x.n === 1 ? 'יש רק מכשיר אחד' : x.n ? `יש רק ${x.n} מכשירים` : 'אין מכשירים'}</b><small>צריך לפחות 3, כדי שלא יהיו שני מכשירים מאותו אזור ברצף</small></span><span class="pr-fa">${svg(I.plus, 16, 2.8)}הוספה</span></a>`).join('');
+  { const g = pairGaps(ps), oneArea = new Set(ps.flatMap(p => [p.a.area, p.b && p.b.area]).filter(x => x && x !== 'abs')).size < 2;
+    if (!oneArea && g.single) h += `<a class="pr-few" href="#/edit/new/abs">${svg(I.info, 18, 2.4)}<span class="grow"><b>${g.single ? (g.single === 1 ? 'מכשיר אחד בלי בן זוג' : `<span class="num">${g.single}</span> מכשירים בלי בן זוג`) : 'אזור חוזר בזוג הבא'}</b><small>חסרים תרגילי בטן כדי לזווג את כולם</small></span><span class="pr-fa">${svg(I.plus, 16, 2.8)}בטן</span></a>`; }
+  h += '<div class="prl">';
+  h += todo.map(({ p, i }) => `<section class="pr${i === cur ? ' cur' : ''}" aria-label="זוג ${i + 1}"><div class="pr-h"><b>זוג <span class="num">${i + 1}</span></b>${i === cur ? '<i>עכשיו</i>' : ''}<span class="grow"></span><button type="button" class="pr-ch" data-a="pairPick" data-id="${p.a.id}">${svg(I.swap, 14, 2.6)}<span>${p.b ? 'שינוי בן זוג' : 'הוספת בן זוג'}</span></button></div>
+    <div class="pr-g">${pm(p.a)}${p.b ? pm(p.b) : `<button type="button" class="pr-m pr-add" data-a="pairPick" data-id="${p.a.id}">${svg(I.plus, 18, 2.6)}<span>מכשיר לזוג</span></button>`}</div></section>`).join('');
+  h += '</div>';
+  if (done.length) {
+    const open = !!S.doneOpen;
+    h += `<button type="button" class="xdone" data-a="toggleDone" aria-expanded="${open}"><span class="ck">${svg(I.check, 18, 3.2)}</span><span class="grow"><span class="t">${done.length === 1 ? 'בוצע זוג אחד' : `בוצעו ${done.length} זוגות`}</span><span class="s">${done.map(p => [p.a, p.b].filter(Boolean).map(m => esc(m.name)).join(' + ')).join(', ')}</span></span><span class="chv">${svg(I.down, 22, 2.4)}</span></button>`;
+    if (open) h += `<div class="prl" style="margin-top:8px">${done.map(p => `<section class="pr dn"><div class="pr-g">${pm(p.a)}${p.b ? pm(p.b) : ''}</div></section>`).join('')}</div>`;
+  }
+  return h;
+}
+/* בחירת בן זוג: קודם מכשירים שלא עובדים על אותו שריר */
+function pairSheet(aid) {
+  const a = machineById(aid); if (!a) return '';
+  const t = today(), tpl = templateFor(t) || dayTpl(t), tA = tpl && TEMPLATES[tpl] ? TEMPLATES[tpl] : [], ps = dayPairs(t), cur = pairOf(aid, ps), cnt = setCnt(t);
+  const all = S.machines.filter(m => !m.archived && m.id !== aid), sc = m => (tA.includes(m.area) ? 0 : 10) + pairCost(a.area, m.area) * 2 + (m.area === 'abs' ? -1 : 0);
+  const good = all.filter(m => pairCost(a.area, m.area) === 0).sort((x, y) => sc(x) - sc(y) || x.sort_order - y.sort_order), bad = all.filter(m => pairCost(a.area, m.area) === 1 || pairCost(a.area, m.area) === 2).sort((x, y) => sc(x) - sc(y));
+  const row = m => { const n = cnt[m.id] || 0, other = pairOf(m.id, ps), on = cur && cur.b && cur.b.id === m.id;
+    return `<button type="button" class="rs-m${on ? ' on' : ''}" data-a="pairSet" data-a2="${aid}" data-id="${m.id}"><span class="thumb">${photoHtml(m)}</span><span class="grow"><b>${esc(m.name)}</b><small>${areaName(m.area)}${n ? `, <span class="ltr num">${n}/${plannedOf(m)}</span> היום` : ''}${other && other !== cur ? `, בזוג ${ps.indexOf(other) + 1}` : ''}</small></span>${on ? svg(I.check, 20, 3) : svg(I.plus, 20, 2.6)}</button>`; };
+  return `<h2>בן זוג ל${esc(a.name)}</h2><div class="sub" style="margin:-8px 0 14px">רק מאזור אחר. הבחירה נשמרת, ובאימונים הבאים ${esc(a.name)} יבוא עם אותו מכשיר.</div>
+    <div class="rs-h">מאזור אחר</div><div class="prs-l">${good.map(row).join('')}</div>
+    ${bad.length ? `<div class="rs-h">אזור אחר, אבל עם שריר עוזר משותף</div><div class="prs-l">${bad.map(row).join('')}</div>` : ''}
+    <button class="btn btn-gray btn-block" style="margin-top:14px" data-a="pairSet" data-a2="${aid}" data-id="-">בלי בן זוג</button>
+    ${S.settings.pairs && S.settings.pairs[aid] ? `<button class="btn btn-ghost btn-block" data-a="pairSet" data-a2="${aid}" data-id="">חזרה לבחירה האוטומטית</button>` : ''}
+    <button class="btn btn-ghost btn-block" data-a="closeModal">סגירה</button>`;
+}
+/* במסך המכשיר: בן הזוג, למעבר בנגיעה בזמן המנוחה */
+function pairBar(m, t) {
+  if (!pairOn()) return '';
+  const ps = dayPairs(t), p = pairOf(m.id, ps); if (!p) return '';
+  const o = p.a.id === m.id ? p.b : p.a, cnt = setCnt(t), aid = p.a.id;
+  if (!o) return `<button type="button" class="prb prb-e" data-a="pairPick" data-id="${aid}">${svg(I.plus, 18, 2.6)}<span class="grow">מכשיר לזוג, לסט בזמן המנוחה</span></button>`;
+  const n = cnt[o.id] || 0, pl = plannedOf(o), dn = n >= pl, mine = cnt[m.id] || 0;
+  return `<div class="prb${mine && !dn ? ' hot' : ''}${dn ? ' dn' : ''}"><a class="prb-a" href="#/m/${o.id}"><span class="prb-ph">${photoHtml(o, 18, true)}</span><span class="grow"><small>${dn ? 'בן הזוג בוצע' : mine ? 'עכשיו במנוחה' : 'בן הזוג'}</small><b>${esc(o.name)}</b></span><span class="prb-n ltr num">${dn ? svg(I.check, 14, 3.4) : `${n}/${pl}`}</span>${dn ? '' : `<span class="prb-go">${svg(I.fwd, 18, 2.6)}</span>`}</a><button type="button" class="prb-ch" data-a="pairPick" data-id="${aid}" aria-label="שינוי בן זוג">${svg(I.swap, 16, 2.6)}</button></div>`;
+}
 function workoutOrder(list, t) {
   const cnt = {}; setsOn(t).forEach(s => { cnt[s.machine_id] = (cnt[s.machine_id] || 0) + 1; });
   const busy = busyIds();
@@ -5612,7 +5801,7 @@ function vWorkout(arg) {
   const segT = (k, label, c, mn, href, pc) => { const met = pc != null ? pc >= mn : c >= mn, on = k === sel;
     return `<a role="tab" href="${href}" class="${on ? 'on' : ''}${met ? ' met' : ''}" aria-selected="${on}" aria-label="${label}, ${c} מתוך ${mn}${met ? ', הושלם' : ''}"><span class="sg-r"><span class="n">${label}</span>${met ? `<span class="ok">${svg(I.check, 13, 3.6)}</span>` : `<span class="c ltr num">${c}/${mn}</span>`}</span><span class="pt"><i class="p" style="width:${Math.min(100, Math.round((pc != null ? pc : c) / (mn || 1) * 100))}%"></i></span></a>`; };
   const totC = areas.reduce((x, a) => x + Math.min(counts[a], mins[a]), 0), totM = areas.reduce((x, a) => x + mins[a], 0), totAll = sets.length;
-  const segs = [segT('all', 'הכל', totAll, totM, `#/workout/${sel === 'all' ? 'auto' : 'all'}`, rem ? Math.min(totC, totM - 1) : totM), ...segAreas.map(k => segT(k, areaName(k), counts[k], mins[k] || 1, `#/workout/${k}`))];
+  const segs = [segT('all', pairOn() ? 'זוגות' : 'הכל', totAll, totM, `#/workout/${sel === 'all' ? 'auto' : 'all'}`, rem ? Math.min(totC, totM - 1) : totM), ...segAreas.map(k => segT(k, areaName(k), counts[k], mins[k] || 1, `#/workout/${k}`))];
   h += `<div class="wseg wseg2" role="tablist" aria-label="בחירת אזור" aria-description="${rem ? `נשארו ${rem} סטים` : 'כל האזורים הגיעו ליעד'}" style="grid-template-columns:${segs.length > 4 ? `repeat(${segs.length},minmax(86px,1fr))` : `repeat(${segs.length},minmax(0,1fr))`}">${segs.join('')}</div>`;
   if (!rem) h += `<div class="wdone">${svg(I.check, 18, 3.2)}<span>כל האזורים הגיעו ליעד</span></div>`;
   const allMet = !rem;
@@ -5622,7 +5811,12 @@ function vWorkout(arg) {
     const btn = nextA ? `<a class="abn-b" href="#/workout/${nextA}"><span>לאזור הבא: ${areaName(nextA)}<small>${(n => n === 1 ? 'נשאר סט אחד' : `נשארו ${n} סטים`)(mins[nextA] - counts[nextA])}</small></span></a>` : '';
     return `<section class="abn" role="status"><div class="abn-t">${svg(I.check, 24, 3.2)}<span>${title}</span></div>${btn}</section>`;
   };
-  if (sel === 'all') {
+  if (sel === 'all' && pairOn()) {
+    h += pairsBlock(t);
+    const pool = new Set(dayPairs(t).flatMap(p => [p.a, p.b]).filter(Boolean).map(m => m.id));
+    const off = [...new Set(sets.map(s => s.machine_id))].filter(x => !pool.has(x)).map(machineById).filter(Boolean);
+    if (off.length) h += `<div class="xhead"><span class="n">עוד מכשירים היום</span></div><div class="xlist">${off.map(m => machineCard(m, t)).join('')}</div>`;
+  } else if (sel === 'all') {
     areas.forEach((a, i) => {
       const c = counts[a], min = mins[a], met = c >= min, pct = Math.min(100, Math.round(c / min * 100));
       h += `<div class="xhead" style="${i === 0 && !allMet ? 'margin-top:8px' : ''}"><span class="dot" style="background:${areaColor(a)}"></span><span class="n">${areaName(a)}</span>
@@ -5706,6 +5900,14 @@ function nextMachine(cur) {
   const t = today(), tpl = templateFor(t); if (!tpl) return null;
   const cnt = {}; setsOn(t).forEach(s => { cnt[s.machine_id] = (cnt[s.machine_id] || 0) + 1; });
   const counts = areaCountsOn(t), unmet = a => counts[a] < S.settings.minSets[a], busy = busyIds(), tA = TEMPLATES[tpl];
+  /* 10.5: בזוגות: קודם בן הזוג, אחר כך הזוג הבא שלא הושלם */
+  if (pairOn() && tA.length) {
+    const ps = dayPairs(t), p = pairOf(cur.id, ps), ok = (x, sb) => x && x.id !== cur.id && (cnt[x.id] || 0) < plannedOf(x) && !(sb && busy.includes(x.id));
+    for (const sb of [true, false]) {
+      if (p) { const o = p.a.id === cur.id ? p.b : p.a; if (ok(o, sb)) return o; }
+      for (const q of ps) { if (q === p) continue; const x = [q.a, q.b].find(y => ok(y, sb)); if (x) return x; }
+    }
+  }
   const areas = tA.length ? [...(tA.includes(cur.area) && unmet(cur.area) ? [cur.area] : []), ...tA.filter(a => a !== cur.area && unmet(a)), ...tA.filter(a => !unmet(a))] : [cur.area];
   const order = [...new Set(areas)];
   for (const skipBusy of [true, false]) for (const a of order) {
@@ -5857,7 +6059,7 @@ function rotTouch(id, t) {
 /* 9.5: כל המכשירים של האימון של היום בשורה אחת. מכשיר שלא התחלת חלש, וליד כל אחד זמן המנוחה שלו */
 function rotIds(t, curId) {
   const tpl = templateFor(t) || dayTpl(t), tA = tpl && TEMPLATES[tpl] && TEMPLATES[tpl].length ? TEMPLATES[tpl] : [], R = rotGet(t);
-  const base = tA.flatMap(a => coachSort(sortMachines(S.machines.filter(m => !m.archived && m.area === a))).map(m => m.id));
+  const base = pairOn() && tA.length ? dayPairs(t).flatMap(p => [p.a, p.b]).filter(Boolean).map(m => m.id) : tA.flatMap(a => coachSort(sortMachines(S.machines.filter(m => !m.archived && m.area === a))).map(m => m.id));
   const extra = [...R.ids, ...setsOn(t).map(x => x.machine_id), curId].filter(x => x && machineById(x) && !base.includes(x));
   return [...base, ...new Set(extra)];
 }
@@ -5870,7 +6072,12 @@ function rotStrip(m, t) {
     return `<a class="rt-c${on ? ' on' : ''}${done ? ' done' : ''}${ready ? ' ready' : ''}${run ? ' run' : ''}${idle ? ' idle' : ''}" href="#/m/${x}" ${on ? 'aria-current="page"' : ''} aria-label="${esc(mm.name)}, ${n} מתוך ${pl}, מנוחה ${fmtDur(restFor(mm))}${run ? ', במנוחה' : ready ? ', המנוחה נגמרה' : ''}">
       <span class="rt-ph">${photoHtml(mm, 18, true)}</span><span class="rt-b"><span class="rt-n">${esc(mm.name)}</span><span class="rt-s">${done ? svg(I.check, 13, 3.4) : `<span class="ltr num">${n}/${pl}</span>`}${run ? `<span class="rt-t num ltr" id="rtT">${fmtDur(Math.ceil((T.end - Date.now()) / 1000))}</span>` : ready ? '<b>מוכן</b>' : `<span class="rt-r">${svg(I.timer, 11, 2.6)}<span class="ltr num">${fmtDur(restFor(mm))}</span></span>`}</span></span></a>`;
   }).join('');
-  return `<nav class="rt" aria-label="מכשירי האימון של היום">${chips}<button type="button" class="rt-add" data-a="rotAdd" aria-label="מכשיר מאזור אחר">${svg(I.plus, 18, 2.8)}<span>מאזור אחר</span></button></nav>`;
+  let body = chips;
+  /* 10.5: בזוגות, שני המכשירים של כל זוג צמודים במסגרת אחת */
+  if (pairOn()) { const parts = chips.split('</a>').filter(x => x.trim()).map(x => x + '</a>'), byId = {}; ids.forEach((x, i) => { byId[x] = parts[i]; });
+    const ps = dayPairs(t), seen = new Set(), cp = pairOf(m.id, ps);
+    body = ps.map(p => { const l = [p.a, p.b].filter(x => x && byId[x.id]); l.forEach(x => seen.add(x.id)); return l.length ? `<span class="rt-pg${p === cp ? ' on' : ''}">${l.map(x => byId[x.id]).join('')}</span>` : ''; }).join('') + ids.filter(x => !seen.has(x)).map(x => byId[x]).join(''); }
+  return `<nav class="rt" aria-label="מכשירי האימון של היום">${body}<button type="button" class="rt-add" data-a="rotAdd" aria-label="מכשיר מאזור אחר">${svg(I.plus, 18, 2.8)}<span>מאזור אחר</span></button></nav>`;
 }
 function rotSheet() {
   const t = today(), cur = S.route.a, cm = machineById(cur), R = rotGet(t), tpl = templateFor(t), tA = tpl && TEMPLATES[tpl] ? TEMPLATES[tpl] : [];
@@ -5902,6 +6109,7 @@ function vMachine(id) {
   let h = pageHead(`<span class="mtt">${esc(m.name)}</span>`, { back: '#/workout', backLabel: 'אימון', small: true, titleEnd: thumbBtn,
     end: `<a class="pill neutral apill" style="text-decoration:none" href="#/workout/${m.area}" aria-label="${areaName(m.area)}, ${c} מתוך ${min}"><span class="dot" style="background:${areaColor(m.area)}"></span>${areaName(m.area)} <span class="ltr num">${c}/${min}</span></a>` });
   h += rotStrip(m, t);
+  if (!doneM) h += pairBar(m, t);
   if (doneM) h += nx ? `<a class="btn btn-primary btn-big btn-block mnext" href="#/m/${nx.id}">${svg(I.check, 22, 3)}<span class="grow">הבא: ${esc(nx.name)}</span>${svg(I.fwd, 24, 2.6)}</a>`
     : `<a class="btn btn-primary btn-big btn-block mnext" href="#/workout">${svg(I.check, 22, 3)}<span class="grow">חזרה לאימון</span>${svg(I.fwd, 24, 2.6)}</a>`;
   /* יעד בשורה אחת. הנימוק נפתח בנגיעה */
@@ -5921,7 +6129,9 @@ function vMachine(id) {
   /* אחרי סט: כמה נשארו במיכל, וביטול. במקום שורת RIR לפני הסט */
   const lastS = ts[ts.length - 1], u = S.undo && S.undo.mid === id && Date.now() - S.undo.at < 8000 ? S.undo : null;
   const ask = null;
-  const post = ask || u ? `<div class="lg-post"><span class="lg-pt">${svg(I.check, 14, 3.4)}סט ${ts.length} נשמר</span>${ask ? `<span class="lg-rq">כמה נשארו?</span><span class="lg-rc">${[0, 1, 2, 3, 4].map(v => `<button type="button" class="${ask.rir === v ? 'on' : ''}${rt === v ? ' tg' : ''}" data-a="rirAfter" data-v="${v}" aria-pressed="${ask.rir === v}" aria-label="נשארו ${v >= 4 ? '4 או יותר' : v} חזרות">${v >= 4 ? '<span dir="ltr">4+</span>' : v}</button>`).join('')}</span>` : '<span class="grow"></span>'}${u ? '<button type="button" class="lg-un" data-a="undoSet">בטל</button>' : ''}</div>` : '';
+  /* 10.5: אחרי סט, בזוגות: קישור ישיר לבן הזוג */
+  const po = pairOn() ? (pp => pp ? (pp.a.id === id ? pp.b : pp.a) : null)(pairOf(id)) : null, poGo = po && setsOn(t).filter(x => x.machine_id === po.id).length < plannedOf(po) ? po : null;
+  const post = ask || u || (poGo && ts.length) ? `<div class="lg-post">${u || ask ? `<span class="lg-pt">${svg(I.check, 14, 3.4)}סט ${ts.length} נשמר</span>` : ''}${poGo && !ask ? `<a class="lg-pgo" href="#/m/${poGo.id}"><span>במנוחה: ${esc(poGo.name)}</span>${svg(I.fwd, 16, 2.6)}</a>` : ''}${ask ? `<span class="lg-rq">כמה נשארו?</span><span class="lg-rc">${[0, 1, 2, 3, 4].map(v => `<button type="button" class="${ask.rir === v ? 'on' : ''}${rt === v ? ' tg' : ''}" data-a="rirAfter" data-v="${v}" aria-pressed="${ask.rir === v}" aria-label="נשארו ${v >= 4 ? '4 או יותר' : v} חזרות">${v >= 4 ? '<span dir="ltr">4+</span>' : v}</button>`).join('')}</span>` : poGo ? '' : '<span class="grow"></span>'}${u ? '<button type="button" class="lg-un" data-a="undoSet">בטל</button>' : ''}</div>` : '';
   const sg = ts.length === 0 ? suggestion(m, prev) : null, showSg = sg && !(d.touched && d.w >= sg.w);
   const dial = (idd, lab, val, st, int, dk) => `<div class="dial"><button type="button" class="sbtn" data-a="step" data-t="${idd}" data-st="${st}" data-d="1" aria-label="הוסף ל${lab}">${svg(I.plus, 26, 2.8)}</button><div class="dc"><label class="dl" for="${idd}">${lab}</label><input id="${idd}" class="sinput dv num${d.touched ? '' : ' ghost'}" dir="ltr" inputmode="${int ? 'numeric' : 'decimal'}" value="${fmtW(val)}" data-draft="${dk}" autocomplete="off" enterkeyhint="done" readonly data-tapedit="1" aria-description="הקשה על המספר פותחת הקלדה"></div><button type="button" class="sbtn" data-a="step" data-t="${idd}" data-st="${st}" data-d="-1" aria-label="הפחת מ${lab}">${svg(I.minus, 26, 2.8)}</button></div>`;
   h += `<section class="card lg" aria-label="סט ${ts.length + 1}">
@@ -6559,6 +6769,7 @@ function vSettings(sec) {
   if (!sec) {
     h += `<div class="section-title"><span>אימון</span></div><div class="list">
     <div class="srow2"><div class="grow">זמן מנוחה ברירת מחדל</div>${mini('rest', fmtDur(st.rest), 'זמן המנוחה')}</div>
+    ${tg('pairMode', 'אימון בזוגות', 'שני מכשירים מאזורים שונים, סט בשני בזמן המנוחה', st.pairMode !== false)}
     ${tg('autoTimer', 'טיימר מנוחה מתחיל לבד', 'כשלוחצים בוצע', st.autoTimer !== false)}
     ${tg('sound', 'צליל בסוף המנוחה', '', st.sound)}
     <div class="srow2"><div class="grow">הצעה להעלאת משקל<div class="sub sm">חזרות בכל הסטים, למכשיר בלי טווח חזרות</div></div>${mini('repTop', st.repTop || 12, 'חזרות להעלאת משקל')}</div>
@@ -6668,7 +6879,7 @@ function render() {
   updateSync(); updateWakeLock(); tick(); updTitle(); updSpy();
   /* 9.1: באייפון הניווט התחתון נעלם לפעמים אחרי מעבר מסך. מרעננים אותו */
   setTimeout(() => { if (!isEditable(document.activeElement)) settleViewport(); }, 120);
-  { const c = document.querySelector('.rt-c.on'), b = c && c.parentElement; if (b) { const cr = c.getBoundingClientRect(), br = b.getBoundingClientRect(); if (cr.left < br.left || cr.right > br.right) b.scrollLeft += (cr.left + cr.width / 2) - (br.left + br.width / 2); } }
+  { const c = document.querySelector('.rt-c.on'), b = c && c.closest('.rt'); if (b) { const cr = c.getBoundingClientRect(), br = b.getBoundingClientRect(); if (cr.left < br.left || cr.right > br.right) b.scrollLeft += (cr.left + cr.width / 2) - (br.left + br.width / 2); } }
   if (S.loaded && !S.tutShown && localStorage.getItem('koach-tut-off') !== '1') { S.tutShown = true; setTimeout(() => showTut(0), 350); }
 }
 /* 6.8: לחיצה ארוכה על כפתור האימון המרכזי פותחת רישום מהיר */
@@ -7912,7 +8123,7 @@ async function coachBuildPlan(force) {
     const lr = (S.reviews || [])[0], rv = lr && Date.now() - Date.parse(lr.created_at) < 14 * 864e5 ? rvSplit(lr.answer).text.slice(0, 1400) : '';
     const sd = [...spinDowSet()].sort().map(i => DAY_NAMES[i]).join(', ');
     let lrec = ''; try { const R0 = trainReview(); if (!R0.few) lrec = R0.rec.map(x => x.txt).join(' | '); } catch (e) {}
-    const note = [`משך אימון כוח מקסימלי: ${sessMin()} דקות כולל מנוחות. קצב ממוצע ${Math.round(setMinAvg() * 10) / 10} דקות לסט. כל יום בתוכנית חייב להיכנס בזמן הזה.`, lrec ? `המלצות האפליקציה: ${lrec}` : '', rv ? `המלצות בדיקת המצב האחרונה (${shortDate(lr.created_at.slice(0, 10))}), לשלב בתוכנית: ${rv}` : '', `ימי ספינינג: ${sd || 'אין'}.`, `מינימום סטים לאזור: ${AREAS.map(a => `${a.n} ${S.settings.minSets[a.k]}`).join(', ')}.`].filter(Boolean).join('\n');
+    const note = [`משך אימון כוח מקסימלי: ${sessMin()} דקות כולל מנוחות. קצב ממוצע ${Math.round(setMinAvg() * 10) / 10} דקות לסט. כל יום בתוכנית חייב להיכנס בזמן הזה.`, lrec ? `המלצות האפליקציה: ${lrec}` : '', rv ? `המלצות בדיקת המצב האחרונה (${shortDate(lr.created_at.slice(0, 10))}), לשלב בתוכנית: ${rv}` : '', `ימי ספינינג: ${sd || 'אין'}.`, `מינימום סטים לאזור: ${AREAS.map(a => `${a.n} ${S.settings.minSets[a.k]}`).join(', ')}.`, pairOn() ? PAIR_NOTE + pairsNow() : ''].filter(Boolean).join('\n');
     const d = await coachCall('plan', { week_start: weekStartOf(today()), force: !!force, note, ctx: { note } });
     S.coach.plan = d.plan; if (S.settings.coach.planOverride) { S.settings.coach.planOverride = null; saveSettings(); } coachSave(); toast('התוכנית השבועית מוכנה');
   } catch (e) { S.coach.err = coachErrText(e); log('המאמן: בניית תוכנית נכשלה', errInfo(e)); toast(S.coach.err, 5000); }
@@ -7927,6 +8138,11 @@ async function coachSummary(date) {
     if (d && d.message) { S.coach.msgs.push(d.message); S.coach.hist = null; coachSave(); toast('המאמן סיכם את האימון', 3200); render(); }
   } catch (e) { log('המאמן: סיכום נכשל', errInfo(e)); }
 }
+/* הזוגות הקבועים שבחרת, למאמן */
+function pairsNow() {
+  const P = S.settings.pairs || {}, l = Object.entries(P).map(([a, b]) => { const x = machineById(a), y = b && b !== '-' ? machineById(b) : null; return x ? `${x.name} ${y ? `עם ${y.name}` : 'לבד'}` : ''; }).filter(Boolean);
+  return l.length ? ` זוגות קבועים שהמתאמן בחר: ${l.join('; ')}.` : '';
+}
 function coachCtxNote(ctx) {
   let n = '';
   if (ctx && ctx.machine_id) { const m = machineById(ctx.machine_id); if (m) { const tg = coachTarget(m); n = `יעד היום לפי האפליקציה ב${m.name}: ${fmtW(tg.w)} ק״ג, ${tg.lo} עד ${tg.hi} חזרות. ${tg.why}`; } }
@@ -7937,7 +8153,7 @@ function coachCtxNote(ctx) {
   const sp = spinTarget(today()), g = `יעד וואט נוכחי בספינינג ${sp.w}, בדיקת עלייה הבאה ${shortDate(sp.next)}. משך אימון כוח ${sessMin()} דקות. ${calibLog().length ? `כיול הערכת חזרות שנשארו: פער ממוצע ${rirBias() > 0 ? '+' : ''}${rirBias()} (חיובי: מעריך בחסר).` : ''} ימי ספינינג: ${[...spinDowSet()].sort().map(i => DAY_NAMES[i]).join(', ') || 'אין'}.`;
   const ins = 'הנחיה לתשובה: ענה רק מהנתונים כאן, בעברית ובקיצור. תן מספרים מדויקים מהנתונים ואל תכתוב שנתון חסר אם הוא מופיע כאן. כשנשאלים על יעדים, התבסס על יעדי 4 השבועות שמופיעים כאן: משקל×חזרות בכל מכשיר, סטים בשבוע לאזור, וואט ודקות בספינינג, משקל ומסה רזה. ציין לכל יעד אם הוא שיפור או שימור, ושנה רק מה שהנתונים מצדיקים.';
   let gl = ''; try { gl = goalsNote(); } catch (e) {}
-  return [ins, n, g, gl, rv, hn, bn, rn].filter(Boolean).join('\n\n');
+  return [ins, n, g, pairOn() ? PAIR_NOTE + pairsNow() : '', gl, rv, hn, bn, rn].filter(Boolean).join('\n\n');
 }
 async function coachAsk(text, ctx) {
   text = String(text || '').trim().slice(0, 1000); if (!text || S.coach.busy) return;
@@ -8601,6 +8817,16 @@ Object.assign(A, {
     d.pain = !d.pain; el.classList.toggle('on', d.pain); el.setAttribute('aria-pressed', d.pain);
     el.textContent = d.pain ? 'סומן כאב בסט הזה' : 'כאב בסט הזה';
   },
+  pairPick(el) { openModal(pairSheet(el.dataset.id)); },
+  pairSet(el) {
+    const a = el.dataset.a2, v = el.dataset.id, P = S.settings.pairs = S.settings.pairs || {};
+    if (v && v !== '-' && machineById(v) && machineById(a) && machineById(v).area === machineById(a).area) { toast('זוג תמיד משני אזורים שונים'); return; }
+    if (!v) delete P[a]; else { if (v !== '-') { Object.keys(P).forEach(k => { if (P[k] === v || k === v) delete P[k]; }); } P[a] = v; }
+    saveSettings(); closeModal();
+    { const L = pairLock(today()); L.l = L.l.filter(([x, y]) => x !== a && y !== a && x !== v && y !== v); pairLockSave(); }
+    const am = machineById(a), vm = v && v !== '-' ? machineById(v) : null;
+    toast(!v ? 'חזרה לבחירה האוטומטית' : vm ? `${am ? am.name : ''} עם ${vm.name}` : `${am ? am.name : ''} בלי בן זוג`, 2600); render();
+  },
   ssGo(el) { S.ss = { from: el.dataset.from, at: Date.now() }; go('#/m/' + el.dataset.to); },
   ssCancel() { const f = S.ss && S.ss.from; S.ss = null; if (f) go('#/m/' + f); else render(); },
   feelPick(el) {
@@ -8765,7 +8991,7 @@ document.addEventListener('change', async e => {
       const td = today(), dd = S.days[td];
       if (String(parseYmd(td).getDay()) === t.dataset.dow && dd && dd.template) { enqueue({ table: 'workout_days', op: 'upsert', row: { user_id: S.user.id, workout_date: td, template: null } }); toast('השינוי חל גם על היום'); }
     }
-    else if (['wakeLock', 'sound', 'autoTimer', 'warmup', 'rirTrack', 'propagate', 'cheer', 'backupAsk'].includes(k)) S.settings[k] = t.checked;
+    else if (['wakeLock', 'sound', 'pairMode', 'autoTimer', 'warmup', 'rirTrack', 'propagate', 'cheer', 'backupAsk'].includes(k)) S.settings[k] = t.checked;
     else if (k.startsWith('coach.')) S.settings.coach[k.slice(6)] = t.checked;
     saveSettings(); render(); return;
   }
