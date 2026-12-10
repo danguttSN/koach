@@ -3251,6 +3251,41 @@ body.kb .nav{visibility:hidden}
 .lw-ml{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .lw-mi{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:var(--surface2);color:var(--text);text-decoration:none;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:start}
 .lw-mi svg{color:var(--accent)}
+
+/* ===================== 10.9 ===================== */
+/* תפריט תחתון: אייקונים בולטים יותר */
+.nav{background:#1b1b20!important;box-shadow:0 -1px 0 rgba(255,255,255,.12)!important}
+.nav a{color:#D2D2D8!important;font-size:12px!important;font-weight:800!important}
+.nav a svg{width:28px!important;height:28px!important}
+.nav a.on{color:var(--accent)!important}
+.nav a.on::before{width:36px!important;margin-left:-18px!important;height:3.5px!important}
+.nav a.wtab.rest span{color:#1a1a1a;background:var(--accent);padding:1px 8px;border-radius:99px}
+/* שעון מנוחה בכרטיס: בולט, מתחת לסט האחרון */
+.lw-rest{flex-direction:column;align-items:stretch!important;gap:7px!important;padding:10px 12px!important;background:rgba(252,193,0,.12)!important;box-shadow:inset 0 0 0 1px rgba(252,193,0,.3)}
+.lw-rh{display:flex;align-items:center;gap:8px}
+.lw-rest .lw-rv{font-size:26px!important;line-height:1;margin-inline-end:auto}
+.lw-rest .lw-rb{flex:none!important;width:100%;height:6px!important}
+.lw-rest.done{background:rgba(252,193,0,.22)!important}
+.lw-cd{font:900 13px var(--round);color:#1a1a1a;background:var(--accent);padding:1px 7px;border-radius:99px;direction:ltr}
+.lw-cd.rdy{background:none;color:var(--accent);padding:0}
+/* מידע שמוצג, לא שדה עריכה: בלי מסגרות. עמודות עם קו מפריד */
+.wd-m,.c10-sum,.mp-f,.msum2,.spk,.spc-g,.stats2{gap:0!important}
+.wd-m>div,.c10-sum>div,.mp-f>div,.msum2>span,.spk>div,.spc-g>div,.stats2>.stat,.bvals2 .bv,.tl,.stk-v{background:none!important;border-radius:0!important;box-shadow:none!important;padding:6px 10px!important}
+.wd-m>div:nth-child(2n),.mp-f>div:nth-child(2n),.stats2>.stat:nth-child(2n){border-inline-start:1px solid var(--sep)}
+.wd-m>div:nth-child(n+3),.mp-f>div:nth-child(n+3){border-top:1px solid var(--sep)}
+.c10-sum>div+div,.msum2>span+span,.spc-g>div+div,.stk-v+.stk-v{border-inline-start:1px solid var(--sep)}
+.spk>div:nth-child(2n){border-inline-start:1px solid var(--sep)}
+.spk>div:nth-child(n+3){border-top:1px solid var(--sep)}
+.spc-g4>div,.spc-g3>div{padding:6px 8px!important}
+.msum2{margin:6px 0 14px!important}
+.msum2>span{padding:4px 2px!important}
+.bfc{background:none!important;padding:6px 0!important;border-radius:0!important}
+.stk-a{color:var(--accent)}
+.mp-s span{background:none!important;padding:0 6px!important;border-radius:0!important}
+.mp-s span+span{border-inline-start:1px solid var(--sep)}
+.mp-s span{color:var(--muted)!important}
+.mp-s span.top{background:none!important;color:var(--text)!important}
+.bchip,.bdl,.mh-d,.kp-d,.t2-pill{background:none!important;padding-inline:2px!important}
 </style>
 </head>
 <body>
@@ -3307,7 +3342,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '10.8';
+const APP_VERSION = '10.9';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -4501,9 +4536,9 @@ function nav(active) {
   const dy = S.days[t] || {}, live = !!(dy.started_at && !dy.finished_at);
   if (live) aria += ', אימון פעיל';
   document.body.classList.toggle('live', live);
-  const tab = (k, h, ic, l) => `<a href="${h}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${svg(ic, 30, 2)}<span>${l}</span></a>`;
+  const tab = (k, h, ic, l) => `<a href="${h}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${svg(ic, 30, 2.5)}<span>${l}</span></a>`;
   if (active === 'history') active = 'data';
-  return `<nav class="nav" aria-label="ניווט ראשי">${tab('home', '#/', I.home, 'בית')}${tab('data', S.dataTab || '#/report', I.chart, 'נתונים')}<a href="#/workout" class="wtab${active === 'workout' ? ' on' : ''}${live ? ' live' : ''}" aria-label="${aria}" ${active === 'workout' ? 'aria-current="page"' : ''}>${svg(I.dumbbell, 30, 2.2)}${live ? `<span class="ltr num" id="fabClock">${fmtClock(Date.now() - Date.parse(dy.started_at))}</span>` : '<span>אימון</span>'}</a>${tab('body', '#/body', I.scale, 'גוף')}<a href="#/coach" class="ctab${active === 'coach' ? ' on' : ''}${S.coach?.busy ? ' busy' : ''}" ${active === 'coach' ? 'aria-current="page"' : ''}><span class="ctab-i">${svg(I.spark, 22, 2.4)}<i aria-hidden="true"></i></span><span>מאמן</span></a></nav>`;
+  return `<nav class="nav" aria-label="ניווט ראשי">${tab('home', '#/', I.home, 'בית')}${tab('data', S.dataTab || '#/report', I.chart, 'נתונים')}<a href="#/workout" class="wtab${active === 'workout' ? ' on' : ''}${live ? ' live' : ''}" aria-label="${aria}" ${active === 'workout' ? 'aria-current="page"' : ''}>${svg(I.dumbbell, 30, 2.6)}${live ? `<span class="ltr num" id="fabClock">${fmtClock(Date.now() - Date.parse(dy.started_at))}</span>` : '<span>אימון</span>'}</a>${tab('body', '#/body', I.scale, 'גוף')}<a href="#/coach" class="ctab${active === 'coach' ? ' on' : ''}${S.coach?.busy ? ' busy' : ''}" ${active === 'coach' ? 'aria-current="page"' : ''}><span class="ctab-i">${svg(I.spark, 22, 2.6)}<i aria-hidden="true"></i></span><span>מאמן</span></a></nav>`;
 }
 /* 4.8: סרגל עליון קבוע בכל המסכים: תפריט, לוגו ותאריך היום. כפתור החזרה יורד לשורה שמתחתיו */
 function hdrDate() {
@@ -6334,9 +6369,14 @@ function lwReveal(id) {
 function lwTick() {
   if (!S.user || !S.loaded || !lwOn()) return;
   const t = today(), L = lwState(t), now = Date.now(); S.lwBeep = S.lwBeep || {};
-  L.ids.forEach(id => { const m = machineById(id); if (!m) return; const ts = lwSets(id, t); if (!ts.length || ts.length >= plannedOf(m)) return;
+  let minRem = 0;
+  L.ids.forEach(id => { const m = machineById(id); if (!m) return; const ts = lwSets(id, t); if (!ts.length) return;
     const r = lwRestOf(m, t, ts); if (!r) return; const rem = r.end - now;
+    if (rem > 0) minRem = minRem ? Math.min(minRem, rem) : rem;
     if (rem <= 0 && rem > -6000 && !S.lwBeep[r.sid]) { S.lwBeep[r.sid] = 1; if (navigator.vibrate && !IS_IOS) navigator.vibrate([200, 100, 200]); else haptic(); beep(); } });
+  S.lwMinRem = minRem;
+  document.querySelectorAll('.lw-cd[data-end]').forEach(el => { const rem = Number(el.dataset.end) - now, c = el.closest('.lw-chip');
+    el.textContent = rem > 0 ? fmtDur(Math.ceil(rem / 1000)) : 'מוכן'; el.classList.toggle('rdy', rem <= 0); if (c) c.classList.toggle('ready', rem <= 0 && rem > -120000); });
   document.querySelectorAll('.lw-rest[data-end]').forEach(el => {
     const end = Number(el.dataset.end), tot = Number(el.dataset.total) || 1, rem = end - now, v = el.querySelector('.lw-rv'), bar = el.querySelector('.lw-rb i'), lb = el.querySelector('.lw-rl');
     const dn = rem <= 0; el.classList.toggle('done', dn); el.classList.toggle('hot', !dn && rem < 10000);
@@ -6371,11 +6411,9 @@ function lwCard(m, t) {
     const gap = i && x.created_at && ts[i - 1].created_at ? Math.round((Date.parse(x.created_at) - Date.parse(ts[i - 1].created_at)) / 1000) : null;
     h += `<div class="lw-sw" data-sid="${x.id}"><button type="button" class="lw-del" data-a="delSet" data-id="${x.id}" tabindex="-1" aria-label="מחיקת סט ${i + 1}"><span>${svg(I.trash, 18, 2.2)}מחיקה</span><span>${svg(I.trash, 18, 2.2)}מחיקה</span></button>
       <div class="lw-r ok" data-a="editSet" data-id="${x.id}" role="button" tabindex="0" aria-label="סט ${i + 1}: ${fmtW(x.weight)} קילו, ${x.reps} חזרות. נגיעה לעריכה, החלקה למחיקה"><span class="lw-i">${svg(I.check, 14, 3.6)}</span><span class="lw-k num">${i + 1}</span><span class="lw-v"><b class="ltr num">${fmtW(x.weight)}</b><small>ק״ג</small></span><span class="lw-x">×</span><span class="lw-v"><b class="num">${x.reps}</b><small>חזרות</small></span>${x.rir != null ? `<span class="lw-rir"><span class="ltr">RIR ${x.rir}</span></span>` : ''}<span class="grow"></span>${gap != null && gap > 0 && gap < 1800 ? `<span class="lw-gap" title="מנוחה לפני הסט">${svg(I.timer, 11, 2.6)}<span class="ltr num">${fmtDur(gap)}</span></span>` : ''}</div></div>`;
+    if (i === n - 1) h += lwRestRow(m, t, ts);
     if (i === n - 1 && S.lwRir === x.id && rirOn()) h += `<div class="lw-rq"><span>כמה חזרות נשארו?</span><span class="lw-rc">${[0, 1, 2, 3, 4].map(v => `<button type="button" data-a="lwRir" data-sid="${x.id}" data-v="${v}">${v >= 4 ? '<span dir="ltr">4+</span>' : v}</button>`).join('')}</span><button type="button" class="lw-rx" data-a="lwRirX" aria-label="דילוג">${svg(I.close, 14, 2.8)}</button></div>`;
   });
-  const rs = !done ? lwRestOf(m, t, ts) : null;
-  if (rs && rs.end - Date.now() > -120000) { const rem = rs.end - Date.now(), dn = rem <= 0;
-    h += `<div class="lw-rest${dn ? ' done' : ''}" data-end="${rs.end}" data-total="${rs.total}">${svg(I.timer, 16, 2.4)}<span class="lw-rl">${dn ? 'אפשר לסט הבא' : 'מנוחה'}</span><b class="lw-rv ltr num">${dn ? '0:00' : fmtDur(Math.ceil(rem / 1000))}</b><span class="lw-rb"><i style="width:${dn ? 100 : Math.max(0, Math.min(100, (1 - rem / (rs.total * 1000)) * 100)).toFixed(1)}%"></i></span>${dn ? '' : `<button type="button" data-a="lwRest" data-sid="${rs.sid}" data-d="15" aria-label="עוד 15 שניות"><span class="ltr">+15</span></button><button type="button" data-a="lwRest" data-sid="${rs.sid}" data-d="skip">דלג</button>`}</div>`; }
   if (!done) {
     const stp = (k, val, unit) => `<div class="lw-st"><button type="button" class="lw-sb" data-a="lwStep" data-id="${id}" data-k="${k}" data-d="1" aria-label="הוספה ל${unit}">${svg(I.plus, 20, 3)}</button><label class="lw-sv"><input id="lw${k}-${id}" class="num${d.touched ? '' : ' ghost'}" dir="ltr" inputmode="${k === 'r' ? 'numeric' : 'decimal'}" value="${k === 'r' ? d.r : fmtW(d.w)}" data-lwk="${k}" data-mid="${id}" readonly data-tapedit="1" autocomplete="off" enterkeyhint="done" aria-label="${unit}"><small>${unit}</small></label><button type="button" class="lw-sb" data-a="lwStep" data-id="${id}" data-k="${k}" data-d="-1" aria-label="הפחתה מ${unit}">${svg(I.minus, 20, 3)}</button></div>`;
     h += `<div class="lw-r lw-cur"><div class="lw-ct"><span class="lw-k num">${n + 1}</span><span class="lw-cl">${n === 0 ? 'סט ראשון' : `סט ${n + 1}`}${ps[n] ? `<small>בפעם הקודמת <span class="ltr num">${fmtW(ps[n].weight)}×${ps[n].reps}</span></small>` : ''}</span></div>
@@ -6389,12 +6427,18 @@ function lwCard(m, t) {
   if (poAdd) h += `<button type="button" class="lw-po" data-a="lwAdd" data-id="${po.id}">${svg(I.swap, 16, 2.6)}<span class="grow">בזמן המנוחה: <b>${esc(po.name)}</b></span><span class="lw-pa">${svg(I.plus, 14, 3)}הוספה</span></button>`;
   return h + '</section>';
 }
+/* שעון המנוחה של המכשיר: מתחיל ברגע שלוחצים V, מתחת לסט האחרון */
+function lwRestRow(m, t, ts) {
+  const rs = lwRestOf(m, t, ts); if (!rs || rs.end - Date.now() < -120000) return '';
+  const rem = rs.end - Date.now(), dn = rem <= 0;
+  return `<div class="lw-rest${dn ? ' done' : ''}" data-end="${rs.end}" data-total="${rs.total}" role="timer" aria-label="מנוחה"><span class="lw-rh">${svg(I.timer, 20, 2.4)}<span class="lw-rl">${dn ? 'אפשר לסט הבא' : 'מנוחה'}</span><b class="lw-rv ltr num">${dn ? '0:00' : fmtDur(Math.ceil(rem / 1000))}</b>${dn ? '' : `<button type="button" data-a="lwRest" data-sid="${rs.sid}" data-d="15" aria-label="עוד 15 שניות"><span class="ltr">+15</span></button><button type="button" data-a="lwRest" data-sid="${rs.sid}" data-d="skip">דלג</button>`}</span><span class="lw-rb"><i style="width:${dn ? 100 : Math.max(0, Math.min(100, (1 - rem / (rs.total * 1000)) * 100)).toFixed(1)}%"></i></span></div>`;
+}
 function lwStrip(t) {
   const L = lwState(t), cnt = setCnt(t), tp = templateFor(t), ps = pairOn() ? dayPairs(t) : null;
   const base = ps ? ps.flatMap(p => [p.a, p.b]).filter(Boolean) : (TEMPLATES[tp] || []).flatMap(a => coachSort(sortMachines(S.machines.filter(m => !m.archived && m.area === a))));
   const ids = base.map(m => m.id); [...L.ids, ...L.fin, ...Object.keys(cnt)].forEach(x => { if (!ids.includes(x) && machineById(x)) ids.push(x); });
   const chip = x => { const mm = machineById(x), n = cnt[x] || 0, pl = plannedOf(mm), on = L.ids.includes(x), fin = !on && (L.fin.includes(x) || n >= pl);
-    return `<button type="button" class="rt-c lw-chip${on ? ' on' : ''}${fin ? ' done' : ''}${!on && !fin ? ' add' : ''}" data-a="${on ? 'lwGo' : 'lwAdd'}" data-id="${x}" aria-label="${esc(mm.name)}, ${n} מתוך ${pl}${on ? ', במסך' : fin ? ', הסתיים' : ', נגיעה מוסיפה למסך'}"><span class="rt-ph">${photoHtml(mm, 18, true)}${!on && !fin ? `<i class="lw-plus">${svg(I.plus, 12, 3.6)}</i>` : ''}</span><span class="rt-b"><span class="rt-n">${esc(mm.name)}</span><span class="rt-s">${fin ? svg(I.check, 13, 3.4) : `<span class="ltr num">${n}/${pl}</span>`}${on ? '<b>במסך</b>' : ''}</span></span></button>`; };
+    return `<button type="button" class="rt-c lw-chip${on ? ' on' : ''}${fin ? ' done' : ''}${!on && !fin ? ' add' : ''}" data-a="${on ? 'lwGo' : 'lwAdd'}" data-id="${x}" aria-label="${esc(mm.name)}, ${n} מתוך ${pl}${on ? ', במסך' : fin ? ', הסתיים' : ', נגיעה מוסיפה למסך'}"><span class="rt-ph">${photoHtml(mm, 18, true)}${!on && !fin ? `<i class="lw-plus">${svg(I.plus, 12, 3.6)}</i>` : ''}</span><span class="rt-b"><span class="rt-n">${esc(mm.name)}</span><span class="rt-s">${fin ? svg(I.check, 13, 3.4) : `<span class="ltr num">${n}/${pl}</span>`}${on ? (rr => rr && rr.end - Date.now() > -120000 ? `<span class="lw-cd${rr.end <= Date.now() ? ' rdy' : ''}" data-end="${rr.end}">${rr.end > Date.now() ? fmtDur(Math.ceil((rr.end - Date.now()) / 1000)) : 'מוכן'}</span>` : '<b>במסך</b>')(n ? lwRestOf(mm, t, lwSets(x, t)) : null) : ''}</span></span></button>`; };
   let body;
   if (ps) { const seen = new Set(); body = ps.map(p => { const l = [p.a, p.b].filter(Boolean); l.forEach(x => seen.add(x.id)); return `<span class="rt-pg">${l.map(x => chip(x.id)).join('')}</span>`; }).join('') + ids.filter(x => !seen.has(x)).map(chip).join(''); }
   else body = ids.map(chip).join('');
@@ -7258,7 +7302,7 @@ function tick() {
   const el = document.getElementById('elapsed');
   if (el) { const st = S.days[today()]?.started_at; el.textContent = st ? fmtClock(Date.now() - Date.parse(st)) : ''; }
   const sc = document.getElementById('sessClock'), fc = document.getElementById('fabClock');
-  if (sc || fc) { const dy = S.days[today()] || {}; const v = dy.started_at && !dy.finished_at ? fmtClock(Date.now() - Date.parse(dy.started_at)) : ''; if (sc) sc.textContent = v; if (fc) fc.textContent = v; }
+  if (sc || fc) { const dy = S.days[today()] || {}; const v = dy.started_at && !dy.finished_at ? fmtClock(Date.now() - Date.parse(dy.started_at)) : ''; if (sc) sc.textContent = v; if (fc) { const rr = S.lwMinRem > 0; fc.textContent = rr ? fmtDur(Math.ceil(S.lwMinRem / 1000)) : v; fc.parentElement && fc.parentElement.classList.toggle('rest', rr); } }
   const rcl = document.getElementById('rideClock'); if (rcl && S.rideRun) rcl.textContent = fmtClock((S.rideRun.end || Date.now()) - S.rideRun.start);
   const tb = $('#tb'), tf = $('#tf');
   if (!S.timer || !S.user) { tb.hidden = true; document.body.classList.remove('has-timer'); return; }
