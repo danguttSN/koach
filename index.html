@@ -3342,7 +3342,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '10.9';
+const APP_VERSION = '10.10';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -8055,8 +8055,8 @@ const A = {
     let photo_path = old?.photo_path || null;
     if (E.blob) {
       el.disabled = true; el.textContent = 'מעלה תמונה';
-      const path = `${S.user.id}/${E.id}-${Date.now()}.jpg`;
-      const { error } = await sb.storage.from(BUCKET).upload(path, E.blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: true });
+      const gif = E.blob.type === 'image/gif', path = `${S.user.id}/${E.id}-${Date.now()}.${gif ? 'gif' : 'jpg'}`;
+      const { error } = await sb.storage.from(BUCKET).upload(path, E.blob, { contentType: gif ? 'image/gif' : 'image/jpeg', cacheControl: '31536000', upsert: true });
       if (error) { toast('העלאת התמונה נכשלה, המכשיר נשמר בלי התמונה החדשה', 4500); }
       else {
         if (photo_path) sb.storage.from(BUCKET).remove([photo_path]);
@@ -9398,7 +9398,10 @@ document.addEventListener('change', async e => {
   if (t.id === 'hdate' && isDate(t.value)) { go(`#/history/${t.value}${t.dataset.area ? '/' + t.dataset.area : ''}`); return; }
   if (t.hasAttribute('data-photo') && t.files && t.files[0] && S.edit) {
     try {
-      const blob = await compressImage(t.files[0]);
+      /* 10.10: GIF עולה כמו שהוא. דחיסה דרך canvas הופכת אותו לתמונה אחת שלא זזה */
+      const f0 = t.files[0], isGif = f0.type === 'image/gif' || /\.gif$/i.test(f0.name || '');
+      if (isGif && f0.size > 6 * 1024 * 1024) { toast('קובץ ה־GIF גדול מדי, עד 6 מגה', 4000); t.value = ''; return; }
+      const blob = isGif ? f0 : await compressImage(f0);
       if (S.edit.preview) URL.revokeObjectURL(S.edit.preview);
       S.edit.blob = blob; S.edit.preview = URL.createObjectURL(blob);
       $('#fphoto').innerHTML = `<img src="${S.edit.preview}" alt="תמונת המכשיר">`;
