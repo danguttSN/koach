@@ -3305,6 +3305,126 @@ canvas.gstill{width:100%;height:100%;object-fit:cover;display:block}
 .photobox{position:relative}
 .gif-b{position:absolute;bottom:8px;right:8px;font-size:12px;font-weight:800;color:#1a1a1a;background:var(--accent);padding:3px 9px;border-radius:99px}
 .gif-h{margin:4px 2px 6px;line-height:1.45}
+
+/* ===================== 10.12 ===================== */
+/* מעבר עדין בין מסכים, בלי transform על אב של התפריט */
+@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.pg-in #app>:not(.nav):not(.appbar):not(.tb){animation:pgin .28s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){body.pg-in #app>*{animation:none!important}}
+/* שורות שעוברות למסך אחר: חץ וללחיצה משוב */
+.hp-r,.stk-r,.rbm,.rp-m,.hl-i,.mp2-r,.prg-r{position:relative;-webkit-tap-highlight-color:transparent;transition:background .15s ease,opacity .15s ease}
+.hp-r:active,.stk-r:active,.rbm:active,.rp-m:active,.hl-i:active,.mp2-r:active,.more-link:active,.kp:active,.dta:active{opacity:.7}
+.rbm::after,.rp-m::after,.stk-n::after{content:"‹";margin-inline-start:6px;color:var(--faint);font-weight:800;font-size:18px;line-height:1}
+.stk-n::after{float:left}
+/* דף הבית: כוח וספינינג, 30 יום */
+.hp{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.hp-hd{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:800;color:var(--accent)}
+.hp-hd.sp{color:var(--a-shoulders)}
+.hp-hd small{width:100%;font-size:12px;font-weight:700;color:var(--faint)}
+.hp-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hp-big b{font:900 38px/1 var(--round);color:var(--text)}
+.hp-big b.up{color:var(--accent)}
+.hp-big b.dn{color:#FF8A3D}
+.hp-big span{font-size:13px;font-weight:700;color:var(--muted);flex:1;min-width:150px}
+.tsc{width:100%;height:auto;display:block}
+.hp-l{display:flex;flex-direction:column}
+.hp-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 14px;align-items:center;gap:4px 8px}
+.hp-r .hp-n{grid-column:1/4}
+.hp-r .hp-ch{grid-column:4;grid-row:1/3}
+.hp-v{display:flex;flex-direction:column;align-items:center}
+.hp-v small{font-size:10.5px;font-weight:700;color:var(--faint)}
+.hp-lh{font-size:11px;font-weight:700;color:var(--faint);padding:0 2px 4px}
+.hp-lh span:nth-child(n+2),.hp-r>:nth-child(n+2){text-align:center}
+.hp-r{padding:9px 2px;border-top:1px solid var(--sep);color:var(--text);text-decoration:none}
+.hp-n{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-ch{color:var(--faint);display:grid;place-items:center}
+.hp-v{font-size:13.5px;font-weight:700;color:var(--muted)}
+.hp-v.now{color:var(--text);font-weight:800}
+.hp-r b{font-size:14px;font-weight:900;color:var(--muted)}
+.hp-r b.up{color:var(--accent)}
+.hp-r b.dn{color:#FF8A3D}
+.hp-cmp{display:grid;grid-template-columns:repeat(4,1fr)}
+.hp-cmp>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px}
+.hp-cmp>div+div{border-inline-start:1px solid var(--sep)}
+.hp-cmp small{font-size:11.5px;font-weight:700;color:var(--faint)}
+.hp-cmp b{font:900 19px var(--round)}
+.hp-cmp b.up{color:var(--accent)}
+.hp-cmp b.dn{color:#FF8A3D}
+.hp-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;font-weight:700;color:var(--faint)}
+.hp-leg span{display:inline-flex;align-items:center;gap:5px}
+.hp-leg i{display:inline-block}
+.hp-leg i.ln{width:14px;height:3px;border-radius:2px;background:var(--accent)}
+.hp-leg i.ln.sp{background:var(--a-shoulders)}
+.hp-leg i.ds{width:14px;height:0;border-top:2px dashed rgba(255,255,255,.45)}
+.hp-leg i.br{width:8px;height:12px;border-radius:2px;background:var(--accent)}
+.hp-leg i.br.sp{background:var(--a-shoulders)}
+.hp-leg i.wd{width:7px;height:7px;border-radius:50%;background:#fff}
+/* נתונים, שבוע: שני אריחים */
+.wdg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wd2{display:flex;flex-direction:column;gap:10px;padding:14px 12px!important;margin:0!important}
+.wd2-h{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;color:var(--accent)}
+.wd2.sp .wd2-h{color:var(--a-shoulders)}
+.wdm{display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid var(--sep)}
+.wdl{font-size:12px;font-weight:700;color:var(--muted)}
+.wdv{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 6px}
+.wdv b{font:900 26px/1.05 var(--round)}
+.wdv small{font-size:12px;font-weight:700;color:var(--muted)}
+.wdc{font-size:12px;font-weight:800;color:var(--muted)}
+.wdc.up{color:var(--accent)}
+.wdc.dn{color:#FF8A3D}
+.wdp{font-size:11.5px;font-weight:600;color:var(--faint)}
+.wd2-f{font-size:12px;font-weight:700;color:var(--muted);padding-top:8px;border-top:1px solid var(--sep);display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.wd2-f .sep{opacity:.5;margin:0 2px}
+.wdg-n{margin:8px 4px 14px}
+.rk-g2{margin-top:2px}
+@media (max-width:340px){.wdv b{font-size:22px}}
+/* דופק: כרטיס לכל סוג אימון */
+.hk{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.hk-h{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;color:var(--accent)}
+.hk-h.sp{color:var(--a-shoulders)}
+.hk-h small{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--faint)}
+.hk-s{display:grid;grid-template-columns:repeat(3,1fr)}
+.hk-s>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hk-s>div+div{border-inline-start:1px solid var(--sep)}
+.hk-s small{font-size:11.5px;font-weight:700;color:var(--faint)}
+.hk-s b{font:900 22px var(--round)}
+.hk-zh{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:800;margin-top:2px}
+.hk-zh small{font-size:11.5px;font-weight:600;color:var(--faint)}
+.hk-zb{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;background:rgba(255,255,255,.04)}
+.hk-zb i{display:block;height:100%}
+.hk-zl{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;font-weight:700;color:var(--muted)}
+.hk-zl span{display:inline-flex;align-items:center;gap:5px}
+.hk-zl i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.hk-zl b{color:var(--text);font-weight:800}
+/* מסך סטטיסטיקה של מכשיר */
+.mp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:stretch}
+.mp2-ph{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;background:#fff;display:grid;place-items:center;aspect-ratio:1/1;cursor:zoom-in;color:#6b6b73}
+.mp2-ph img,.mp2-ph canvas{width:100%;height:100%;object-fit:cover;display:block}
+.mp2-ph0{background:var(--surface2);color:var(--muted);text-decoration:none;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer}
+.mp2-zm{position:absolute;bottom:8px;left:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.mp2-gif{position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:900;color:#1a1a1a;background:var(--accent);padding:2px 7px;border-radius:99px}
+.mp2-k{display:grid;grid-template-columns:1fr 1fr;align-content:center}
+.mp2-k>div{display:flex;flex-direction:column;gap:3px;padding:8px 8px}
+.mp2-k>div:nth-child(2n){border-inline-start:1px solid var(--sep)}
+.mp2-k>div:nth-child(n+3){border-top:1px solid var(--sep)}
+.mp2-k span:first-child{font-size:11.5px;font-weight:700;color:var(--faint)}
+.mp2-v{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap}
+.mp2-v b{font:900 20px var(--round)}
+.mp2-v small{font-size:11.5px;font-weight:700;color:var(--muted)}
+.mp2c{display:flex;flex-direction:column;gap:8px}
+.mp2c-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mp2c-h b{font:900 30px var(--round)}
+.mp2c-h small{font-size:12px;font-weight:700;color:var(--muted);margin-inline-start:6px}
+.mp2h{display:flex;flex-direction:column}
+.mp2-r{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--sep);color:var(--text);text-decoration:none}
+.mp2-r:last-of-type{border-bottom:0}
+.mp2-d{display:flex;flex-direction:column;min-width:44px}
+.mp2-d b{font-size:15px;font-weight:800}
+.mp2-d small{font-size:11.5px;color:var(--faint);font-weight:700}
+.mp2-s{flex:1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;font-weight:700;color:var(--muted)}
+.mp2-s .top{color:var(--text);font-weight:900}
+.mp2-r .chev{color:var(--faint);flex:none;display:grid}
+.mp2-r .mp-pr{color:var(--accent);display:grid}
 </style>
 </head>
 <body>
@@ -3361,7 +3481,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '10.11';
+const APP_VERSION = '10.12';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -4442,6 +4562,7 @@ function vHeart() {
     <div><span class="l">${hrHeart(14)}עם דופק</span><b class="num ltr">${withHr}/${rows.length}</b><span class="u">אימונים</span></div></section>`;
   if (miss) h += hrMissNote(miss);
   h += syncBtn();
+  h += `<div class="section-title"><span>דופק לאורך זמן</span><small>30 יום אחורה מהיום</small></div>${hrKindCard(false)}${hrKindCard(true)}<div class="section-title"><span>כל האימונים</span><small>14 הימים האחרונים</small></div>`;
   h += `<section class="card hrtab" aria-label="דופק לפי אימון"><div class="hx hx-h" aria-hidden="true"><span>יום</span><span></span><span>דקות</span><span>ממוצע</span><span>הגבוה</span></div>`;
   let prevD = null;
   rows.forEach(({ x, st, sp }) => {
@@ -5053,7 +5174,7 @@ function progressSection(mode) {
       <div class="t2-foot"><span class="t2-pill"><span class="ltr">${fmtD(kmW, 1)}</span> ק״מ השבוע</span><span class="t2-cap">${nM === 1 ? 'רכיבה אחת' : nM + ' רכיבות'} החודש</span></div></div>`;
   if (mode === 'tiles') return tiles;
   let h = '';
-  if (ups.length) h += `<div class="section-title"><span>עלו במשקל החודש</span></div><section class="card ups" aria-label="מכשירים שעלו במשקל החודש">${ups.slice(0, 6).map(u => `<a class="uprow" href="#/m/${u.m.id}"><div class="thumb">${photoHtml(u.m, 20)}</div><div class="grow"><div class="t">${esc(u.m.name)}</div><div class="sub sm">${ltr(fmtW(u.from))} ← ${ltr(fmtW(u.to))} ק״ג</div></div><span class="up-chip">${svg(I.up, 16, 2.6)}<span class="ltr">+${fmtW(u.d)}</span></span></a>`).join('')}${ups.length > 6 ? `<div class="sub sm" style="padding:8px 4px 0">ועוד ${ups.length - 6} מכשירים</div>` : ''}</section>`;
+  if (ups.length) h += `<div class="section-title"><span>עלו במשקל החודש</span></div><section class="card ups" aria-label="מכשירים שעלו במשקל החודש">${ups.slice(0, 6).map(u => `<a class="uprow" href="#/mp/${u.m.id}"><div class="thumb">${photoHtml(u.m, 20)}</div><div class="grow"><div class="t">${esc(u.m.name)}</div><div class="sub sm">${ltr(fmtW(u.from))} ← ${ltr(fmtW(u.to))} ק״ג</div></div><span class="up-chip">${svg(I.up, 16, 2.6)}<span class="ltr">+${fmtW(u.d)}</span></span></a>`).join('')}${ups.length > 6 ? `<div class="sub sm" style="padding:8px 4px 0">ועוד ${ups.length - 6} מכשירים</div>` : ''}</section>`;
   /* 4: עקביות, 4 שבועות אחורה, אבל רק מהיום שבו התחלת לרשום */
   const fd = firstDataDate(), from = fd && fd > addDays(t, -27) ? fd : addDays(t, -27);
   let pl = 0, dn = 0, rd = 0, nd = 0;
@@ -5292,14 +5413,14 @@ function strengthCard() {
   const ms = S.machines.filter(m => !m.archived).map(m => ({ m, c: e1Change(m.id), st: stallOf(m.id) })).filter(x => x.c || x.st);
   if (!ms.length) return '';
   const rides = S.rides.filter(r => r.ride_date <= today()).sort((a, b) => a.ride_date < b.ride_date ? -1 : 1).slice(-20), eff = rides.map(r => { const x = spinTest(r); return x ? x.eff : null; });
-  return `<div class="section-title"><span>התקדמות בכוח</span><small>4 השבועות האחרונים מול 4 שלפני</small></div><section class="card rp">${ms.sort((a, b) => (b.c ? b.c.pct : -99) - (a.c ? a.c.pct : -99)).slice(0, 10).map(x => `<a class="rp-m" href="#/m/${x.m.id}"><span>${esc(x.m.name)}</span>${x.st ? '<span class="xtag stall">תקוע</span>' : `<span class="kp-d ${x.c.pct > 1 ? 'up' : ''}"><span class="ltr">${x.c.pct >= 0 ? '+' : ''}${Math.round(x.c.pct)}%</span></span>`}</a>`).join('')}</section>
+  return `<div class="section-title"><span>התקדמות בכוח</span><small>4 השבועות האחרונים מול 4 שלפני</small></div><section class="card rp">${ms.sort((a, b) => (b.c ? b.c.pct : -99) - (a.c ? a.c.pct : -99)).slice(0, 10).map(x => `<a class="rp-m" href="#/mp/${x.m.id}"><span>${esc(x.m.name)}</span>${x.st ? '<span class="xtag stall">תקוע</span>' : `<span class="kp-d ${x.c.pct > 1 ? 'up' : ''}"><span class="ltr">${x.c.pct >= 0 ? '+' : ''}${Math.round(x.c.pct)}%</span></span>`}</a>`).join('')}</section>
     ${eff.filter(v => v != null).length >= 3 ? `<div class="section-title"><span>כושר אירובי</span><small>וואט לכל פעימה</small></div><section class="card rp">${miniLine(eff)}<p class="sub sm" style="margin:6px 2px 0">מחושב מכל רכיבה עם דופק: הוואט הממוצע חלקי הדופק היציב מהדקה העשירית. קו שעולה אומר שהלב עובד פחות על אותו מאמץ.</p></section>` : ''}`;
 }
 function vReport() {
   let h = dataHead('report', 'כל מה שחשוב כדי להחליט על השבוע הבא');
   if (!S.loaded) return h + '<div class="empty">טוען נתונים</div>' + nav('data');
-  const t = today(), cur = S.rWk === 'cur', ws = cur ? weekStartOf(t) : addDays(weekStartOf(t), -7), we = cur ? t : addDays(ws, 6), pws = addDays(ws, -7), pwe = addDays(ws, -1);
-  h += `<div class="spseg" role="tablist" style="margin:0 0 14px">${[['last', 'השבוע שעבר'], ['cur', 'השבוע עד היום']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${(k === 'cur') === cur}" class="${(k === 'cur') === cur ? 'on' : ''}" data-a="rWk" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const t = today(), cur = S.rWk !== 'last', ws = cur ? weekStartOf(t) : addDays(weekStartOf(t), -7), we = cur ? t : addDays(ws, 6), pws = addDays(ws, -7), pwe = addDays(ws, -1);
+  h += `<div class="spseg" role="tablist" style="margin:0 0 14px">${[['cur', 'השבוע עד היום'], ['last', 'השבוע שעבר']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${(k === 'cur') === cur}" class="${(k === 'cur') === cur ? 'on' : ''}" data-a="rWk" data-k="${k}">${l}</button>`).join('')}</div>`;
   h += `<div class="sub sm" style="margin:-6px 4px 12px">${fmtDate(ws)} עד ${fmtDate(we)}</div>`;
   h += jumpBar([['j-sum', 'סיכום'], ['j-area', 'אזורים'], ['j-str', 'כוח'], ['j-spin', 'ספינינג'], ['j-kpi', 'מדדים'], ['j-cons', 'עקביות']]);
   h += `<span id="j-sum" class="janc"></span>`;
@@ -5317,9 +5438,11 @@ function vReport() {
   const vol = volumeKg(ws, we), pvol = volumeKg(pws, pwe), dayVol = days.map(d => setsOn(d).reduce((a, x) => a + x.weight * x.reps, 0));
   const wt = weightTrend(), rt = rateTxt(wt ? wt.rate : null), pt = protTarget(), pl = days.map(protOn).filter(v => v != null);
   const pAvg = pl.length ? Math.round(pl.reduce((a, b) => a + b, 0) / pl.length) : null, pHit = pt ? pl.filter(v => v >= pt).length : 0;
-  h += `<div class="rk-g">
-    ${card('dumbbell', 'אימוני כוח', `<div class="rk-row">${ring(planned ? sd.length / planned : sd.length ? 1 : 0, `<b class="num">${sd.length}</b><small class="ltr num">/${planned || sd.length}</small>`)}<div class="rk-v"><b class="num">${nSets}</b><small>סטים</small></div></div>`)}
-    ${card('up', 'נפח', `<div class="rk-v big"><b class="num ltr">${(vol / 1000).toFixed(1)}</b><small>טון</small>${pvol ? chip(Math.round((vol - pvol) / pvol * 100), '%') : ''}</div>${bars(dayVol)}`)}
+  loadHealth();
+  h += weekDash(ws, we, pws, cur);
+  h += `<div class="rk-g rk-g2">
+    ${'' && card('dumbbell', 'אימוני כוח', `<div class="rk-row">${ring(planned ? sd.length / planned : sd.length ? 1 : 0, `<b class="num">${sd.length}</b><small class="ltr num">/${planned || sd.length}</small>`)}<div class="rk-v"><b class="num">${nSets}</b><small>סטים</small></div></div>`)}
+    ${'' && card('up', 'נפח', `${bars(dayVol)}`)}
     ${card('scale', 'משקל מגמה', wt ? `<div class="rk-v big"><b class="num ltr">${fmtW(Math.round(wt.now * 10) / 10)}</b><small>ק״ג</small></div><div class="rk-s ${rt.k}"><span class="ltr">${fmtRate(wt.rate)}</span> בשבוע, ${rt.t}</div>` : '<div class="rk-s">אין שקילות</div>')}
     ${card('egg', 'חלבון', `<div class="rk-row">${ring(days.length ? pHit / days.length : 0, `<b class="num">${pHit}</b><small class="ltr num">/${days.length}</small>`)}<div class="rk-v"><b class="num">${pAvg ?? '-'}</b><small>גרם ביום${pt ? `, יעד ${pt}` : ''}</small></div></div>`)}</div>`;
   /* סטים לאזור: פס ישיר בצהוב, עקיף בצהוב שקוף, וקו יעד */
@@ -5335,7 +5458,7 @@ function vReport() {
     if (!wk.length || before.length < 2) return null; const a = Math.max(...before.map(x => x.v)), b = Math.max(...wk.map(x => x.v)); return b > a * 1.01 ? { m, p: (b - a) / a * 100 } : null; }).filter(Boolean).sort((a, b) => b.p - a.p).slice(0, 6);
   const stl = ms.filter(m => S.sets.some(x => x.machine_id === m.id && x.workout_date >= addDays(we, -21)) && stallOf(m.id)), pm = Math.max(1, ...up.map(x => x.p));
   h += `<span id="j-str" class="janc"></span><div class="section-title"><span>כוח משוער</span><small>${cur ? 'השבוע' : 'בשבוע שעבר'} מול 6 השבועות שלפני</small></div><section class="card rbars">
-    ${up.length ? up.map(x => `<a class="rb rbm" href="#/m/${x.m.id}"><span class="rb-n">${esc(x.m.name)}</span><span class="rb-t"><i class="d" style="width:${(x.p / pm * 100).toFixed(1)}%"></i></span><span class="rb-v"><b class="ltr num up">+${Math.round(x.p)}%</b></span></a>`).join('') : '<div class="sub sm">אין שיא חדש בשבוע הזה</div>'}
+    ${up.length ? up.map(x => `<a class="rb rbm" href="#/mp/${x.m.id}"><span class="rb-n">${esc(x.m.name)}</span><span class="rb-t"><i class="d" style="width:${(x.p / pm * 100).toFixed(1)}%"></i></span><span class="rb-v"><b class="ltr num up">+${Math.round(x.p)}%</b></span></a>`).join('') : '<div class="sub sm">אין שיא חדש בשבוע הזה</div>'}
     ${stl.length ? `<div class="stk"><div class="stk-h">${svg(I.swap, 15, 2.4)}<span>בלי שיפור ב־3 האימונים האחרונים</span></div>${stl.map(m => stuckRow(m)).join('')}<p class="sub sm" style="margin:6px 2px 0">לא שברת את השיא שלך במכשיר: לא עוד חזרות ולא משקל כבד יותר. היעד לינואר עדיין בתוקף, וזה סימן שצריך לשנות משהו כדי להגיע אליו.</p></div>` : ''}</section>`;
   /* ספינינג */
   const rides = S.rides.filter(r => r.ride_date >= ws && r.ride_date <= we), prs = S.rides.filter(r => r.ride_date >= pws && r.ride_date <= pwe);
@@ -5343,7 +5466,6 @@ function vReport() {
   const tests = rides.map(spinTest).filter(x => x && x.d != null), eff = rides.map(spinTest).filter(Boolean).map(x => x.eff);
   const w1 = avgW(rides), w0 = avgW(prs), hd = tests.length ? Math.round(tests.reduce((a, x) => a + x.d, 0) / tests.length) : null, rTgt = Math.max(planned, rides.length);
   h += `<span id="j-spin" class="janc"></span><div class="section-title"><span>ספינינג</span></div><div class="rk-g">
-    ${card('bike', 'רכיבות', `<div class="rk-row">${ring(rTgt ? rides.length / rTgt : 0, `<b class="num">${rides.length}</b><small class="ltr num">/${rTgt}</small>`, 'var(--a-shoulders)')}<div class="rk-v"><b class="num">${Math.round(rides.reduce((a, r) => a + (r.duration_sec || 0), 0) / 60)}</b><small>דקות</small></div></div>`)}
     ${card('bike', 'וואט ממוצע', `<div class="rk-v big"><b class="num">${w1 ? Math.round(w1) : '-'}</b>${w1 && w0 ? chip(Math.round(w1 - w0)) : ''}</div>${bars(days.map(d => Number((rideOn(d) || {}).avg_watts) || 0), 'var(--a-shoulders)', true)}`)}
     ${card('heart', 'דופק בספינינג', `<div class="rk-v big"><b class="num ltr">${hd == null ? '-' : (hd > 0 ? '+' : '') + hd}</b><small>מול הרגיל</small></div><div class="rk-s">באותם וואטים. ${hd == null ? 'צריך דופק מהשעון' : hd >= 3 ? 'סימן לעייפות' : hd <= -2 ? 'הכושר משתפר' : 'כמו הרגיל'}</div>`)}
     ${card('up', 'וואט לפעימה', `<div class="rk-v big"><b class="num ltr">${eff.length ? (eff.reduce((a, b) => a + b, 0) / eff.length).toFixed(2) : '-'}</b></div><div class="rk-s">יעילות אירובית, ככל שעולה יותר טוב</div>`)}</div>`;
@@ -5374,7 +5496,7 @@ function stuckRow(m) {
   const best = (d0, d1) => S.sets.filter(x => x.machine_id === m.id && x.workout_date >= d0 && x.workout_date <= d1).reduce((a, x) => !a || e1Raw(x) > e1Raw(a) ? x : a, null);
   const pbS = best('0000', addDays(st.since, -1)), lS = best(st.since, today()), tg = coachTarget(m);
   const tx = x => x ? `<span class="ltr num">${fmtW(x.weight)}×${x.reps}</span>` : '-';
-  return `<a class="stk-r" href="#/m/${m.id}"><span class="stk-n">${esc(m.name)}</span><span class="stk-v"><small>שיא</small>${tx(pbS)}</span><span class="stk-v"><small>עכשיו</small>${tx(lS)}</span><span class="stk-v stk-a"><small>הבא</small>${tg ? `<span class="ltr num">${fmtW(tg.w)}×${tg.lo}</span>` : '-'}</span></a>`;
+  return `<a class="stk-r" href="#/mp/${m.id}"><span class="stk-n">${esc(m.name)}</span><span class="stk-v"><small>שיא</small>${tx(pbS)}</span><span class="stk-v"><small>עכשיו</small>${tx(lS)}</span><span class="stk-v stk-a"><small>הבא</small>${tg ? `<span class="ltr num">${fmtW(tg.w)}×${tg.lo}</span>` : '-'}</span></a>`;
 }
 /* 7.7: דף הבית: התקדמות בכוח ובספינינג. כוח משוער לחזרה אחת, ממוצע על המכשירים הפעילים */
 /* 10.4: מכשיר חדש לא נספר: צריך 3 אימונים לפחות ושבועיים מהאימון הראשון. נקודת המוצא היא הטוב משני האימונים הראשונים, כי באימון הראשון רק מגששים משקל */
@@ -5389,6 +5511,124 @@ function e1Prog(mid, days = 28) {
   const now = Math.max(...rec.slice(-2).map(x => x.v));
   return { pct: (now - base) / base * 100, from };
 }
+
+/* ===================== 10.12: דשבורד, גרפים ודופק ===================== */
+/* גרף זמן משמאל לימין: נקודות או עמודות לפי תאריך */
+function tsChart(pts, o = {}) {
+  if (!pts.length) return '';
+  const W = o.W || 340, H = o.H || 150, pl = 32, pr = 12, T = 16, B = 24, c = o.c || 'var(--accent)';
+  const t0 = parseYmd(o.from).getTime(), t1 = Math.max(parseYmd(o.to || today()).getTime(), t0 + 864e5);
+  const vals = [...pts.map(p => p.v), ...pts.map(p => p.v2).filter(v => v != null), ...(o.target != null ? [o.target] : []), ...(o.zero ? [0] : [])];
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = Math.max(o.minPad || 1, (hi - lo) * 0.15); lo -= pad; hi += pad; if (o.floor != null) lo = Math.max(o.floor, lo);
+  /* בעמודות: הבסיס נמוך מספיק כדי שהעמודה תראה את הגובה האמיתי */
+  if (o.bars) { lo = Math.max(o.floor ?? 0, Math.floor((Math.min(...pts.map(p => p.v)) - 25) / 10) * 10); hi = Math.max(...vals) + 4; }
+  const X = d => pl + (parseYmd(d).getTime() - t0) / (t1 - t0) * (W - pl - pr), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const raw = (hi - lo) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw || 1))), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw) || raw;
+  let g = ''; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.07)"/><text x="${pl - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--faint)" direction="ltr">${o.fmt ? o.fmt(v) : Math.round(v * 10) / 10}</text>`;
+  if (o.zero) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="rgba(255,255,255,.22)"/>`;
+  const md = addDays(o.from, Math.round(dayDiff(o.to || today(), o.from) / 2));
+  const tk = [[o.from, 'start'], [md, 'middle'], [o.to || today(), 'end']].map(([d, a]) => `<text x="${X(d).toFixed(1)}" y="${H - 7}" text-anchor="${a}" font-size="10.5" font-weight="700" fill="var(--faint)" direction="ltr">${d === today() ? 'היום' : shortDate(d)}</text>`).join('');
+  let body = '';
+  if (o.target != null) body += `<line x1="${pl}" x2="${W - pr}" y1="${Y(o.target).toFixed(1)}" y2="${Y(o.target).toFixed(1)}" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+  if (o.bars) { const bw = Math.max(4, Math.min(12, (W - pl - pr) / 34));
+    body += pts.map(p => `<rect x="${(X(p.d) - bw / 2).toFixed(1)}" y="${Y(p.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, Y(lo) - Y(p.v)).toFixed(1)}" rx="${(bw / 3).toFixed(1)}" fill="${c}" opacity=".85"/>${p.v2 != null ? `<circle cx="${X(p.d).toFixed(1)}" cy="${Y(p.v2).toFixed(1)}" r="2.8" fill="#fff"/>` : ''}`).join(''); }
+  else { const ln = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.d).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(''), lp = pts[pts.length - 1];
+    if (o.area) body += `<path d="${ln}L${X(lp.d).toFixed(1)} ${Y(lo).toFixed(1)}L${X(pts[0].d).toFixed(1)} ${Y(lo).toFixed(1)}Z" fill="${c}" opacity=".12"/>`;
+    body += `<path d="${ln}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.length < 25 ? pts.map(p => `<circle cx="${X(p.d).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="${c}"/>`).join('') : ''}<circle cx="${X(lp.d).toFixed(1)}" cy="${Y(lp.v).toFixed(1)}" r="5" fill="${c}" stroke="var(--surface)" stroke-width="2.5"/>`; }
+  return `<svg class="tsc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || 'גרף')}" style="direction:ltr">${g}${body}${tk}</svg>`;
+}
+const pctTxt = v => v == null ? '' : `${v > 0 ? '+' : ''}${Math.abs(v) < 10 ? Math.round(v * 10) / 10 : Math.round(v)}%`;
+const setTxt0 = x => x ? `${fmtW(x.weight)}×${x.reps}` : '-';
+function bestSetOn(mid, dates) { const ds = new Set(dates); return S.sets.filter(x => x.machine_id === mid && ds.has(x.workout_date)).reduce((a, x) => (!a || (e1Raw(x) || 0) > (e1Raw(a) || 0) ? x : a), null); }
+/* מדד כוח: לכל יום, הממוצע על המכשירים של המצב העדכני מול נקודת המוצא לפני 30 יום */
+function strengthIdx(days = 30) {
+  const t = today(), from = addDays(t, -days);
+  const info = S.machines.filter(m => !m.archived && !isNewMachine(m.id) && S.sets.some(x => x.machine_id === m.id && x.workout_date > from)).map(m => {
+    const sr = e1RawSeries(m.id), old = sr.filter(x => x.d <= from);
+    const baseL = old.length ? old.slice(-3) : sr.slice(0, 2), base = Math.max(...baseL.map(x => x.v));
+    const rec = sr.filter(x => x.d > from && !baseL.includes(x));
+    return { m, base, baseL, rec };
+  }).filter(x => x.base > 0 && x.rec.length);
+  const ds = [...new Set(info.flatMap(x => x.rec.map(r => r.d)))].sort(), pts = [{ d: from, v: 0 }];
+  ds.forEach(d => { const l = info.map(x => { const r = x.rec.filter(y => y.d <= d); return r.length ? (Math.max(...r.slice(-2).map(y => y.v)) / x.base - 1) * 100 : 0; }); pts.push({ d, v: l.reduce((a, b) => a + b, 0) / l.length }); });
+  info.forEach(x => { x.now = Math.max(...x.rec.slice(-2).map(y => y.v)); x.pct = (x.now / x.base - 1) * 100; x.bS = bestSetOn(x.m.id, x.baseL.map(y => y.d)); x.nS = bestSetOn(x.m.id, x.rec.slice(-2).map(y => y.d)); });
+  return { from, pts, info };
+}
+function homeStrength() {
+  const { from, pts, info } = strengthIdx(30), nNew = S.machines.filter(m => !m.archived && isNewMachine(m.id) && S.sets.some(x => x.machine_id === m.id && x.workout_date > from)).length;
+  const hd = `<div class="hp-hd">${svg(I.dumbbell, 17, 2.4)}<span>כוח</span><small>30 יום אחורה, מ־<span class="ltr num">${shortDate(from)}</span> עד היום</small></div>`;
+  if (!info.length) return `<section class="card hp">${hd}<div class="prg-e">אחרי כמה אימונים על אותם מכשירים יופיע כאן כמה התחזקת.</div></section>`;
+  const now = pts[pts.length - 1].v, top = info.slice().sort((a, b) => b.pct - a.pct).slice(0, 4);
+  return `<section class="card hp" aria-label="התקדמות בכוח, 30 יום">${hd}
+    <div class="hp-big"><b class="ltr num${now > 0.5 ? ' up' : now < -0.5 ? ' dn' : ''}">${pctTxt(now)}</b><span>כוח משוער, ממוצע ב־<span class="num">${info.length}</span> מכשירים, לעומת לפני 30 יום</span></div>
+    ${tsChart(pts, { from, zero: true, fmt: v => `${Math.round(v)}%`, area: true, label: 'שינוי בכוח המשוער ב־30 יום', minPad: 2 })}
+    <div class="hp-l">${top.map(x => `<a class="hp-r" href="#/mp/${x.m.id}" aria-label="${esc(x.m.name)}: לפני ${setTxt0(x.bS)}, עכשיו ${setTxt0(x.nS)}"><span class="hp-n">${esc(x.m.name)}</span><span class="hp-v"><small>לפני</small><span class="ltr num">${setTxt0(x.bS)}</span></span><span class="hp-v now"><small>עכשיו</small><span class="ltr num">${setTxt0(x.nS)}</span></span><b class="ltr num${x.pct > 0.5 ? ' up' : x.pct < -0.5 ? ' dn' : ''}">${pctTxt(x.pct)}</b><span class="hp-ch" aria-hidden="true">${svg(I.fwd, 14, 2.6)}</span></a>`).join('')}</div>
+    ${nNew ? `<div class="prg-nw">${nNew === 1 ? 'מכשיר חדש אחד עוד לא נספר' : `<span class="num">${nNew}</span> מכשירים חדשים עוד לא נספרים`}. נספר אחרי 3 אימונים ושבועיים</div>` : ''}</section>`;
+}
+function homeSpin() {
+  const t = today(), from = addDays(t, -30), sp = spinTarget(t);
+  const all = S.rides.filter(r => r.avg_watts && r.ride_date <= t).sort((a, b) => a.ride_date < b.ride_date ? -1 : 1);
+  const win = all.filter(r => r.ride_date > from), before = all.filter(r => r.ride_date <= from).slice(-5);
+  const hd = `<div class="hp-hd sp">${svg(I.bike, 17, 2.4)}<span>ספינינג</span><small>30 יום אחורה, מ־<span class="ltr num">${shortDate(from)}</span> עד היום</small></div>`;
+  if (!win.length) return `<section class="card hp">${hd}<div class="prg-e">אחרי כמה רכיבות עם וואט יופיע כאן הקצב שלך מול היעד.</div></section>`;
+  const avg = l => l.length ? Math.round(l.reduce((a, r) => a + Number(r.avg_watts), 0) / l.length) : null;
+  const now = avg(win.slice(-5)), prev = before.length ? avg(before) : win.length >= 6 ? avg(win.slice(0, 3)) : null, d = now != null && prev ? now - prev : null;
+  return `<section class="card hp" aria-label="התקדמות בספינינג, 30 יום">${hd}
+    <div class="hp-big"><b class="num">${now}</b><span>וואט, ממוצע 5 רכיבות אחרונות</span></div>
+    ${tsChart(win.map(r => ({ d: r.ride_date, v: Number(r.avg_watts) })), { from, target: sp.w, c: 'var(--a-shoulders)', fmt: v => Math.round(v), label: 'וואט ממוצע ברכיבות, 30 יום', minPad: 4 })}
+    <div class="hp-cmp"><div><small>לפני 30 יום</small><b class="num">${prev ?? '-'}</b></div><div><small>עכשיו</small><b class="num">${now}</b></div><div><small>שינוי</small><b class="ltr num${d > 0 ? ' up' : d < 0 ? ' dn' : ''}">${d == null ? '-' : (d > 0 ? '+' : '') + d}</b></div><div><small>יעד</small><b class="num">${sp.w}</b></div></div>
+    <div class="hp-leg"><span><i class="ln sp"></i>וואט ממוצע ברכיבה</span><span><i class="ds"></i>יעד</span></div></section>`;
+}
+/* דופק ממוצע לסוג אימון בטווח תאריכים: מהשעון, ואם אין, מה שנשמר */
+function hrAvgRange(from, to, sp) {
+  const v = [];
+  if (sp) S.rides.filter(r => r.ride_date >= from && r.ride_date <= to).forEach(r => { const h = rideHr(r); if (h && h.avg) v.push(h.avg); });
+  else Object.keys(S.days).filter(d => d >= from && d <= to && setsOn(d).length).forEach(d => { const st = winStats(strengthWin(d)); const a = st ? st.avg : Number(S.days[d].avg_hr) || null; if (a) v.push(a); });
+  return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+}
+/* נתונים, שבוע: שני אריחים, כוח וספינינג, מול אותם ימים בשבוע שלפני */
+function weekDash(ws, we, pws, cur) {
+  const pe = addDays(pws, dayDiff(we, ws)), pc = (a, b) => a != null && b ? Math.round((a - b) / b * 100) : null;
+  const dch = (v, good = true) => v == null ? '' : `<span class="wdc ${!good ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : ''}"><span class="ltr">${v > 0 ? '+' : ''}${v}%</span></span>`;
+  const sdays = []; for (let d = ws; d <= we; d = addDays(d, 1)) if (setsOn(d).length) sdays.push(d);
+  const nSets = sdays.reduce((a, d) => a + setsOn(d).length, 0), vol = volumeKg(ws, we), pvol = volumeKg(pws, pe);
+  const hk = hrAvgRange(ws, we, false), phk = hrAvgRange(pws, pe, false);
+  const rides = S.rides.filter(r => r.ride_date >= ws && r.ride_date <= we), prs = S.rides.filter(r => r.ride_date >= pws && r.ride_date <= pe);
+  const aw = l => { const v = l.map(r => Number(r.avg_watts)).filter(Boolean); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+  const w1 = aw(rides), w0 = aw(prs), hs = hrAvgRange(ws, we, true), phs = hrAvgRange(pws, pe, true);
+  const mins = Math.round(rides.reduce((a, r) => a + (Number(r.duration_sec) || 0), 0) / 60), km = rides.reduce((a, r) => a + (Number(r.distance_km) || 0), 0);
+  const met = (l, v, u, ch, pv) => `<div class="wdm"><span class="wdl">${l}</span><span class="wdv"><b class="num ltr">${v ?? '-'}</b>${u ? `<small>${u}</small>` : ''}${ch}</span>${pv != null ? `<span class="wdp">שבוע קודם <span class="ltr num">${pv}</span></span>` : '<span class="wdp">&nbsp;</span>'}</div>`;
+  return `<div class="wdg" aria-label="${cur ? 'השבוע עד היום' : 'השבוע שעבר'}, מול אותם ימים בשבוע שלפני">
+    <section class="card wd2"><div class="wd2-h">${svg(I.dumbbell, 17, 2.4)}<span>כוח</span></div>
+      ${met('נפח', (vol / 1000).toFixed(1), 'טון', dch(pc(vol, pvol)), pvol ? (pvol / 1000).toFixed(1) : null)}
+      ${met('דופק ממוצע', hk, '', dch(pc(hk, phk), false), phk)}
+      <div class="wd2-f"><span class="num">${sdays.length}</span> אימונים<span class="sep">·</span><span class="num">${nSets}</span> סטים</div></section>
+    <section class="card wd2 sp"><div class="wd2-h">${svg(I.bike, 17, 2.4)}<span>ספינינג</span></div>
+      ${met('וואט ממוצע', w1, '', dch(pc(w1, w0)), w0)}
+      ${met('דופק ממוצע', hs, '', dch(pc(hs, phs), false), phs)}
+      <div class="wd2-f"><span class="num">${rides.length}</span> רכיבות<span class="sep">·</span><span class="num">${mins}</span> דקות${km ? `<span class="sep">·</span><span class="num ltr">${fmtW(Math.round(km * 10) / 10)}</span> ק״מ` : ''}</div></section></div>
+    <div class="sub sm wdg-n">מול אותם ימים בשבוע שלפני. בדופק אין צבע, כי עלייה או ירידה תלויות במאמץ.</div>`;
+}
+/* דופק: גרף 30 יום והתפלגות לפי אזורי דופק, לכוח ולספינינג בנפרד */
+function hrKindCard(sp) {
+  const t = today(), from = addDays(t, -29), l = hrWins(from).filter(x => (x.kind !== 'כוח') === sp && !x.live).map(x => ({ x, st: winStats(x.w) })).filter(r => r.st).reverse();
+  const hd = `<div class="hk-h${sp ? ' sp' : ''}">${svg(sp ? I.bike : I.dumbbell, 17, 2.4)}<span>${sp ? 'ספינינג' : 'כוח'}</span><small>30 יום אחורה</small></div>`;
+  if (!l.length) return `<section class="card hk">${hd}<div class="sub sm">אין אימונים עם דופק מהשעון ב־30 הימים האחרונים.</div></section>`;
+  const age = (S.settings.body || {}).birthYear ? new Date().getFullYear() - Number(S.settings.body.birthYear) : null;
+  const allP = l.flatMap(r => r.st.pts), obs = Math.max(...allP.map(p => p.v)), hm = age && age > 10 ? Math.max(220 - age, obs) : obs;
+  const Z = [[0, .6, 'מנוחה'], [.6, .7, 'קל'], [.7, .8, 'אירובי'], [.8, .9, 'קשה'], [.9, 9, 'מקסימלי']];
+  const zc = Z.map(([a, b]) => allP.filter(p => p.v >= a * hm && p.v < b * hm).length), tot = allP.length || 1, zp = zc.map(c => Math.round(c / tot * 100));
+  const op = [.18, .35, .55, .78, 1], col = sp ? '255,138,61' : '252,193,0';
+  const avg = Math.round(l.reduce((a, r) => a + r.st.avg, 0) / l.length), mx = Math.max(...l.map(r => r.st.max));
+  return `<section class="card hk" aria-label="דופק ב${sp ? 'ספינינג' : 'כוח'}, 30 יום">${hd}
+    <div class="hk-s"><div><small>ממוצע</small><b class="num">${avg}</b></div><div><small>הכי גבוה</small><b class="num">${mx}</b></div><div><small>אימונים</small><b class="num">${l.length}</b></div></div>
+    ${tsChart(l.map(r => ({ d: r.x.date, v: r.st.avg, v2: r.st.max })), { from, bars: true, c: sp ? 'var(--a-shoulders)' : 'var(--accent)', fmt: v => Math.round(v), floor: 40, minPad: 6, label: 'דופק ממוצע ומרבי בכל אימון' })}
+    <div class="hp-leg"><span><i class="br${sp ? ' sp' : ''}"></i>ממוצע באימון</span><span><i class="wd"></i>הכי גבוה</span></div>
+    <div class="hk-zh">זמן לפי אזור דופק<small>מתוך דופק מרבי <span class="num">${Math.round(hm)}</span>${age ? '' : ', לפי הגבוה שנמדד'}</small></div>
+    <div class="hk-zb" role="img" aria-label="${Z.map((z, i) => `${z[2]} ${zp[i]}%`).join(', ')}">${zp.map((v, i) => v ? `<i style="flex:${v};background:rgba(${col},${op[i]})"></i>` : '').join('')}</div>
+    <div class="hk-zl">${Z.map((z, i) => `<span><i style="background:rgba(${col},${op[i]})"></i>${z[2]}<b class="num">${zp[i]}%</b></span>`).join('')}</div></section>`;
+}
+
 function dashProg() {
   const t = today(), act = S.machines.filter(m => !m.archived && S.sets.some(x => x.machine_id === m.id && x.workout_date >= addDays(t, -21)));
   const ch = act.map(m => ({ m, c: e1Prog(m.id) })).filter(x => x.c), nNew = act.filter(m => isNewMachine(m.id)).length;
@@ -5405,9 +5645,8 @@ function dashProg() {
       <div class="prg-l">${top.map(x => `<a class="prg-r" href="#/m/${x.m.id}"><span class="prg-n">${esc(x.m.name)}</span><span class="prg-b" aria-hidden="true"><i style="width:${(Math.max(4, Math.abs(x.c.pct) / mx * 100)).toFixed(0)}%"${x.c.pct < 0 ? ' class="dn"' : ''}></i></span><b class="ltr num">${pctT(x.c.pct)}</b></a>`).join('')}</div>`;
   const rBlock = wAvg == null ? `<div class="prg-e">אחרי כמה רכיבות עם וואט יופיע כאן הקצב שלך מול היעד.</div>`
     : `<div class="prg-sp"><div class="prg-big"><b class="num">${wAvg}</b><span>וואט, ממוצע 5 רכיבות אחרונות. יעד <span class="num">${sp.w}</span></span></div>${line}</div>`;
-  return `<div class="section-title"><span>התקדמות</span><a href="#/report">לדוח</a></div><section class="card prg" aria-label="התקדמות">
-    <div class="prg-h">${svg(I.dumbbell, 17, 2.4)}<span>כוח</span></div>${sBlock}
-    <div class="prg-h sp">${svg(I.bike, 17, 2.4)}<span>ספינינג</span></div>${rBlock}</section>`;
+  void sBlock; void rBlock;
+  return `<div class="section-title"><span>התקדמות</span><a href="#/report">לנתונים</a></div>${homeStrength()}${homeSpin()}`;
 }
 function protSheet() {
   const d0 = protDay(), pt = protTarget(), days = Array.from({ length: 7 }, (_, i) => addDays(d0, -i));
@@ -5429,7 +5668,7 @@ function highlights() {
     const pd = prev.reduce((a, x) => x.workout_date > a ? x.workout_date : a, ''), pw = Math.max(...prev.filter(x => x.workout_date === pd).map(x => x.weight)), nw = Math.max(...wk.map(x => x.weight));
     if (nw > pw) ups.push({ m, d: round2(nw - pw), nw });
   }
-  ups.sort((a, b) => b.d / b.nw - a.d / a.nw).slice(0, 2).forEach(u => wins.push({ ic: 'up', t: `<b class="ltr num">+${fmtW(u.d)}</b> ק״ג`, s: esc(u.m.name), h: `#/m/${u.m.id}` }));
+  ups.sort((a, b) => b.d / b.nw - a.d / a.nw).slice(0, 2).forEach(u => wins.push({ ic: 'up', t: `<b class="ltr num">+${fmtW(u.d)}</b> ק״ג`, s: esc(u.m.name), h: `#/mp/${u.m.id}` }));
   /* שיא וואט בספינינג */
   const wr = S.rides.filter(r => r.ride_date >= ws && r.ride_date <= t && r.avg_watts), old = S.rides.filter(r => r.ride_date < ws && r.ride_date >= addDays(ws, -42) && r.avg_watts);
   if (wr.length && old.length) { const b = wr.reduce((a, r) => (Number(r.avg_watts) > Number(a.avg_watts) ? r : a)), ob = Math.max(...old.map(r => Number(r.avg_watts)));
@@ -5448,7 +5687,7 @@ function highlights() {
   }
   /* מכשיר תקוע */
   const st = S.machines.filter(m => !m.archived && S.sets.some(x => x.machine_id === m.id && x.workout_date >= addDays(t, -14)) && stallOf(m.id))[0];
-  if (st) miss.push({ ic: 'swap', t: 'תקוע 3 אימונים', s: esc(st.name), h: `#/m/${st.id}` });
+  if (st) miss.push({ ic: 'swap', t: 'תקוע 3 אימונים', s: esc(st.name), h: `#/mp/${st.id}` });
   /* קצב המשקל */
   const wt = weightTrend(), rt = rateTxt(wt ? wt.rate : null);
   if (wt && wt.rate != null && rt.k === 'ok' && wins.length < 3) wins.push({ ic: 'up', t: `<b class="ltr num">${fmtRate(wt.rate)}</b> בשבוע`, s: 'משקל בקצב היעד', h: '#/body' });
@@ -6645,27 +6884,33 @@ function vMachines() {
 }
 /* 10.2: דף מכשיר: מה עשית בו, כמה התחזקת, ומשם עריכה. העריכה היא פעולה משנית */
 function vMachinePage(id) {
-  const m = machineById(id);
-  if (!m) return pageHead('מכשיר', { back: '#/machines', backLabel: 'מכשירים' }) + `<div class="empty">${S.loaded ? 'המכשיר לא נמצא.' : 'טוען'}</div>` + nav('machines');
-  const t = today(), rg = rangeOf(m), how = howOf(m), setup = setupOf(m);
+  const m = machineById(id), bk = S.prevHash && !/^#\/(mp|edit)\//.test(S.prevHash) ? S.prevHash : '#/machines';
+  if (!m) return pageHead('מכשיר', { back: bk }) + `<div class="empty">${S.loaded ? 'המכשיר לא נמצא.' : 'טוען'}</div>` + nav('machines');
+  const t = today(), rg = rangeOf(m), how = howOf(m), setup = setupOf(m), tg = coachOn() ? coachTarget(m, t) : null;
   const mine = S.sets.filter(x => x.machine_id === id).slice().sort((a, b) => a.workout_date < b.workout_date ? 1 : a.workout_date > b.workout_date ? -1 : (a.created_at < b.created_at ? -1 : 1));
   const byD = []; mine.forEach(x => { let g = byD.find(o => o.d === x.workout_date); if (!g) { g = { d: x.workout_date, s: [] }; byD.push(g); } g.s.push(x); });
   const best = S.maxByMachine[id] != null ? S.maxByMachine[id] : (mine.length ? Math.max(...mine.map(x => x.weight)) : null);
+  const sr = e1RawSeries(id), e1 = sr.length ? sr[sr.length - 1].v : null, pr30 = e1Prog(id, 30), st = stallOf(id);
   const inToday = (TEMPLATES[templateFor(t)] || []).includes(m.area) || templateFor(t) === 'F';
-  let h = pageHead(`<span class="mtt">${esc(m.name)}</span>`, { back: '#/machines', backLabel: 'מכשירים', small: true,
-    end: `<span class="pill neutral apill"><span class="dot" style="background:${areaColor(m.area)}"></span>${areaName(m.area)}</span>` });
-  h += `<section class="card mp-top">${photoUrl(m) ? `<button type="button" class="mp-ph" data-a="photoZoom" data-id="${id}" aria-label="הגדלת התמונה">${photoHtml(m)}</button>` : `<a class="mp-ph mp-ph0" href="#/edit/${id}" aria-label="הוספת תמונה">${svg(I.camera, 30, 2)}<small>הוספת תמונה</small></a>`}
-    <div class="mp-f">${[
-      ['שיא', best != null && best > 0 ? `<b class="num ltr">${fmtW(best)}</b><small>ק״ג</small>` : '<i class="na">-</i>'],
-      ['פעם אחרונה', byD[0] ? `<b class="num">${shortDate(byD[0].d)}</b>` : '<i class="na">-</i>'],
-      ['טווח חזרות', rg ? `<b class="num ltr">${rg.lo}–${rg.hi}</b>` : '<small>לפי סוג התרגיל</small>'],
-      ['מנוחה', `<b class="num ltr">${fmtDur(restFor(m))}</b>`]].map(([l, v]) => `<div><span>${l}</span>${v}</div>`).join('')}</div></section>`;
+  let h = pageHead(`<span class="mtt">${esc(m.name)}</span>`, { back: bk, small: true, end: `<span class="pill neutral apill"><span class="dot" style="background:${areaColor(m.area)}"></span>${areaName(m.area)}</span>` });
+  h += `<section class="card mp2">${photoUrl(m) ? `<button type="button" class="mp2-ph" data-a="photoZoom" data-id="${id}" aria-label="הגדלת התמונה">${photoHtml(m, 30, true)}${animUrl(m) ? '<span class="mp2-gif">GIF</span>' : ''}<span class="mp2-zm">${svg(I.search, 15, 2.6)}</span></button>` : `<a class="mp2-ph mp2-ph0" href="#/edit/${id}" aria-label="הוספת תמונה">${svg(I.camera, 30, 2)}<small>הוספת תמונה</small></a>`}
+    <div class="mp2-k">${[
+      ['שיא משקל', best != null && best > 0 ? `<b class="num ltr">${fmtW(best)}</b><small>ק״ג</small>` : '<i class="na">-</i>'],
+      ['כוח משוער', e1 ? `<b class="num ltr">${fmtW(Math.round(e1 * 2) / 2)}</b><small>ק״ג</small>` : '<i class="na">-</i>'],
+      ['הסט הבא', tg ? `<b class="num ltr">${fmtW(tg.w)}</b><small class="ltr">×${tg.lo}–${tg.hi}</small>` : rg ? `<b class="num ltr">${rg.lo}–${rg.hi}</b><small>חזרות</small>` : '<i class="na">-</i>'],
+      ['מנוחה', `<b class="num ltr">${fmtDur(restFor(m))}</b>`]].map(([l, v]) => `<div><span>${l}</span><span class="mp2-v">${v}</span></div>`).join('')}</div></section>`;
   if (inToday && !m.archived) h += `<a class="btn btn-primary btn-big btn-block mp-go" href="#/m/${id}">${svg(I.play, 22, 2.4)}לרישום סטים היום</a>`;
-  h += e1Card(m);
+  if (sr.length >= 2) {
+    const from = sr.length > 12 ? sr[sr.length - 12].d : sr[0].d, pts = sr.filter(x => x.d >= from);
+    h += `<div class="section-title"><span>כוח משוער</span><small>${pts.length} אימונים אחרונים</small></div><section class="card mp2c">
+      <div class="mp2c-h"><div><b class="num ltr">${fmtW(Math.round(e1 * 2) / 2)}</b><small>ק״ג לחזרה אחת</small></div>${st ? '<span class="xtag stall big">בלי שיפור ב־3 אימונים</span>' : pr30 ? `<span class="wdc ${pr30.pct > 0.5 ? 'up' : pr30.pct < -0.5 ? 'dn' : ''}"><span class="ltr">${pctTxt(pr30.pct)}</span> ב־30 יום</span>` : ''}</div>
+      ${tsChart(pts.map(x => ({ d: x.d, v: x.v })), { from, to: pts[pts.length - 1].d, fmt: v => Math.round(v), area: true, minPad: 2, label: 'כוח משוער בכל אימון' })}
+      <p class="sub sm" style="margin:6px 2px 0">לפי המשקל והחזרות של הסט הטוב בכל אימון. עולה כשמוסיפים חזרות או משקל.</p></section>`;
+  }
   h += `<div class="section-title"><span>אימונים אחרונים</span><small>${byD.length ? `${byD.length} אימונים` : ''}</small></div>`;
-  h += byD.length ? `<section class="card mp-hist">${byD.slice(0, 8).map(g => { const top = Math.max(...g.s.map(x => x.weight));
-      return `<a class="mp-r" href="#/history/${g.d}"><span class="mp-d"><b>${shortDate(g.d)}</b><small>${DAY_NAMES[parseYmd(g.d).getDay()]}</small></span><span class="mp-s">${g.s.map(x => `<span class="ltr num${x.weight === top ? ' top' : ''}">${fmtW(x.weight)}×${x.reps}</span>`).join('')}</span>${g.s.some(x => x.is_pr) ? `<span class="mp-pr">${svg(I.trophy, 14, 2.4)}שיא</span>` : ''}</a>`; }).join('')}
-      <p class="sub sm" style="margin:8px 2px 0">משקל בק״ג × חזרות. המודגש הוא הסט הכבד באותו יום.</p></section>`
+  h += byD.length ? `<section class="card mp2h">${byD.slice(0, 10).map(g => { const top = g.s.reduce((a, x) => (!a || (e1Raw(x) || 0) > (e1Raw(a) || 0) ? x : a), null);
+      return `<a class="mp2-r" href="#/history/${g.d}"><span class="mp2-d"><b class="num">${shortDate(g.d)}</b><small>${DAY_NAMES[parseYmd(g.d).getDay()]}</small></span><span class="mp2-s">${g.s.map(x => `<span class="ltr num${x === top ? ' top' : ''}">${fmtW(x.weight)}×${x.reps}</span>`).join('')}</span>${g.s.some(x => x.is_pr) ? `<span class="mp-pr">${svg(I.trophy, 14, 2.4)}</span>` : ''}<span class="chev" aria-hidden="true">${svg(I.fwd, 16, 2.6)}</span></a>`; }).join('')}
+      <p class="sub sm" style="margin:8px 2px 0">משקל בק״ג × חזרות. המודגש הוא הסט הטוב באותו יום. נגיעה פותחת את היום ביומן.</p></section>`
     : '<div class="empty" style="padding:18px">עוד לא נרשמו סטים במכשיר הזה.</div>';
   if (how || setup) h += `<div class="section-title"><span>הערות</span></div><section class="card mp-notes">${setup ? `<div><b>כוונון</b><p>${esc(setup)}</p></div>` : ''}${how ? `<div><b>איך עושים</b><p>${esc(how)}</p></div>` : ''}</section>`;
   h += `<div class="mact">
@@ -9610,7 +9855,7 @@ window.addEventListener('hashchange', () => {
     document.documentElement.dataset.vt = navDir(from, to);
     try { const vt = document.startViewTransition(run); vt.finished.finally(() => { delete document.documentElement.dataset.vt; }); }
     catch (e) { delete document.documentElement.dataset.vt; run(); }
-  } else { flashLoader(); run(); }
+  } else { flashLoader(); document.body.classList.add('pg-in'); run(); clearTimeout(S.pgT); S.pgT = setTimeout(() => document.body.classList.remove('pg-in'), 380); }
 });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.nav a, .dtabs a, .wseg a')) haptic(6); }, true);
 /* 10.2: כשהכותרת הגדולה של המסך עוברת מתחת לסרגל העליון, שם המסך מופיע בסרגל במקום הלוגו */
