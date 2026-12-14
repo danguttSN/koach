@@ -4038,6 +4038,22 @@ i.wd.ok{background:var(--accent-strength)}i.wd.hi{background:var(--accent-warnin
 .bsig.good b{font-size:18px;color:var(--accent-strength-bright)}
 .win-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-strength);color:var(--text-inverse);box-shadow:var(--accent-strength-glow);animation:winp 1.2s ease 1}
 @keyframes winp{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+
+/* ===================== 12.8 ===================== */
+.fat{display:flex;align-items:center;gap:12px;margin-bottom:12px;box-shadow:var(--shadow-card),inset 0 0 0 1px var(--accent-warning)!important}
+.fat.on{box-shadow:var(--shadow-card),inset 0 0 0 1px var(--border-strength)!important}
+.fat-i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-warning-dim);color:var(--accent-warning);flex:none}
+.fat .grow{display:flex;flex-direction:column;gap:3px;min-width:0}.fat b{font-size:15px}.fat small{font-size:12px;color:var(--text-secondary);line-height:1.4}
+.fat-b{flex:none;border:0;border-radius:99px;padding:8px 13px;background:var(--accent-strength);color:var(--text-inverse);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.fat-b.ghost{background:none;color:var(--text-secondary);box-shadow:inset 0 0 0 1.5px var(--border-strong)}
+.stk-f{display:block;font-size:11.5px;font-weight:600;color:var(--text-secondary);margin-top:2px;white-space:normal}
+.rl-l{padding:0 14px!important}
+.rl-r{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-subtle)}
+.rl-r:last-child{border-bottom:0}
+.rl-r .grow{font-size:13.5px;font-weight:600;line-height:1.35}
+.rl-in{width:72px!important;min-height:40px!important;text-align:center;font-weight:800;flex:none}
+.rl-in[data-chg]{box-shadow:inset 0 0 0 1.5px var(--accent-strength)!important}
+.ct-ta{min-height:110px;line-height:1.5;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -4094,7 +4110,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '12.7';
+const APP_VERSION = '12.8';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -5972,10 +5988,14 @@ function e1RawSeries(mid, upto = today()) {
 }
 /* תקוע: 3 האימונים האחרונים, על פני 10 ימים לפחות, בלי עוד חזרות ובלי משקל כבד יותר ממה שכבר עשית. צריך לפחות 5 אימונים במכשיר */
 function stallOf(mid) {
-  const sr = e1RawSeries(mid); if (sr.length < 5) return null;
-  const l3 = sr.slice(-3), prev = sr.slice(0, -3); if (dayDiff(l3[2].d, l3[0].d) < 10) return null;
-  const pb = Math.max(...prev.map(x => x.v)), lb = Math.max(...l3.map(x => x.v)), pw = Math.max(...prev.map(x => x.w)), lw = Math.max(...l3.map(x => x.w));
-  return lb <= pb * 1.005 && lw <= pw ? { since: l3[0].d, pb, lb, n: 3 } : null;
+  const m = machineById(mid), RR = RL(), anc = roleOf(m) === 'anchor', N = anc ? RR.stallAncN : RR.stallAccN, span = anc ? RR.stallAncDays : RR.stallAccDays;
+  const sr = e1RawSeries(mid); if (sr.length < N + 1 || dayDiff(sr[sr.length - 1].d, sr[0].d) < RR.stallAccMin) return null;
+  const lN = sr.slice(-N), prev = sr.slice(0, -N); if (dayDiff(lN[N - 1].d, lN[0].d) < span) return null;
+  const pb = Math.max(...prev.map(x => x.v)), lb = Math.max(...lN.map(x => x.v)), pw = Math.max(...prev.map(x => x.w)), lw = Math.max(...lN.map(x => x.w));
+  if (!(lb <= pb * 1.005 && lw <= pw)) return null;
+  /* עוגן לא מחליפים. שינוי טקטי במקום: פחות משקל וטווח 10 עד 12, או סט נוסף. גיוון: מחליפים תרגיל */
+  const fix = anc ? `שינוי טקטי: להוריד ${RR.stallAncCut}% ל־${fmtW(Math.max(m.min_weight || 0, Math.round(lw * (1 - RR.stallAncCut / 100) / stepOf(m)) * stepOf(m)))} ק״ג ולעבוד 10 עד 12 חזרות, או להוסיף סט` : 'להחליף לתרגיל אחר לאותו שריר';
+  return { since: lN[0].d, pb, lb, n: N, anchor: anc, fix, w: lw };
 }
 function e1Change(mid, days = 28) {
   const sr = e1RawSeries(mid); if (sr.length < 3) return null;
@@ -6151,7 +6171,7 @@ function stuckRow(m) {
   const best = (d0, d1) => S.sets.filter(x => x.machine_id === m.id && x.workout_date >= d0 && x.workout_date <= d1).reduce((a, x) => !a || e1Raw(x) > e1Raw(a) ? x : a, null);
   const pbS = best('0000', addDays(st.since, -1)), lS = best(st.since, today()), tg = coachTarget(m);
   const tx = x => x ? `<span class="ltr num">${fmtW(x.weight)}×${x.reps}</span>` : '-';
-  return `<a class="stk-r" href="#/mp/${m.id}"><span class="stk-n">${esc(m.name)}</span><span class="stk-v"><small>שיא</small>${tx(pbS)}</span><span class="stk-v"><small>עכשיו</small>${tx(lS)}</span><span class="stk-v stk-a"><small>הבא</small>${tg ? `<span class="ltr num">${fmtW(tg.w)}×${tg.lo}</span>` : '-'}</span></a>`;
+  return `<a class="stk-r" href="#/mp/${m.id}"><span class="stk-n">${esc(m.name)}<small class="stk-f">${roleName(m)}: ${st.fix}</small></span><span class="stk-v"><small>שיא</small>${tx(pbS)}</span><span class="stk-v"><small>עכשיו</small>${tx(lS)}</span><span class="stk-v stk-a"><small>הבא</small>${tg ? `<span class="ltr num">${fmtW(tg.w)}×${tg.lo}</span>` : '-'}</span></a>`;
 }
 /* 7.7: דף הבית: התקדמות בכוח ובספינינג. כוח משוער לחזרה אחת, ממוצע על המכשירים הפעילים */
 /* 10.4: מכשיר חדש לא נספר: צריך 3 אימונים לפחות ושבועיים מהאימון הראשון. נקודת המוצא היא הטוב משני האימונים הראשונים, כי באימון הראשון רק מגששים משקל */
@@ -6449,6 +6469,7 @@ function homeDash() {
     ${kpi('#/report', 'ספינינג ממוצע', wAvg, 'W', dlt(wAvg != null ? wAvg - sp.w : null, 'מהיעד', 0, 'W'))}
     ${kpi('#/body', 'משקל גוף', wNow ? fmtW(Math.round(wNow * 10) / 10) : null, 'ק״ג', wch == null ? 'אין מדידה מהשבוע' : dlt(Math.round(wch * 10) / 10, '', 1, '%', true))}</div>`;
   /* נפח כוח שבועי, 8 שבועות */
+  h += fatigueCard();
   h += homeWins(t, ws);
   h += homeVol(t, ws);
   /* מגמת ספינינג */
@@ -7237,7 +7258,32 @@ const propOn = () => S.settings.propagate !== false;
 function planOf(mid) { return S.plan && S.plan.date === today() ? (S.plan.m[mid] || null) : null; }
 function planFor(mid) { if (!S.plan || S.plan.date !== today()) S.plan = { date: today(), m: {} }; return (S.plan.m[mid] = S.plan.m[mid] || {}); }
 function savePlan() { try { localStorage.setItem(PK, JSON.stringify(S.plan)); } catch (e) {} }
-function plannedOf(m) { const p = planOf(m.id), cp = coachPlanSets(m); return Math.max(1, (cp ?? m.default_sets) + (p?.n || 0)); }
+function deloadOn(t = today()) { const d = S.settings.deload; return !!(d && d.from <= t && d.until >= t); }
+function plannedOf(m) { const p = planOf(m.id), cp = coachPlanSets(m), b = Math.max(1, (cp ?? m.default_sets) + (p?.n || 0)); return deloadOn() ? Math.max(1, Math.round(b * (1 - RL().deloadPct / 100))) : b; }
+/* 12.8: עייפות מצטברת. לפחות 2 מתוך 3 תנאים בשבוע האחרון */
+function fatigueCheck(t = today()) {
+  const RR = RL(), w0 = addDays(t, -6), items = [];
+  const avgW = (a, b) => { const r = S.rides.filter(x => x.ride_date >= a && x.ride_date <= b && x.avg_watts); return r.length ? r.reduce((s0, x) => s0 + Number(x.avg_watts), 0) / r.length : null; };
+  const wa = avgW(w0, t), wb = avgW(addDays(t, -13), addDays(t, -7)), drop = wa && wb ? (wb - wa) / wb * 100 : null;
+  let hd = null; try { hd = spinHrDelta(S.rides.filter(r => r.ride_date >= w0 && r.ride_date <= t && r.avg_watts), w0); } catch (e) {}
+  const c1 = (drop != null && drop >= RR.fatSpinPct) || (hd != null && hd >= RR.fatHr);
+  if (c1) items.push(drop != null && drop >= RR.fatSpinPct ? `ספינינג: הוואט הממוצע ירד ${Math.round(drop)}%` : `ספינינג: הדופק עלה ${Math.round(hd)} פעימות באותו וואט`);
+  const worse = S.machines.filter(m => !m.archived).filter(m => { const ss = sessionsOf(m.id, addDays(t, 1), 2); if (ss.length < 2 || ss[0].date < w0) return false;
+    const a = topSets(ss[0]), b = topSets(ss[1]); if (a.top === b.top && a.list.length && b.list.length && Math.max(...a.list.map(x => x.reps)) < Math.max(...b.list.map(x => x.reps))) return true;
+    const ra = ss[0].sets.filter(x => x.rir != null), rb = ss[1].sets.filter(x => x.rir != null); if (ra.length && rb.length) { const av = l => l.reduce((s0, x) => s0 + x.rir, 0) / l.length; if (av(ra) - av(rb) >= RR.fatRir) return true; }
+    return false; });
+  const c2 = worse.length >= RR.fatMachines; if (c2) items.push(`ירידה בביצועים ב־${worse.length} מכשירים: ${worse.slice(0, 3).map(m => m.name).join(', ')}`);
+  const bw = bodyRows().filter(r => r.weight_kg != null), lb = bw[bw.length - 1]; let c3 = false;
+  if (lb && lb.measured_on >= addDays(t, -10)) { const pr = [...bw].reverse().find(r => dayDiff(lb.measured_on, r.measured_on) >= 5); if (pr) { const wk = dayDiff(lb.measured_on, pr.measured_on) / 7, pc = (pr.weight_kg - lb.weight_kg) / pr.weight_kg * 100 / wk; if (pc > RR.fatBodyPct) { c3 = true; items.push(`משקל גוף: ירידה של ${pc.toFixed(1)}% בשבוע`); } } }
+  const n = [c1, c2, c3].filter(Boolean).length;
+  return { on: n >= RR.fatNeed, n, items };
+}
+function fatigueCard() {
+  const t = today();
+  if (deloadOn(t)) return `<section class="card fat on"><span class="fat-i">${svg(I.moon, 20, 2.4)}</span><span class="grow"><b>שבוע הורדת עומס</b><small>עד ${shortDate(S.settings.deload.until)}: ${RL().deloadPct}% פחות סטים, אותם משקלים</small></span><button type="button" class="fat-b ghost" data-a="deloadOff">ביטול</button></section>`;
+  const f = fatigueCheck(t); if (!f.on) return '';
+  return `<section class="card fat"><span class="fat-i">${svg(I.bolt, 20, 2.4)}</span><span class="grow"><b>סימני עייפות מצטברת</b><small>${f.items.join(' · ')}</small><small>המלצה: שבוע הורדת עומס, ${RL().deloadPct}% פחות סטים ואותם משקלים</small></span><button type="button" class="fat-b" data-a="deloadOn">הפעלה</button></section>`;
+}
 function propagate(field, v) {
   if (!propOn() || S.route?.name !== 'm' || !field) return;
   planFor(S.route.a)[field] = v; savePlan(); updFut();
@@ -7956,7 +8002,7 @@ function vEdit(id, prefArea) {
     const m0 = isNew ? null : machineById(id);
     const eid = isNew ? uuid() : id;
     const r0 = S.settings.machineReps?.[eid] || null;
-    S.edit = { key, id: eid, isNew, area: m0?.area || (AREA[prefArea] ? prefArea : null), step: m0 ? stepOf(m0) : 5, anchor: anchorOf(m0), alts: m0 ? [...altsOf(m0)] : [], blob: null, preview: null, rest: S.settings.machineRest?.[eid] || null,
+    S.edit = { key, id: eid, isNew, area: m0?.area || (AREA[prefArea] ? prefArea : null), step: m0 ? stepOf(m0) : 5, anchor: m0 ? roleOf(m0) === 'anchor' : false, alts: m0 ? [...altsOf(m0)] : [], blob: null, preview: null, rest: S.settings.machineRest?.[eid] || null,
       reps: r0 && r0.lo && r0.hi ? { lo: r0.lo, hi: r0.hi } : null, rir: r0?.rir ?? null, kind: S.settings.machineKind?.[eid] || null, sec: S.settings.secArea?.[eid] || null, pname: isNew ? (S.prefName || '') : '' };
     S.prefName = null;
   }
@@ -7997,7 +8043,7 @@ function vEdit(id, prefArea) {
       <div class="seg" role="radiogroup" aria-label="יעד RIR">${[null, 0, 1, 2, 3].map(v => `<button type="button" role="radio" class="${E.rir === v ? 'on' : ''}" data-a="frir" data-v="${v ?? ''}" aria-checked="${E.rir === v}">${v == null ? 'ללא' : v}</button>`).join('')}</div></div>
     <div class="field"><label for="fsetup">כוונון המכשיר</label><input class="input" id="fsetup" value="${esc(isNew ? '' : setupOf(m))}" placeholder="לדוגמה: מושב 4, משענת 2, אחיזה רחבה" autocomplete="off" enterkeyhint="done">
       <div class="sub sm">מוצג קבוע מתחת לשם המכשיר באימון</div></div>
-    <div class="field"><span class="flabel">תרגיל עוגן</span><button type="button" class="tgl2${S.edit && S.edit.anchor ? ' on' : ''}" data-a="edAnchor" aria-pressed="${!!(S.edit && S.edit.anchor)}"><span class="grow"><b>תרגיל עוגן קבוע</b><small>תרגיל שמודדים בו התקדמות. מופיע בתרגילי המפתח בדף הבית</small></span><i aria-hidden="true"></i></button></div>
+    <div class="field"><span class="flabel">תפקיד המכשיר</span><div class="ov-r" role="tablist">${[['anchor', 'עוגן'], ['accessory', 'גיוון']].map(([k, l]) => `<button type="button" class="${(S.edit && S.edit.anchor ? 'anchor' : 'accessory') === k ? 'on' : ''}" data-a="edRole" data-k="${k}">${l}</button>`).join('')}</div><div class="sub sm">עוגן: עולה במשקל אחרי ${RL().anchorSess} אימונים ברצף בראש הטווח, ולא מוחלף כשהוא תקוע. גיוון: עולה אחרי אימון אחד, ומוחלף כשהוא תקוע</div></div>
     ${(() => { const E = S.edit || {}, ea = E.area || (machineById(E.id) || {}).area, al = ea ? sortMachines(S.machines.filter(x => !x.archived && x.area === ea && x.id !== E.id)) : []; return al.length ? `<div class="field"><span class="flabel">חלופות להחלפה מהירה</span><div class="rtypes">${al.map(x => `<button type="button" class="chip${(E.alts || []).includes(x.id) ? ' on' : ''}" data-a="edAlt" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div><div class="sub sm">מופיעות ראשונות כשהמכשיר תפוס ולוחצים החלף</div></div>` : ''; })()}
     <div class="field"><label for="fnote">הערה קבועה</label><input class="input" id="fnote" value="${esc(m.note || '')}" placeholder="לדוגמה: מושב בחריץ 4" autocomplete="off"></div>
     <div class="field"><label for="fhow">איך עושים את התרגיל</label><textarea class="input" id="fhow" rows="3" maxlength="400" placeholder="לדוגמה: גב צמוד למשענת. מושכים עם המרפקים אל הצלעות. יורדים לאט, 3 שניות.">${esc(isNew ? '' : howOf(m))}</textarea>
@@ -9439,6 +9485,7 @@ const A = {
       if (mc.includes('secondary_muscles')) row.secondary_muscles = (E.sec || secOf(old || {}) || []).filter(k => k !== E.area);
       if (mc.includes('weight_increment')) row.weight_increment = E.step;
       const ma = S.settings.machineAnchor = S.settings.machineAnchor || {}; if (E.anchor) ma[E.id] = 1; else delete ma[E.id];
+      if (E.roleSet) { const mr = S.settings.machineRole = S.settings.machineRole || {}; mr[E.id] = E.anchor ? 'anchor' : 'accessory'; }
       const mal = S.settings.machineAlts = S.settings.machineAlts || {}; if ((E.alts || []).length) mal[E.id] = [...E.alts]; else delete mal[E.id]; saveSettings(); }
     enqueue({ table: 'machines', op: 'upsert', row });
     const setup = ($('#fsetup')?.value || '').trim();
@@ -9631,34 +9678,63 @@ function topSets(sess) {
   return { top, list: sess.sets.filter(s => s.weight === top) };
 }
 /* מנוע ההתקדמות. מחזיר משקל, חזרות, טווח, סוג החלטה והסבר */
+/* 12.8: כל המספרים של כללי המאמן במקום אחד. ערכי ברירת מחדל כאן, ומה שתשנה במסך כללי המאמן נשמר בהגדרות */
+const RULES_DEF = {
+  gapHold: 14, gapCut: 21, gapCutPct: 10,           // הפסקה ארוכה: שומרים משקל, ומעל זה יורדים באחוזים
+  painReps: 2,                                      // כאב: כמה חזרות פחות ביעד
+  upRir: 1, anchorSess: 2, anchorRirOne: 3,         // עלייה: RIR מינימלי. עוגן: כמה אימונים ברצף, או אימון אחד עם RIR כזה
+  maxJumpPct: 10, jumpReps: 2,                      // קפיצה גדולה מהאחוז הזה: קודם ראש הטווח ועוד חזרות
+  stallAccN: 3, stallAccDays: 10, stallAccMin: 14,  // תקיעות בגיוון: אימונים, ימים לפחות, וימים מהאימון הראשון
+  stallAncN: 4, stallAncDays: 14, stallAncCut: 10,  // תקיעות בעוגן: אימונים, ימים לפחות, ואחוז ירידה בשינוי הטקטי
+  fatSpinPct: 5, fatHr: 5, fatMachines: 2, fatRir: 2, fatBodyPct: 1, fatNeed: 2, deloadPct: 35,  // עייפות והורדת עומס
+  earlyUp: false                                    // עלייה מוקדמת לפני ראש הטווח, בגיוון בלבד
+};
+const RULES_INFO = [
+  ['הפסקה ארוכה', [['gapHold', 'ימים בלי המכשיר, ושומרים על אותו משקל'], ['gapCut', 'ימים בלי המכשיר, ויורדים במשקל'], ['gapCutPct', 'אחוז ירידה אחרי הפסקה ארוכה']]],
+  ['כאב', [['painReps', 'כמה חזרות פחות ביעד אחרי כאב']]],
+  ['עלייה במשקל', [['upRir', 'מינימום חזרות ברזרבה בכל הסטים'], ['anchorSess', 'עוגן: כמה אימונים ברצף בראש הטווח'], ['anchorRirOne', 'עוגן: או אימון אחד בראש הטווח עם RIR כזה ומעלה'], ['maxJumpPct', 'קפיצה מעל אחוז כזה: קודם עוד חזרות'], ['jumpReps', 'כמה חזרות מעל ראש הטווח לפני קפיצה גדולה']]],
+  ['תקיעות', [['stallAccN', 'גיוון: אימונים בלי שיפור'], ['stallAccDays', 'גיוון: לפחות ימים בין הראשון לאחרון'], ['stallAccMin', 'ימים מהאימון הראשון במכשיר'], ['stallAncN', 'עוגן: אימונים בלי שיפור'], ['stallAncDays', 'עוגן: לפחות ימים'], ['stallAncCut', 'עוגן: אחוז ירידה בשינוי הטקטי']]],
+  ['עייפות והורדת עומס', [['fatSpinPct', 'ירידה באחוזים בוואט הממוצע'], ['fatHr', 'עלייה בפעימות דופק באותו וואט'], ['fatMachines', 'מכשירים עם ירידה בביצועים'], ['fatRir', 'עלייה ב־RIR שנחשבת ירידה'], ['fatBodyPct', 'ירידה באחוזים במשקל גוף בשבוע'], ['fatNeed', 'כמה תנאים מתוך 3 מפעילים התראה'], ['deloadPct', 'אחוז הסטים שיורד בשבוע הורדת עומס']]]
+];
+const RL = () => ({ ...RULES_DEF, ...((S.settings.coach && S.settings.coach.rules) || {}) });
+/* תפקיד מכשיר: עוגן או גיוון. מה שקבעת בעריכת המכשיר, אחרת לפי התבניות */
+function roleOf(m) {
+  if (!m) return 'accessory';
+  const r = (S.settings.machineRole || {})[m.id]; if (r === 'anchor' || r === 'accessory') return r;
+  if (anchorOf(m)) return 'anchor';
+  for (const k of Object.keys(TEMPLATES)) if (tplHasList(k) && !tplRot(k).has(m.id) && tplMachines(k).some(x => x.id === m.id)) return 'anchor';
+  return 'accessory';
+}
+const roleName = m => roleOf(m) === 'anchor' ? 'עוגן' : 'גיוון';
 function coachTarget(m, date = today()) {
   { const T = (S.settings.wTarget || {})[m.id]; if (T && !S.sets.some(x => x.machine_id === m.id && x.workout_date >= T.at && x.workout_date < date)) { const rg0 = coachRange(m); return { w: T.w, r: rg0.lo, lo: rg0.lo, hi: rg0.hi, kind: 'coach', why: 'משקל יעד שהמאמן קבע', tag: 'יעד מהמאמן' }; } }
-  const rg = coachRange(m), st = m.weight_step || 2.5, ss = sessionsOf(m.id, date, 3), p = ss[0], minW = m.min_weight || 0;
+  const RR = RL(), role = roleOf(m), rg = coachRange(m), st = stepOf(m), ss = sessionsOf(m.id, date, Math.max(3, RR.anchorSess)), p = ss[0], minW = m.min_weight || 0;
   const mk = (w, r, kind, why, tag) => ({ w: round2(Math.max(minW, w)), r, lo: rg.lo, hi: rg.hi, kind, why, tag });
   if (!p) return mk(minW, rg.lo, 'first', minW > 0 ? 'פעם ראשונה במכשיר, מתחילים במשקל הפתיחה' : `פעם ראשונה במכשיר. בוחרים משקל שמאפשר ${rg.lo} חזרות`, 'פעם ראשונה');
   const { top, list } = topSets(p);
   const was = `בפעם הקודמת ${fmtW(top)} ק״ג: ${list.map(s => s.reps).join(', ')} חזרות`;
-  /* 6.3: כללי בטיחות קשיחים. אחרי הפסקה ארוכה לא עולים במשקל */
+  /* 12.8: כללים מסונכרנים עם ההנחיה למאמן. המספרים ב־RULES_DEF */
   const gap = Math.round((parseYmd(date) - parseYmd(p.date)) / 864e5);
-  if (gap > 14 && !p.sets.some(s => s.pain)) return mk(top, rg.lo, 'hold', `${was}. עברו ${gap} ימים מאז, אז חוזרים בזהירות לאותו משקל`, 'שמירה');
   const pain = p.sets.some(s => s.pain), pain2 = pain && ss[1] && ss[1].sets.some(s => s.pain);
-  if (pain) return mk(top, Math.min(rg.hi, list[0].reps), 'pain', `בפעם הקודמת סימנת כאב, ולכן המשקל לא עולה.${pain2 ? ' זו הפעם השנייה ברצף: כדאי לבדוק עם פיזיותרפיסט או רופא.' : ''}`, 'זהירות');
+  const rStep = w => Math.max(minW, Math.round(w / st) * st);
+  if (!pain && gap > RR.gapCut) return mk(rStep(top * (1 - RR.gapCutPct / 100)), rg.lo, 'hold', `${was}. עברו ${gap} ימים, אז יורדים ${RR.gapCutPct}% וחוזרים בהדרגה`, 'חזרה הדרגתית');
+  if (!pain && gap > RR.gapHold) return mk(top, rg.lo, 'hold', `${was}. עברו ${gap} ימים מאז, אז חוזרים בזהירות לאותו משקל`, 'שמירה');
+  if (pain) return mk(top, Math.max(1, list[0].reps - RR.painReps), 'pain', `בפעם הקודמת סימנת כאב, ולכן המשקל לא עולה ויעד החזרות יורד ב־${RR.painReps}.${pain2 ? ' זו הפעם השנייה ברצף: כדאי להחליף תרגיל, ואם הכאב ממשיך, להיבדק.' : ''}`, pain2 ? 'להחליף תרגיל' : 'כאב');
   const need = Math.min(m.default_sets || 3, 3);
-  const reached = (l, r) => l.length >= need && l.every(s => s.reps >= r && (s.rir == null || s.rir >= 1));
-  const big = st / Math.max(top, st) > 0.10;
-  /* 9.7: עלייה מוקדמת. בכל הסטים נשארו 3 חזרות או יותר אחרי תיקון הכיול, והחזרות לא ירדו מהסט הראשון לאחרון */
-  { const bs = rirBias(), easy = list.length >= need && list.every(s => s.rir != null && s.rir + bs >= 3) && list[list.length - 1].reps >= list[0].reps && list[0].reps >= rg.lo && list[0].reps < rg.hi;
-    if (easy && !big) { const wk = S.sets.filter(x => x.machine_id === m.id && x.workout_date < date && x.workout_date >= addDays(date, -10)).map(x => x.weight), base = wk.length ? Math.max(...wk) : top;
-      if (nextUp(m, top) <= base * 1.10) return mk(nextUp(m, top), rg.lo, 'up', `${was}. בכל הסטים נשארו לפחות 3 חזרות${bs ? ` (אחרי תיקון הכיול שלך, ${bs > 0 ? '+' : ''}${bs})` : ''} והחזרות לא ירדו בין הסטים. זה קל מדי, אז עולים ${fmtW(st)} ק״ג כבר עכשיו ומתחילים מ־${rg.lo} חזרות`, 'עלייה'); } }
-  if (reached(list, rg.hi)) {
-    /* לא עולים יותר מ־10 אחוז מעל המשקל הגבוה ביותר שבוצע בשבוע שלפני */
-    const wk = S.sets.filter(x => x.machine_id === m.id && x.workout_date < date && x.workout_date >= addDays(date, -10)).map(x => x.weight), base = wk.length ? Math.max(...wk) : top;
-    if (!big && nextUp(m, top) > base * 1.10) return mk(top, Math.min(rg.hi + 1, 30), 'reps', `${was}. עלייה של ${fmtW(st)} ק״ג היא יותר מ־10 אחוז, אז קודם מוסיפים חזרה`, 'עוד חזרה');
-    if (!big) return mk(nextUp(m, top), rg.lo, 'up', `${was}. כל הסטים הגיעו ל־${rg.hi}, אז עולים ${fmtW(st)} ק״ג`, 'עלייה');
-    const p2 = ss[1], ok2 = p2 && topSets(p2).top === top && reached(topSets(p2).list, rg.hi + 1) && reached(list, rg.hi + 1);
-    if (ok2) return mk(nextUp(m, top), rg.lo, 'up', `${was}. פעמיים ברצף מעל הטווח, אז עולים ${fmtW(st)} ק״ג`, 'עלייה');
-    return mk(top, rg.hi + 1, 'reps', `${was}. הקפיצה הבאה במכשיר גדולה, אז קודם מוסיפים חזרה מעל הטווח`, 'עוד חזרה');
+  /* RIR שלא נרשם נחשב כעומד בדרישה של חזרה אחת, אבל לא של 3 */
+  const okR = (l, r, rir) => l.length >= need && l.every(s => s.reps >= r && (s.rir == null ? rir <= 1 : s.rir >= rir));
+  const sameTop = ss.slice(0, RR.anchorSess).every(x => x && topSets(x).top === top) && ss.length >= RR.anchorSess;
+  const atTop = okR(list, rg.hi, RR.upRir), atTop3 = okR(list, rg.hi, RR.anchorRirOne);
+  const streak = sameTop && ss.slice(0, RR.anchorSess).every(x => okR(topSets(x).list, rg.hi, RR.upRir));
+  const ready = role === 'anchor' ? (atTop && (streak || atTop3)) : atTop;
+  if (RR.earlyUp && role !== 'anchor') { const bs = rirBias(), easy = list.length >= need && list.every(s => s.rir != null && s.rir + bs >= 3) && list[list.length - 1].reps >= list[0].reps && list[0].reps >= rg.lo && list[0].reps < rg.hi;
+    if (easy && (nextUp(m, top) - top) / Math.max(top, st) <= RR.maxJumpPct / 100) return mk(nextUp(m, top), rg.lo, 'up', `${was}. בכל הסטים נשארו לפחות 3 חזרות, אז עולים כבר עכשיו`, 'עלייה מוקדמת'); }
+  if (ready) {
+    const jump = nextUp(m, top) - top, big = top > 0 && jump / top > RR.maxJumpPct / 100;
+    if (big && !okR(list, rg.hi + RR.jumpReps, RR.upRir)) return mk(top, rg.hi + RR.jumpReps, 'reps', `${was}. קפיצה של ${fmtW(jump)} ק״ג היא יותר מ־${RR.maxJumpPct}% מהמשקל, אז קודם ${rg.hi + RR.jumpReps} חזרות בכל הסטים`, 'עוד חזרות');
+    return mk(nextUp(m, top), rg.lo, 'up', `${was}. ${role === 'anchor' ? (streak ? `${RR.anchorSess} אימונים ברצף בראש הטווח` : `ראש הטווח עם ${RR.anchorRirOne} חזרות ברזרבה`) : 'כל הסטים בראש הטווח'}, אז עולים ${fmtW(jump)} ק״ג`, 'עלייה');
   }
+  if (atTop && role === 'anchor') return mk(top, rg.hi, 'hold', `${was}. בתרגיל עוגן עולים אחרי ${RR.anchorSess} אימונים ברצף בראש הטווח, או אחד עם ${RR.anchorRirOne} חזרות ברזרבה. עוד אימון כזה ועולים`, 'עוד פעם');
   const p2 = ss[1];
   if (p2) {
     const b = topSets(p2);
@@ -9827,6 +9903,18 @@ const COACH_SYS_12 = `אתה מאמן כוח: מאמן כוח, היפרטרופ�
 2. תקרת נפח וזמן: בבנייה או בעדכון של תוכנית, 18 עד 24 סטים אפקטיביים באימון, עד 55 עד 60 דקות. סטי חימום לא נספרים. שריר עזר מקבל חצי סט. לבטן לא יותר מ־12 עד 16 סטים אפקטיביים בשבוע.
 3. פרוגרסיה כפולה עם RIR: הגעה לקצה העליון של טווח החזרות עם RIR 2 ומעלה בשני אימונים רצופים, מעלים משקל (2.5 ק״ג במורכבים, 1.25 ק״ג במבודדים). קיפאון בכוח המשוער ב־3 אימונים, שינוי טקטי. שני סימני עייפות או יותר, מציעים שבוע הורדת עומס (35% פחות סטים, אותם משקלים).
 4. בטיחות: בכאב מציעים תרגיל חלופי בטוח. אין אבחנה רפואית.`;
+const COACH_SYS_13 = COACH_SYS_12 + `
+5. עוגן וגיוון: לכל מכשיר יש role. תרגיל עוגן (anchor) עולה במשקל רק אחרי 2 אימונים רצופים בראש טווח החזרות בכל הסטים עם RIR 1 ומעלה, או אחרי אימון אחד בראש הטווח עם RIR 3 ומעלה. תרגיל גיוון (accessory) עולה אחרי אימון אחד בראש הטווח עם RIR 1 ומעלה. קפיצה של יותר מ־10% מהמשקל: קודם ראש הטווח ועוד 2 חזרות.
+6. תקיעות: בתרגיל גיוון מציעים החלפה. בתרגיל עוגן לא מציעים החלפה אלא בכאב: מציעים שינוי טקטי, ירידה של 10% במשקל וטווח 10 עד 12, או סט נוסף.
+7. עייפות: אם מופיע FATIGUE_ALERT, ממליצים על שבוע הורדת עומס, 35% פחות סטים ואותם משקלים. התייחס גם ליעילות הקרדיו (וואט חלקי דופק) ולמגמה שלה.
+8. כבד תמיד: 5 אימוני כוח בראשון עד חמישי (תבניות A עד E) ועוד כ־30 דקות ספינינג בסוף כל אימון, אימון כוח 55 עד 65 דקות ולא יותר מ־70, RIR 1 עד 2, בלי סופר־סטים ובלי דרופ־סטים אוטומטיים.`;
+function coachMigrate13() {
+  const c = S.settings.coach; if (!c || c.sysV >= 13) return;
+  const cur = String(c.prompt || '');
+  if (cur.startsWith(COACH_SYS_12)) c.prompt = COACH_SYS_13 + cur.slice(COACH_SYS_12.length);
+  else if (!cur.trim()) c.prompt = COACH_SYS_13;
+  c.sysV = 13; saveSettings();
+}
 function coachMigrate12() {
   const c = S.settings.coach; if (!c || c.sysV >= 12) return;
   const mine = String(c.prompt || '').trim();
@@ -9834,7 +9922,7 @@ function coachMigrate12() {
   c.sysV = 12; saveSettings();
 }
 function coachMigrate() {
-  coachMigrate12();
+  coachMigrate12(); coachMigrate13();
   const c = S.settings.coach; if (c.migr >= 1) return;
   const absWas = S.settings.minSets.abs;
   if (absWas === 9) S.settings.minSets.abs = 6;
@@ -9890,6 +9978,21 @@ function pairsNow() {
   const P = S.settings.pairs || {}, l = Object.entries(P).map(([a, b]) => { const x = machineById(a), y = b && b !== '-' ? machineById(b) : null; return x ? `${x.name} ${y ? `עם ${y.name}` : 'לבד'}` : ''; }).filter(Boolean);
   return l.length ? ` זוגות קבועים שהמתאמן בחר: ${l.join('; ')}.` : '';
 }
+function rolesNote() {
+  const act = S.machines.filter(m => !m.archived && S.sets.some(x => x.machine_id === m.id && x.workout_date >= addDays(today(), -28)));
+  const a = act.filter(m => roleOf(m) === 'anchor').map(m => m.name), b = act.filter(m => roleOf(m) !== 'anchor').map(m => m.name);
+  return `תפקיד מכשירים (role). anchor, עוגן, לא מחליפים אלא בכאב: ${a.join(', ') || 'אין'}. accessory, גיוון: ${b.join(', ') || 'אין'}.`;
+}
+/* יעילות קרדיו: וואט ממוצע חלקי דופק ממוצע ברכיבה, ממוצע לשבוע, 4 שבועות */
+function effNote() {
+  const ws = weekStartOf(today()), out = [];
+  for (let k = 3; k >= 0; k--) { const a = addDays(ws, -7 * k), b = addDays(a, 6), v = S.rides.filter(r => r.ride_date >= a && r.ride_date <= b && r.avg_watts).map(r => { const h = rideHr(r); return h && h.avg ? Number(r.avg_watts) / h.avg : null; }).filter(Boolean);
+    out.push({ a, v: v.length ? v.reduce((s0, x) => s0 + x, 0) / v.length : null }); }
+  const f = out.filter(x => x.v != null); if (!f.length) return '';
+  const tr = f.length >= 2 ? (f[f.length - 1].v - f[f.length - 2].v) / f[f.length - 2].v * 100 : null;
+  return `יעילות קרדיו efficiency_factor, וואט חלקי דופק, לפי שבוע: ${out.map(x => `${shortDate(x.a)} ${x.v != null ? x.v.toFixed(2) : '-'}`).join(', ')}${tr != null ? `. שינוי שבועי ${tr > 0 ? '+' : ''}${tr.toFixed(1)}%` : ''}. ירידה ביעילות יחד עם עלייה בנפח הכוח מרמזת על עומס שמכביד על ההתאוששות.`;
+}
+function fatigueNote() { const f = fatigueCheck(); return f.on ? `FATIGUE_ALERT פעיל: ${f.items.join('; ')}. להמליץ על שבוע הורדת עומס, ${RL().deloadPct}% פחות סטים ואותם משקלים.` : deloadOn() ? 'עכשיו שבוע הורדת עומס פעיל.' : `אין התראת עייפות${f.n ? ` (${f.n} מתוך 3 תנאים)` : ''}.`; }
 function coachCtxNote(ctx) {
   let n = '';
   if (ctx && ctx.machine_id) { const m = machineById(ctx.machine_id); if (m) { const tg = coachTarget(m); n = `יעד היום לפי האפליקציה ב${m.name}: ${fmtW(tg.w)} ק״ג, ${tg.lo} עד ${tg.hi} חזרות. ${tg.why}`; } }
@@ -9900,7 +10003,8 @@ function coachCtxNote(ctx) {
   const sp = spinTarget(today()), g = `יעד וואט נוכחי בספינינג ${sp.w}, בדיקת עלייה הבאה ${shortDate(sp.next)}. משך אימון כוח ${sessMin()} דקות. ${calibLog().length ? `כיול הערכת חזרות שנשארו: פער ממוצע ${rirBias() > 0 ? '+' : ''}${rirBias()} (חיובי: מעריך בחסר).` : ''} ימי ספינינג: ${[...spinDowSet()].sort().map(i => DAY_NAMES[i]).join(', ') || 'אין'}.`;
   const ins = 'הנחיה לתשובה: ענה רק מהנתונים כאן, בעברית ובקיצור. תן מספרים מדויקים מהנתונים ואל תכתוב שנתון חסר אם הוא מופיע כאן. כשנשאלים על יעדים, התבסס על יעדי 4 השבועות שמופיעים כאן: משקל×חזרות בכל מכשיר, סטים בשבוע לאזור, וואט ודקות בספינינג, משקל ומסה רזה. ציין לכל יעד אם הוא שיפור או שימור, ושנה רק מה שהנתונים מצדיקים.';
   let gl = ''; try { gl = goalsNote(); } catch (e) {}
-  return [ins, n, g, pairOn() ? PAIR_NOTE + pairsNow() : '', gl, rv, hn, bn, rn].filter(Boolean).join('\n\n');
+  let x3 = ''; try { x3 = [rolesNote(), effNote(), fatigueNote()].filter(Boolean).join('\n'); } catch (e) {}
+  return [coachIns(), n, g, x3, gl, rv, hn, bn, rn].filter(Boolean).join('\n\n');
 }
 async function coachAsk(text, ctx) {
   text = String(text || '').trim().slice(0, 1000); if (!text || S.coach.busy) return;
@@ -9908,7 +10012,7 @@ async function coachAsk(text, ctx) {
   S.coach.msgs.push(tmp); S.coach.busy = 'chat'; render(); coachScroll();
   try {
     const { audit, ...c0 } = ctx || {};
-    const d = await coachCall('chat', { message: text + (/(שנה|תעדכן|העלה|הורד|החלף|הצע|התאם|יעד)/.test(text) ? '\n\n' + RV_FMT_CHAT : ''), ctx: { ...c0, note: audit || coachCtxNote(c0) } });
+    const d = await coachCall('chat', { message: text + '\n\n' + rvFmtChat(), ctx: { ...c0, note: audit || coachCtxNote(c0) } });
     S.coach.msgs = S.coach.msgs.filter(x => x.id !== tmp.id);
     if (d.user) S.coach.msgs.push(d.user); else S.coach.msgs.push({ ...tmp, id: 'u' + Date.now() });
     if (d.message) S.coach.msgs.push(d.message);
@@ -9932,7 +10036,7 @@ function coachAfterRender() {
   if (cm && cm.scrollHeight > cm.clientHeight) cm.scrollTop = cm.scrollHeight;
   if (S.route.a === 'prompt' && S.coach.promptDefault == null && !S.coach.promptLoading && S.coach.tables !== false) {
     S.coach.promptLoading = true;
-    coachCall('prompt').then(d => { S.coach.promptDefault = d.prompt || ''; }).catch(e => { S.coach.err = coachErrText(e); }).finally(() => { S.coach.promptLoading = false; render(); });
+    coachCall('prompt').then(d => { S.coach.promptDefault = d.prompt || ''; }).catch(e => { S.coach.err = coachErrText(e); S.coach.promptDefault = ''; }).finally(() => { S.coach.promptLoading = false; render(); });
   }
 }
 
@@ -10097,6 +10201,9 @@ function trainReview() {
   const tA = [...new Set(Object.values(S.settings.split || {}).filter(k => k && TEMPLATES[k]).flatMap(k => TEMPLATES[k]))];
   const cover = rvCover(tA.length ? tA : used.map(a => a.k));
   const rec = [];
+  S.machines.filter(m => !m.archived && S.sets.some(x => x.machine_id === m.id && x.workout_date >= addDays(today(), -21))).forEach(m => { const st = stallOf(m.id); if (!st) return;
+    if (st.anchor) rec.push({ txt: `${m.name}, תרגיל עוגן, תקוע ${st.n} אימונים. בלי החלפה: ${st.fix}`, acts: [{ t: 'reps', m: m.name, lo: 10, hi: 12 }, { t: 'weight', m: m.name, w: Math.max(m.min_weight || 0, Math.round(st.w * (1 - RL().stallAncCut / 100) / stepOf(m)) * stepOf(m)) }] });
+    else rec.push({ txt: `${m.name}, תרגיל גיוון, תקוע ${st.n} אימונים. כדאי להחליף לתרגיל אחר ל${areaName(m.area)}` }); });
   cover.slice(0, 3).forEach(c => rec.push({ txt: `${areaName(c.area)}: אין תרגיל ל${c.part}. כדאי להוסיף ${c.sug}`, acts: [{ t: 'add', name: c.sug, area: c.area }] }));
   /* 8.6: כל המלצה עם פעולה שאפשר להחיל, ובדיקה שהאימון נכנס במשך שקבעת */
   const SM = sessMin(), mins = { ...S.settings.minSets }, used2 = splitTpls(), apm = setMinAvg(), est = (k, m) => Math.round((TEMPLATES[k] || []).reduce((a, x) => a + (m[x] || 0), 0) * apm);
@@ -10156,15 +10263,24 @@ function reviewNote(R) {
     `מנוחה בין סטים לפי אזור, מוגדר מול בפועל ומקובל: ${R.rest.map(x => `${x.a.n} ${x.set}ש׳${x.act ? ` בפועל ${x.act.v}ש׳` : ''} (${x.ev[0]}-${x.ev[1]})`).join(', ')}.`,
     R.sess ? `אימונים בפועל ב־6 שבועות: ממוצע ${R.sess.avg} דקות, הכי ארוך ${R.sess.max}, ${R.sess.n} אימונים.` : '',
     `משך אימון כוח מקסימלי: ${R.SM} דקות, כולל מנוחות. קצב ממוצע ${f(R.apm)} דקות לסט. זמן משוער לפי המינימום: ${R.tEst.map(x => `${TPL_NAME[x.k]} ${x.m} דקות`).join(', ')}.`,
-    R.rec.length ? `המלצות האפליקציה: ${R.rec.map(x => x.txt).join(' | ')}` : ''].filter(Boolean).join(' ');
+    R.rec.length ? `המלצות האפליקציה: ${R.rec.map(x => x.txt).join(' | ')}` : '', (() => { try { return [rolesNote(), effNote(), fatigueNote()].filter(Boolean).join(' '); } catch (e) { return ''; } })()].filter(Boolean).join(' ');
 }
 const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתונים המצורפים של המתאמן. אל תמציא נתונים ואל תניח מה שלא מופיע בהם, ואם חסר נתון כתוב שהוא חסר. השווה לטווחים המקובלים במחקר: 10 עד 20 סטים בשבוע לשריר, כל שריר פעמיים בשבוע, 6 עד 15 חזרות קרוב לכשל, התקדמות של 2 עד 5 אחוז בחודש בכוח המשוער, 150 עד 300 דקות אירובי בשבוע, ירידה של 0.5 עד 1 אחוז ממשקל הגוף בשבוע תוך שמירה על המסה הרזה. כתוב בדיוק 4 כותרות מודגשות, ותחת כל אחת עד 2 שורות: מה המצב מול המקובל, ומה לעשות. **כוח ושריר**: התקדמות, נפח ותדירות לפי שריר. **מכשירים**: אם בנתונים יש שורת חסר תרגיל, או שריר עם מכשיר אחד, המלץ על מכשיר מסוים להוסיף. **ספינינג**: וואט, יעד, תחושה, דופק ודקות בשבוע. **גוף**: מסה רזה, שומן ומשקל, והאם הקצב מתאים. התייחס לכל אימון לפי החלוקה השבועית ואל תערבב בין אימונים. כל אימון כוח חייב להיכנס במשך האימון שמופיע בנתונים, ואם אתה מוסיף סטים באימון, הורד במקום אחר. בדוק גם את זמני המנוחה מול המקובל ומול המנוחה בפועל, ואת משך האימון בפועל מול מה שהוגדר. כל המלצה צריכה להיות שינוי שאפשר להחיל באפליקציה: מכשיר, סטים, טווח חזרות, מינימום סטים לאזור, אזורים באימון, או ימי אימון וספינינג. עד 220 מילים, בלי הקדמה.';
 /* 8.0: המבנה הקבוע של ההמלצות, תמיד מצורף ולא נערך, כדי שכפתורי החל יעבדו */
 /* 8.3: הפעולות באות בשורה הראשונה, כך שתשובה ארוכה לא חותכת אותן. כל המלצה בטקסט חייבת להופיע גם כפעולה */
- const RV_FMT_CHAT = 'אם אתה ממליץ על שינוי קונקרטי באפליקציה, כתוב בשורה האחרונה ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}, עם עד 2 פעולות, באותו פורמט: {"t":"weight","m":"שם מכשיר מדויק","w":62.5}; {"t":"tsets","w":"שם התבנית","m":"שם מכשיר","n":3}; {"t":"swap","w":"שם התבנית","m":"שם מכשיר","to":"שם מכשיר"}; {"t":"spinw","w":185}; {"t":"reps","m":"שם מכשיר","lo":8,"hi":12}. אם אין שינוי, אל תכתוב את השורה.';
-const RV_FMT = 'חובה: השורה הראשונה בתשובה היא ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}. כל שינוי שאתה ממליץ עליו בטקסט חייב להופיע שם כפעולה. סוגי פעולות: {"t":"reps","m":"שם מכשיר מדויק","lo":8,"hi":12} טווח חזרות; {"t":"sets","m":"שם מכשיר מדויק","n":4} מספר סטים במכשיר; {"t":"add","name":"מכשיר חדש","area":"legs"} מכשיר חדש; {"t":"drop","m":"שם מכשיר מדויק"} הוצאת מכשיר מהאימונים; {"t":"min","area":"abs","n":3} מינימום סטים לאזור בכל אימון שבו הוא נמצא; {"t":"area","w":"שם האימון","area":"abs","on":false} הוספה או הסרה של אזור מסוג אימון; {"t":"split","day":"ראשון","w":"שם האימון או מנוחה"} איזה אימון ביום; {"t":"spin","day":"שלישי","on":true} יום ספינינג; {"t":"rest","area":"legs","sec":150} מנוחה בין סטים לאזור, בשניות; {"t":"sess","n":60} משך אימון כוח בדקות; {"t":"weight","m":"שם מכשיר מדויק","w":62.5} משקל יעד לאימון הבא; {"t":"tsets","w":"שם התבנית","m":"שם מכשיר מדויק","n":3} סטים למכשיר בתבנית; {"t":"swap","w":"שם התבנית","m":"שם מכשיר מדויק","to":"שם מכשיר מדויק"} החלפת תרגיל בתבנית; {"t":"spinw","w":185} יעד וואט לספינינג. אזורים: back, biceps, chest, triceps, shoulders, legs, abs. אחרי השורה הזו כותבים את התשובה.';
+ /* 12.8: הניסוח ניתן לעריכה בכללי המאמן. רשימת סוגי הפעולות קבועה, כי זה החוזה עם כפתורי החל */
+const RV_HEAD_DEF = 'בסוף התשובה, בשורה האחרונה בלבד, כתוב ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}. כל שינוי שאתה ממליץ עליו בטקסט חייב להופיע שם כפעולה. אם אין שינוי, אל תכתוב את השורה.';
+const RV_CHAT_HEAD_DEF = 'אם אתה ממליץ על שינוי קונקרטי באפליקציה, כתוב בשורה האחרונה בלבד ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}, עם עד 2 פעולות. אם אין שינוי, אל תכתוב את השורה.';
+const INS_DEF = 'הנחיה לתשובה: התחל בשורה התחתונה, מבוססת מספרים מהנתונים כאן, בעברית טבעית ותמציתית, בלי הקדמות. אל תכתוב שנתון חסר אם הוא מופיע כאן. כשנשאלים על יעדים, התבסס על יעדי 4 השבועות שמופיעים כאן: משקל×חזרות בכל מכשיר, סטים בשבוע לאזור, וואט ודקות בספינינג, משקל ומסה רזה. ציין לכל יעד אם הוא שיפור או שימור, ושנה רק מה שהנתונים מצדיקים. אל תציע החלפה של תרגיל עוגן אלא אם יש כאב.';
+const RV_TYPES_ALL = 'סוגי פעולות: {"t":"reps","m":"שם מכשיר מדויק","lo":8,"hi":12} טווח חזרות; {"t":"sets","m":"שם מכשיר מדויק","n":4} מספר סטים במכשיר; {"t":"add","name":"מכשיר חדש","area":"legs"} מכשיר חדש; {"t":"drop","m":"שם מכשיר מדויק"} הוצאת מכשיר מהאימונים; {"t":"min","area":"abs","n":3} מינימום סטים לאזור בכל אימון שבו הוא נמצא; {"t":"area","w":"שם האימון","area":"abs","on":false} הוספה או הסרה של אזור מסוג אימון; {"t":"split","day":"ראשון","w":"שם האימון או מנוחה"} איזה אימון ביום; {"t":"spin","day":"שלישי","on":true} יום ספינינג; {"t":"rest","area":"legs","sec":150} מנוחה בין סטים לאזור, בשניות; {"t":"sess","n":60} משך אימון כוח בדקות; {"t":"weight","m":"שם מכשיר מדויק","w":62.5} משקל יעד לאימון הבא; {"t":"tsets","w":"שם התבנית","m":"שם מכשיר מדויק","n":3} סטים למכשיר בתבנית; {"t":"swap","w":"שם התבנית","m":"שם מכשיר מדויק","to":"שם מכשיר מדויק"} החלפת תרגיל בתבנית, לא לתרגיל עוגן אלא בכאב; {"t":"spinw","w":185} יעד וואט לספינינג. אזורים: back, biceps, chest, triceps, shoulders, legs, abs.';
+const RV_TYPES_CHAT = 'סוגי פעולות: {"t":"weight","m":"שם מכשיר מדויק","w":62.5}; {"t":"tsets","w":"שם התבנית","m":"שם מכשיר","n":3}; {"t":"swap","w":"שם התבנית","m":"שם מכשיר","to":"שם מכשיר"}; {"t":"spinw","w":185}; {"t":"reps","m":"שם מכשיר","lo":8,"hi":12}.';
+const cTxt = (k, d) => { const v = S.settings.coach && S.settings.coach[k]; return v && String(v).trim() ? String(v).trim() : d; };
+const coachIns = () => cTxt('insTxt', INS_DEF);
+const rvFmt = () => cTxt('fmtReview', RV_HEAD_DEF) + ' ' + RV_TYPES_ALL;
+const rvFmtChat = () => cTxt('fmtChat', RV_CHAT_HEAD_DEF) + ' ' + RV_TYPES_CHAT;
+const RV_FMT = '';
 function rvSplit(ans) {
-  ans = String(ans || ''); const i = ans.indexOf('ACTIONS:');
+  ans = String(ans || ''); const i = ans.lastIndexOf('ACTIONS:');
   if (i < 0) return { text: ans, acts: [] };
   const b = ans.indexOf('{', i); let depth = 0, e = -1, q = false;
   if (b >= 0) for (let k = b; k < ans.length; k++) { const ch = ans[k]; if (ch === '"' && ans[k - 1] !== '\\') q = !q; if (q) continue; if (ch === '{') depth++; else if (ch === '}') { depth--; if (!depth) { e = k; break; } } }
@@ -10259,7 +10375,7 @@ async function coachReviewRun() {
   const prompt = rvPrompt(), data = reviewData(R);
   S.coach.busy = 'review'; render();
   try {
-    const d = await coachCall('chat', { message: 'בדיקת מצב.\n' + prompt + '\n\n' + RV_FMT, ctx: { review: 1, note: data } });
+    const d = await coachCall('chat', { message: 'בדיקת מצב.\n' + prompt + '\n\n' + rvFmt(), ctx: { review: 1, note: data } });
     if (d.user) S.coach.msgs.push(d.user); if (d.message) S.coach.msgs.push(d.message); S.coach.hist = null; coachSave();
     const row = { id: uuid(), user_id: S.user.id, created_at: new Date().toISOString(), system_prompt: prompt, data_note: data, answer: (d.message && d.message.content) || '', model: d.model || S.settings.coach.model || null };
     await reviewSave(row); toast('המאמן ענה. התשובה נשמרה');
@@ -10502,7 +10618,24 @@ function coachQuickLine() {
   const rs = S.rides.filter(r => r.avg_watts).sort((a, b) => a.ride_date < b.ride_date ? -1 : 1).slice(-5), w = rs.length ? Math.round(rs.reduce((a, r) => a + Number(r.avg_watts), 0) / rs.length) : null;
   return `${sets} סטים השבוע${n != null ? `, הכוח המשוער ${n >= 0 ? 'עלה' : 'ירד'} ${Math.abs(Math.round(n))}% ב־30 יום` : ''}${w ? `, ספינינג ממוצע ${w} וואט` : ''}. בחר שאלה מהירה או כתוב שאלה משלך.`;
 }
+function vCoachRules() {
+  const RR = RL(), c = S.settings.coach || {};
+  let h = pageHead('כללי המאמן', { small: true, back: '#/coach/settings', backLabel: 'הגדרות מאמן' });
+  h += `<p class="sub sm" style="margin-top:-6px">כל המספרים שהמאמן עובד לפיהם, וכל הטקסטים שהאפליקציה מוסיפה לפנייה. הכל נשמר בהגדרות שלך ב־Supabase, ונכנס לגיבוי.</p>`;
+  RULES_INFO.forEach(([g, list]) => { h += `<div class="section-title"><span>${g}</span></div><div class="list rl-l">${list.map(([k, l]) => `<label class="rl-r"><span class="grow">${l}</span><input class="input rl-in num" dir="ltr" inputmode="decimal" data-rule="${k}" value="${RR[k]}" aria-label="${l}"${RR[k] !== RULES_DEF[k] ? ' data-chg="1"' : ''}></label>`).join('')}</div>`; });
+  h += `<div class="list rl-l" style="margin-top:10px"><button type="button" class="tgl2${RR.earlyUp ? ' on' : ''}" data-a="ruleTgl" data-k="earlyUp" aria-pressed="${!!RR.earlyUp}"><span class="grow"><b>עלייה מוקדמת בגיוון</b><small>עולים לפני ראש הטווח כשבכל הסטים נשארו 3 חזרות ומעלה</small></span><i></i></button></div>`;
+  h += `<button type="button" class="btn btn-ghost btn-block" data-a="rulesReset" style="margin-top:10px">החזרת כל המספרים לברירת המחדל</button>`;
+  const ta = (k, lbl, d, sub) => `<div class="field"><label for="ct-${k}">${lbl}</label><textarea class="input ct-ta" id="ct-${k}" data-ctxt="${k}" rows="5">${esc(cTxt(k, d))}</textarea><div class="sub sm">${sub}</div><button type="button" class="btn btn-ghost btn-sm" data-a="ctxtReset" data-k="${k}">החזרה לנוסח המקורי</button></div>`;
+  h += `<div class="section-title"><span>טקסטים שנשלחים למאמן</span></div><div class="stack-sm">
+    <a class="lrow" href="#/coach/prompt"><div class="grow"><div class="t">ההנחיה הראשית</div><div class="sub sm">${c.prompt ? 'מותאמת אישית' : 'המקורית של השרת'}</div></div><span class="chev">${svg(I.fwd, 20)}</span></a>
+    ${ta('insTxt', 'שורת ההנחיה', INS_DEF, 'נכנסת בראש הנתונים בכל שאלה בשיחה')}
+    ${ta('fmtReview', 'פורמט הפעולות בבדיקת מצב', RV_HEAD_DEF, 'אחרי הטקסט הזה נוספת אוטומטית רשימת סוגי הפעולות. הטקסט חייב לכלול את המילה ACTIONS, אחרת כפתורי החל לא יופיעו')}
+    ${ta('fmtChat', 'פורמט הפעולות בשיחה', RV_CHAT_HEAD_DEF, 'אחרי הטקסט הזה נוספת אוטומטית רשימה קצרה של סוגי הפעולות')}
+    <button type="button" class="btn btn-primary btn-block" data-a="ctxtSave">שמירת הטקסטים</button></div>`;
+  return h + nav('coach');
+}
 function vCoach(a, b) {
+  if (a === 'rules') return vCoachRules();
   if (a === 'review') return b === 'prompt' ? vCoachReviewPrompt() : vCoachReview();
   if (a === 'goals') return vCoachGoals();
   if (a === 'prompt') return vCoachPrompt();
@@ -10561,6 +10694,7 @@ function vCoachSettings() {
     <div class="srow2"><div class="grow">מנוחה בתרגיל מבודד</div>${mini('cRestI', fmtDur(c.restI), 'מנוחה בתרגיל מבודד')}</div>
     <div class="srow2"><div class="grow">יעד ספינינג התחלתי<div class="sub sm">וואט ממוצע, עולה ב־${c.spin.step} כל שבועיים</div></div>${mini('spinBase', c.spin.base, 'יעד ספינינג')}</div></div>
     <div class="section-title"><span>הנחיות וחיבור</span></div><div class="list">
+    <a class="lrow" href="#/coach/rules"><div class="grow"><div class="t">כללי המאמן</div><div class="sub sm">מספרי הפרוגרסיה, תקיעות, עייפות, וכל הטקסטים שנשלחים</div></div><span class="chev">${svg(I.fwd, 20)}</span></a>
     <a class="lrow" href="#/coach/prompt"><div class="grow"><div class="t">הנחיות למאמן</div><div class="sub sm">${c.prompt ? 'מותאמות אישית' : 'ההנחיות המקוריות'}</div></div><span class="chev">${svg(I.fwd, 20)}</span></a></div>
     <div class="stack-sm" style="margin-top:10px"><button class="btn btn-ghost btn-block" data-a="cPing">בדיקת חיבור למאמן</button>${S.coach.ping ? `<div class="sub sm">${esc(S.coach.ping)}</div>` : ''}</div>`;
   return h + nav('coach');
@@ -10603,8 +10737,18 @@ Object.assign(A, {
   },
   pairPick(el) { openModal(pairSheet(el.dataset.id)); },
   keyEx() { openModal(keyExSheet()); },
+  ruleTgl(el) { const c = S.settings.coach, r = c.rules = c.rules || {}, k = el.dataset.k; r[k] = !RL()[k]; saveSettings(); render(); },
+  rulesReset() { if (!confirm('להחזיר את כל המספרים לברירת המחדל?')) return; S.settings.coach.rules = {}; saveSettings(); toast('הוחזר לברירת המחדל'); render(); },
+  ctxtReset(el) { const k = el.dataset.k, d = { insTxt: INS_DEF, fmtReview: RV_HEAD_DEF, fmtChat: RV_CHAT_HEAD_DEF }[k]; S.settings.coach[k] = ''; saveSettings(); const t = $('#ct-' + k); if (t) t.value = d; toast('הוחזר לנוסח המקורי'); },
+  ctxtSave() { const c = S.settings.coach; let bad = false;
+    ['insTxt', 'fmtReview', 'fmtChat'].forEach(k => { const t = $('#ct-' + k); if (!t) return; const v = t.value.trim(), d = { insTxt: INS_DEF, fmtReview: RV_HEAD_DEF, fmtChat: RV_CHAT_HEAD_DEF }[k];
+      if (k !== 'insTxt' && v && !v.includes('ACTIONS')) { bad = true; return; } c[k] = v && v !== d ? v : ''; });
+    if (bad) { toast('בפורמט הפעולות חייבת להופיע המילה ACTIONS', 3200); return; } saveSettings(); toast('הטקסטים נשמרו'); },
+  deloadOn() { const ws = weekStartOf(today()); S.settings.deload = { from: today(), until: addDays(ws, 6) }; saveSettings(); toast(`שבוע הורדת עומס עד ${shortDate(addDays(ws, 6))}`); render(); },
+  deloadOff() { S.settings.deload = null; saveSettings(); render(); },
   bSf() { S.bSf = !S.bSf; render(); },
-  edAnchor() { if (!S.edit) return; S.edit.anchor = !S.edit.anchor; render(); },
+  edAnchor() { if (!S.edit) return; S.edit.anchor = !S.edit.anchor; S.edit.roleSet = true; render(); },
+  edRole(el) { if (!S.edit) return; S.edit.anchor = el.dataset.k === 'anchor'; S.edit.roleSet = true; render(); },
   edAlt(el) { const E = S.edit; if (!E) return; const id = el.dataset.id; E.alts = (E.alts || []).includes(id) ? E.alts.filter(x => x !== id) : [...(E.alts || []), id]; render(); },
   setType(el) { const x = findSet(el.dataset.id); if (!x) return; const nx = { N: 'W', W: 'D', D: 'F', F: null }[x.set_type || 'N'];
     const row = { ...x }; if (nx) row.set_type = nx; else if (S.stCol) row.set_type = null; else delete row.set_type;
@@ -10879,6 +11023,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'msq') filterMachines(e.target.value); });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'tpn' && S.tplE) S.tplE.name = e.target.value; });
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !t.dataset.rule) return; const k = t.dataset.rule, v = num(t.value);
+  if (!(v >= 0 && v < 1000)) { toast('מספר לא תקין'); t.value = RL()[k]; return; } const c = S.settings.coach, r = c.rules = c.rules || {}; if (v === RULES_DEF[k]) delete r[k]; else r[k] = v; saveSettings(); toast('נשמר'); });
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'pdate') { const v = protOn(t.value), i = $('#pval'); if (i) i.value = v ?? ''; return; }
