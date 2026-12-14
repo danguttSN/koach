@@ -4163,11 +4163,14 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '13.3';
+const APP_VERSION = '13.5';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
-const LOG = [];
+const LOG = (() => { try { return JSON.parse(localStorage.getItem('koach-log') || '[]').slice(-150); } catch (e) { return []; } })();
+let logSaveT = null;
+/* 13.4: פעולה שלא חוזרת תוך זמן סביר נחשבת כנכשלת, במקום להיתקע */
+const withTO = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout ' + what)), ms))]);
 function log(...args) {
   const line = new Date().toTimeString().slice(0, 8) + '  ' + args.map(a => {
     if (typeof a === 'string') return a;
@@ -4175,6 +4178,7 @@ function log(...args) {
     try { return JSON.stringify(a); } catch (e) { return String(a); }
   }).join(' ');
   LOG.push(line); if (LOG.length > 400) LOG.shift();
+  clearTimeout(logSaveT); logSaveT = setTimeout(() => { try { localStorage.setItem('koach-log', JSON.stringify(LOG.slice(-150))); } catch (e) {} }, 400);
   console.log('[koach]', ...args);
   const el = document.getElementById('logbox'); if (el) { el.textContent = LOG.join('\n'); el.scrollTop = el.scrollHeight; }
 }
@@ -4501,10 +4505,10 @@ async function flush() {
       const op = S.queue[0];
       let res;
       try {
-        res = op.op === 'delete'
-          ? await sb.from(op.table).delete().eq('id', op.id)
-          : await sb.from(op.table).upsert(op.row, { onConflict: CONFLICT[op.table] });
-      } catch (e) { break; }
+        res = await withTO(op.op === 'delete'
+          ? sb.from(op.table).delete().eq('id', op.id)
+          : sb.from(op.table).upsert(op.row, { onConflict: CONFLICT[op.table] }), 20000, op.table);
+      } catch (e) { log('שמירה לא הסתיימה, ננסה שוב:', op.table, e.message || String(e)); flushSoon(15000); break; }
       if (res.error) {
         if (!res.error.code) break;           /* בעיית רשת: ננסה שוב אחר כך */
         log('שמירה נכשלה:', op.table, errInfo(res.error));
@@ -4599,11 +4603,15 @@ async function fetchAll() {
     if (had !== S.rirCol) log('עמודת RIR בטבלת הסטים:', S.rirCol ? 'קיימת' : 'עוד לא נוספה');
     S.queue.forEach(applyLocal);
     S.loaded = true;
-    applyTheme(); bodyMigrate(); saveCache(); maybeResume(); render();
-    refreshPhotos(); coachAfterLoad(); loadHealth('now');
+    /* 13.5: הנתונים כבר הגיעו. תקלה בהצגה לא נחשבת ככשל טעינה, ונרשמת ביומן עם הסיבה */
+    for (const [nm, fn] of [['theme', applyTheme], ['body', bodyMigrate], ['cache', saveCache], ['resume', maybeResume], ['render', render], ['photos', refreshPhotos], ['coach', coachAfterLoad], ['health', () => loadHealth('now')]]) {
+      try { const r = fn(); if (r && r.catch) r.catch(e => log('תקלה אחרי טעינה:', nm, e.message || String(e))); }
+      catch (e) { log('תקלה אחרי טעינה:', nm, e.message || String(e), (e.stack || '').split('\n')[1] || ''); if (nm === 'render') toast('הנתונים נטענו, אבל היה קושי בהצגת המסך: ' + (e.message || ''), 6000); }
+    }
   } catch (e) {
     log('טעינת נתונים נכשלה:', errInfo(e));
-    if (navigator.onLine) toast(e.code === '42501' ? 'אין הרשאה לטבלאות. צריך להריץ שוב את קובץ ה SQL' : 'טעינת הנתונים מהשרת נכשלה', 5000);
+    const why = e.code === '42501' ? 'אין הרשאה לטבלאות. צריך להריץ שוב את קובץ ה SQL' : /fetch|network|load failed/i.test(e.message || '') ? 'אין חיבור לשרת כרגע. הנתונים בטלפון נשמרים וישלחו אחר כך' : `טעינת הנתונים מהשרת נכשלה${e.message ? ': ' + String(e.message).slice(0, 80) : ''}`;
+    if (navigator.onLine) toast(why, 6000);
     if (!S.loaded) { S.loaded = true; render(); }
   }
 }
@@ -9496,6 +9504,13 @@ const A = {
     document.querySelectorAll('[data-t="fmin"]').forEach(b => { b.dataset.st = S.edit.step; });
   },
   async saveMachine(el) {
+    if (el && el.disabled) return;
+    const lbl = el ? el.textContent : '';
+    try { await A._saveMachine(el); }
+    catch (e) { log('שמירת מכשיר נכשלה:', e.message || String(e)); toast('השמירה לא הצליחה. נסה שוב', 4500); }
+    finally { if (el && el.isConnected) { el.disabled = false; el.textContent = lbl; } }
+  },
+  async _saveMachine(el) {
     const E = S.edit; if (!E) return;
     const name = $('#fname').value.trim();
     if (!name) { toast('הזן שם למכשיר'); $('#fname').focus(); return; }
@@ -9505,16 +9520,16 @@ const A = {
     if (E.blob) {
       el.disabled = true; el.textContent = 'מעלה תמונה';
       const ts0 = Date.now(), path = `${S.user.id}/${E.id}-${ts0}.jpg`;
-      const { error } = await sb.storage.from(BUCKET).upload(path, E.blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: true });
+      const { error } = await withTO(sb.storage.from(BUCKET).upload(path, E.blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: true }), 20000, 'photo').catch(e => ({ error: e }));
       /* GIF: נשמר בנפרד, לחלון ההגדלה */
       const an = S.settings.anim || (S.settings.anim = {});
       if (!error && E.gif) {
         const gp = `${S.user.id}/${E.id}-${ts0}.gif`;
-        const r2 = await sb.storage.from(BUCKET).upload(gp, E.gif, { contentType: 'image/gif', cacheControl: '31536000', upsert: true });
+        const r2 = await withTO(sb.storage.from(BUCKET).upload(gp, E.gif, { contentType: 'image/gif', cacheControl: '31536000', upsert: true }), 30000, 'gif').catch(e => ({ error: e }));
         if (r2.error) toast('התמונה נשמרה, אבל ה־GIF לא עלה. ייתכן שהאחסון מקבל רק JPEG', 5000);
         else { if (an[E.id] && an[E.id].p) sb.storage.from(BUCKET).remove([an[E.id].p]); an[E.id] = { p: gp }; S.photoUrls[gp] = { url: URL.createObjectURL(E.gif), exp: 0 }; saveSettings(); }
       } else if (!error && E.gifDrop && an[E.id]) { if (an[E.id].p) sb.storage.from(BUCKET).remove([an[E.id].p]); delete an[E.id]; saveSettings(); }
-      if (error) { toast('העלאת התמונה נכשלה, המכשיר נשמר בלי התמונה החדשה', 4500); }
+      if (error) { log('תמונה גדולה לא עלתה:', error.message || String(error)); toast('העלאת התמונה נכשלה, המכשיר נשמר בלי התמונה החדשה', 4500); }
       else {
         if (photo_path) sb.storage.from(BUCKET).remove([photo_path]);
         photo_path = path;
@@ -9523,7 +9538,9 @@ const A = {
     }
     if (E.tBlob) {
       const tp = `${S.user.id}/${E.id}-${Date.now()}-t.jpg`, th = S.settings.thumbs || (S.settings.thumbs = {});
-      const r3 = await sb.storage.from(BUCKET).upload(tp, E.tBlob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: true });
+      if (el) { el.disabled = true; el.textContent = 'מעלה תמונה קטנה'; }
+      const r3 = await withTO(sb.storage.from(BUCKET).upload(tp, E.tBlob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: true }), 20000, 'thumb').catch(e => ({ error: e }));
+      if (r3.error) log('תמונה קטנה לא עלתה:', r3.error.message || String(r3.error));
       if (r3.error) toast('התמונה הקטנה לא עלתה', 4000);
       else { if (th[E.id]) sb.storage.from(BUCKET).remove([th[E.id]]); th[E.id] = tp; S.photoUrls[tp] = { url: E.tPreview, exp: 0 }; saveSettings(); }
     }
