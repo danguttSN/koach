@@ -3508,7 +3508,7 @@ html,body{background:#0E1110!important}
 .hd-xv b{font:800 16px var(--round)}
 .hd-xv small{font-size:10.5px;color:var(--muted);font-weight:700}
 .hd-xv em{font-style:normal;font-size:11px;font-weight:800}
-.spk{display:block}
+svg.sprk{display:block}
 /* מסך אימון */
 .lw-sh{position:sticky;top:calc(var(--hdr) + var(--st));z-index:20;display:flex;align-items:center;gap:12px;margin:0 -18px 10px;padding:10px 18px;background:#0E1110;border-bottom:1px solid var(--sep)}
 .lw-shi{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
@@ -3577,7 +3577,7 @@ html,body{background:#0E1110!important}
 .ov-v{display:flex;align-items:baseline;gap:4px}
 .ov-v b{font:800 24px var(--round)}
 .ov-v small{font-size:12px;color:var(--muted);font-weight:700}
-.ov-c .spk{width:100%;height:auto}
+.ov-c .sprk{width:100%;height:auto}
 .ov-f{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--faint);margin-top:auto}
 .ov-bars{display:flex;align-items:flex-end;gap:3px;height:44px;direction:ltr}
 .ov-bars i{flex:1;max-width:14px;border-radius:2px;background:rgba(110,143,120,.45)}
@@ -3769,7 +3769,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '11.3';
+const APP_VERSION = '11.4';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -4331,6 +4331,8 @@ function strengthWin(date) {
 }
 function rideWin(r) {
   if (r && r.started_at && r.finished_at) { const a = Date.parse(r.started_at), b = Date.parse(r.finished_at); if (b > a) return [a, b]; }
+  if (r && r.duration_sec && r.ride_date !== today()) return rideGuess(r.ride_date, r.duration_sec);
+  if (r && r.duration_sec && S.days[r.ride_date]?.finished_at) return rideGuess(r.ride_date, r.duration_sec);
   return null;
 }
 function winStats(w) {
@@ -4358,6 +4360,12 @@ function hrWindows(from) {
 /* ממלא דופק ממוצע ומרבי ברכיבות ובאימונים שבהם השדות ריקים, כדי שגם המאמן יראה אותם */
 function hrAutoFill() {
   const from = addDays(today(), -14);
+  if (S.rtCol === true) for (const r of S.rides) {
+    if (r.ride_date < addDays(today(), -2) || r.started_at || !r.duration_sec) continue;
+    const w = rideGuess(r.ride_date, r.duration_sec); if (!w) continue;
+    const row = { ...r, started_at: new Date(w[0]).toISOString(), finished_at: new Date(w[1]).toISOString() }; delete row.watch_kcal;
+    Object.assign(r, { started_at: row.started_at, finished_at: row.finished_at }); enqueue({ table: 'rides', op: 'upsert', row });
+  }
   for (const r of S.rides) {
     if (r.ride_date < from || r.avg_hr) continue;
     const s = winStats(rideWin(r));
@@ -4892,10 +4900,21 @@ function rideTimerCard(date) {
   if (r && rideWin(r)) return `<div class="sub" style="margin:0 8px 12px">נמדדה מ־${hhmm(Date.parse(r.started_at))} עד ${hhmm(Date.parse(r.finished_at))}</div>`;
   return `<button class="btn btn-primary btn-big btn-block rt-start" data-a="rideStart">${svg(I.play, 26, 2.4)}התחל רכיבה</button>${colNote}`;
 }
-function rideTimes(date, r) {
+function rideTimes(date, r, sec) {
   const R = S.rideRun;
   if (R && R.date === date && R.end) return { started_at: new Date(R.start).toISOString(), finished_at: new Date(R.end).toISOString() };
-  return r && r.started_at ? { started_at: r.started_at, finished_at: r.finished_at } : {};
+  if (r && r.started_at) return { started_at: r.started_at, finished_at: r.finished_at };
+  const w = rideGuess(date, sec || (r && r.duration_sec));
+  return w ? { started_at: new Date(w[0]).toISOString(), finished_at: new Date(w[1]).toISOString() } : {};
+}
+/* 11.4: רכיבה שנרשמה בלי טיימר. הספינינג בא מיד אחרי אימון הכוח, אז מתחילים 2 דקות אחרי הסיום שלו. אם אין, ורושמים היום, הרכיבה נגמרה עכשיו */
+function rideGuess(date, sec) {
+  if (!sec) return null;
+  const d = S.days[date] || {}, now = Date.now();
+  let a = d.finished_at ? Date.parse(d.finished_at) + 120000 : date === today() ? now - sec * 1000 : null;
+  if (a == null) return null;
+  if (date === today() && a + sec * 1000 > now) a = now - sec * 1000;
+  return [a, a + sec * 1000];
 }
 
 /* ---------- דופק בהתקדמות הספינינג ובמאמן ---------- */
@@ -5931,7 +5950,7 @@ function spark(vals, o = {}) {
   const W = o.W || 90, H = o.H || 30, c = o.c || 'var(--green-primary)', mn = Math.min(...vals), mx = Math.max(...vals), r = mx - mn || 1;
   const pts = vals.map((v, i) => [i / (vals.length - 1) * (W - 4) + 2, H - 3 - (v - mn) / r * (H - 6)]);
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
-  return `<svg class="spk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" style="direction:ltr">${o.area ? `<path d="${d}L${W - 2} ${H}L2 ${H}Z" fill="${c}" opacity=".15"/>` : ''}<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="2.6" fill="${c}"/></svg>`;
+  return `<svg class="sprk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" style="direction:ltr">${o.area ? `<path d="${d}L${W - 2} ${H}L2 ${H}Z" fill="${c}" opacity=".15"/>` : ''}<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="2.6" fill="${c}"/></svg>`;
 }
 /* עמודות שבועיות משמאל לימין */
 function weekBars(vals, labels, o = {}) {
@@ -8993,7 +9012,7 @@ const A = {
       distance_km: rideFieldVal('rdist', p?.distance_km), calories: cal == null ? null : Math.round(cal), avg_watts: watts == null ? null : Math.round(watts),
       watts_estimated: est, bike_no: bike, avg_hr: iv('rhr'), max_hr: iv('rhrm'), watch_kcal: iv('rwk'), ...(S.btCol === true && $('#rtype') ? { bike_type: $('#rtype').value || null } : {}),
       ...(S.feelCol === true && fv !== undefined ? { feel: fv } : {}),
-      ...(S.rtCol === true ? rideTimes(date, r) : {}) } });
+      ...(S.rtCol === true ? rideTimes(date, r, sec) : {}) } });
     if (S.rideRun && S.rideRun.date === date && S.rideRun.end && S.rtCol === true) { S.rideRun = null; saveRideRun(); }
     toast('הרכיבה נשמרה'); go(date === today() ? '#/workout' : '#/history/' + date);
   },
