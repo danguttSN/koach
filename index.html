@@ -4089,6 +4089,24 @@ i.wd.ok{background:var(--accent-strength)}i.wd.hi{background:var(--accent-warnin
 .nw-v .tg .num{color:var(--accent-strength-bright)}
 .nw-v .ar{color:var(--text-muted);font-size:16px}
 .nw-w{font-size:12px;color:var(--text-secondary);line-height:1.45}
+
+/* 13.1: גודל אחיד בתשובות המאמן */
+.cm.co .cm-b{font-size:15px!important;line-height:1.55}
+.cm.co .cm-b p:first-child{font-size:15px!important;font-weight:700}
+.cm.co .cm-b .cm-ul li{font-size:14.5px}
+.cm-loc{display:flex;flex-direction:column;gap:2px}
+.cm-loc .nw-t{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:var(--accent-strength-bright);margin-bottom:2px}
+.nw-h{margin:0 0 10px;font-size:13.5px}
+.cm-loc .nw-l{margin-bottom:6px}
+.cm-loc .nw-r{padding:10px}
+.nw-f{margin:0}
+.nw-v .num{white-space:nowrap}
+.cm-loc .nw-v .num{font-size:13px}
+.cm-loc .nw-b{min-width:52px;padding:4px 7px;font-size:11.5px}
+.cm.co .cm-b p.nw-f{font-size:12.5px!important;font-weight:500!important;color:var(--text-muted)}
+
+/* 13.3: תמונה קטנה בצבעים מקוריים, בלי מיזוג שמחשיך קווים בהירים על רקע כהה */
+.xt img,.ms .mt img,.mthumb img,.thumb img,.rt-ph img,.lw-ph img,.lw-fp img,.pr-ph img,.prb-ph img,.th-box img{mix-blend-mode:normal!important;opacity:1!important}
 </style>
 </head>
 <body>
@@ -4145,7 +4163,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '13.0';
+const APP_VERSION = '13.3';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -8052,7 +8070,7 @@ function vEdit(id, prefArea) {
       <label class="btn btn-ghost">${svg(I.camera, 20)}צלם<input type="file" accept="image/*" capture="environment" data-photo class="vh"></label>
       <label class="btn btn-ghost">${svg(I.image, 20)}מהגלריה<input type="file" accept="image/*" data-photo class="vh"></label>
     </div>
-    <div class="th-row"><div class="th-box" id="fthumb">${E.tPreview || thumbUrl(m) ? `<img src="${esc(E.tPreview || thumbUrl(m))}" alt="">` : svg(I.image, 22, 1.6)}</div><div class="grow"><b>תמונה קטנה</b><small>${thumbUrl(m) ? 'מוצגת באימון. נגיעה פותחת את הגדולה.' : 'עדיין לא הועלתה. בינתיים מוצגת הגדולה.'}</small></div><label class="btn btn-ghost btn-sm">${svg(I.image, 18)}בחירה<input type="file" accept="image/*" data-thumb class="vh"></label></div>
+    <div class="th-row"><div class="th-box" id="fthumb">${E.tPreview || thumbUrl(m) ? `<img src="${esc(E.tPreview || thumbUrl(m))}" alt="">` : svg(I.image, 22, 1.6)}</div><div class="grow"><b>תמונה קטנה</b><small>${E.tPreview || thumbUrl(m) ? 'מוצגת בכל המקומות הקטנים. נגיעה בה באימון פותחת את התמונה הגדולה.' : 'עוד לא הועלתה. עד אז מוצגת התמונה הגדולה גם בקטן.'}</small></div><label class="btn btn-ghost btn-sm">${svg(I.image, 18)}העלאה<input type="file" accept="image/*" data-thumb class="vh"></label></div>
     <p class="sub sm gif-h">GIF זז: גלריית התמונות באייפון שולחת אותו כתמונה עומדת. כדי שיזוז, שמור אותו קודם באפליקציית קבצים, לחץ מהגלריה ובחר עיון. אפשר גם להדביק כאן קישור ל־GIF:</p>
     <div class="field"><input class="input ltr" id="fanim" value="${esc(S.settings.anim?.[eid]?.u || '')}" placeholder="https://...gif" inputmode="url" autocomplete="off" dir="ltr" aria-label="קישור ל־GIF"></div>
     <div class="field"><label for="fname">שם המכשיר</label><input class="input" id="fname" value="${esc(m.name)}" placeholder="לדוגמה: לחיצת רגליים" autocomplete="off" enterkeyhint="done"></div>
@@ -10030,9 +10048,10 @@ function effNote() {
 function fatigueNote() { const f = fatigueCheck(); return f.on ? `FATIGUE_ALERT פעיל: ${f.items.join('; ')}. להמליץ על שבוע הורדת עומס, ${RL().deloadPct}% פחות סטים ואותם משקלים.` : deloadOn() ? 'עכשיו שבוע הורדת עומס פעיל.' : `אין התראת עייפות${f.n ? ` (${f.n} מתוך 3 תנאים)` : ''}.`; }
 /* 12.9: יעדי האפליקציה לאימון הבא, לשאלת המשקלים */
 /* 12.10: משקלים לאימון הבא, ישר מכללי האפליקציה. מיידי, ברור, ובלי עלות */
-function nextWeightsSheet() {
+function nextWeightsSheet() { return `<h2>משקלים לאימון הבא</h2>${nextWeightsBody()}<button class="btn btn-primary btn-block" data-a="closeModal">סגירה</button>`; }
+function nextWeightsBody() {
   const t = today(), dy = S.days[t] || {}, tp0 = templateFor(t), nx = tp0 && !dy.finished_at ? { d: t, tp: tp0 } : nextTrain(t);
-  if (!nx) return '<h2>משקלים לאימון הבא</h2><div class="sub">אין אימון כוח משובץ בשבוע הקרוב.</div><button class="btn btn-primary btn-block" data-a="closeModal">סגירה</button>';
+  if (!nx) return '<div class="sub">אין אימון כוח משובץ בשבוע הקרוב.</div>';
   const ms = tplMachines(nx.tp), K = { up: ['עולה', 'up'], down: ['יורד', 'dn'], reps: ['עוד חזרות', 'rp'], pain: ['כאב, שומרים', 'pn'], first: ['פעם ראשונה', 'fs'], coach: ['יעד מהמאמן', 'up'] };
   const rows = ms.map(m => { const g = coachTarget(m, nx.d), ss = sessionsOf(m.id, nx.d, 1)[0], ts = ss ? topSets(ss) : null, k = K[g.kind] || ['נשאר', 'hd'];
     const why = String(g.why || '').replace(/^בפעם הקודמת[^.]*\.\s*/, '');
@@ -10040,12 +10059,17 @@ function nextWeightsSheet() {
       <div class="nw-v"><span><small>פעם קודמת</small>${ts ? `<span class="ltr num">${fmtW(ts.top)} × ${ts.list.map(x => x.reps).join(', ')}</span>` : '-'}</span><span class="ar">←</span><span class="tg"><small>הבא</small><span class="ltr num">${fmtW(g.w)} × ${g.lo}–${g.hi}</span></span></div>
       <small class="nw-w">${esc(why)}</small></div></div>`; }).join('');
   const nUp = ms.filter(m => coachTarget(m, nx.d).kind === 'up').length, nDn = ms.filter(m => coachTarget(m, nx.d).kind === 'down').length;
-  return `<h2>משקלים לאימון הבא</h2><div class="sub" style="margin:-8px 0 12px">${nx.d === t ? 'היום' : `${DAY_NAMES[parseYmd(nx.d).getDay()]} ${shortDate(nx.d)}`}, ${tplL(nx.tp)}. ${nUp ? `עולים ב־${nUp}` : 'אין עלייה'}${nDn ? `, יורדים ב־${nDn}` : ''}, השאר נשארים.</div>
+  return `<div class="sub nw-h">${nx.d === t ? 'היום' : `${DAY_NAMES[parseYmd(nx.d).getDay()]} ${shortDate(nx.d)}`}, ${tplL(nx.tp)}. ${nUp ? `עולים ב־${nUp}` : 'אין עלייה'}${nDn ? `, יורדים ב־${nDn}` : ''}, השאר נשארים.</div>
     <div class="nw-l">${rows || '<div class="sub">אין מכשירים בתבנית.</div>'}</div>
-    <p class="sub sm">היעדים כבר מוכנים באימון עצמו. הם מחושבים לפי כללי המאמן, שאפשר לשנות בהגדרות מאמן.</p>
-    <button type="button" class="btn btn-ghost btn-block" data-a="cQuickAi" data-q="באילו מכשירים באימון הבא כדאי להעלות או להוריד משקל, ולמה?">דעה נוספת מהמאמן</button>
-    <button class="btn btn-primary btn-block" data-a="closeModal">סגירה</button>`;
+    <p class="sub sm nw-f">היעדים כבר מוכנים באימון עצמו. הם מחושבים לפי כללי המאמן, שאפשר לשנות בהגדרות מאמן.</p>`;
 }
+/* 13.1: שאלה על משקלים באימון הבא נענית מהאפליקציה, לא מהמאמן */
+const isWeightsQ = q => /(להעלות|להוריד|לעלות|לרדת|להגדיל|להקטין|להוסיף)[^?]*(משקל|ק״ג|קג)|(משקל|משקלים)[^?]*(באימון|במכשיר|מכשירים|לאימון)/.test(q) && !/(גוף|שקילה|במשקל הגוף|לרזות)/.test(q);
+const CLK = 'koach-cloc';
+function cLocGet() { try { return JSON.parse(localStorage.getItem(CLK) || '[]'); } catch (e) { return []; } }
+function cLocAdd(q, k) { const now = Date.now(), l = cLocGet().slice(-10);
+  l.push({ id: 'lu' + now, kind: 'chat', role: 'user', content: q, created_at: new Date(now).toISOString() }, { id: 'la' + now, kind: 'chat', role: 'assistant', content: '', ctx: { local: k }, created_at: new Date(now + 1).toISOString() });
+  try { localStorage.setItem(CLK, JSON.stringify(l)); } catch (e) {} }
 function nextWorkoutNote() {
   const t = today(), dy = S.days[t] || {}, tp0 = templateFor(t), useT = tp0 && !dy.finished_at, nx = useT ? { d: t, tp: tp0 } : nextTrain(t); if (!nx) return '';
   const ms = tplMachines(nx.tp); if (!ms.length) return '';
@@ -10070,6 +10094,7 @@ function coachCtxNote(ctx) {
 }
 async function coachAsk(text, ctx) {
   text = String(text || '').trim().slice(0, 1000); if (!text || S.coach.busy) return;
+  if ((ctx && ctx.quick === 'w') || (!ctx?.machine_id && isWeightsQ(text))) { cLocAdd(text, 'w'); S.cTab = 'chat'; render(); coachScroll(); return; }
   const tmp = { id: 'tmp' + Date.now(), kind: 'chat', role: 'user', content: text, ctx: ctx ? (({ audit, ...o }) => o)(ctx) : null, created_at: new Date().toISOString() };
   S.coach.msgs.push(tmp); S.coach.busy = 'chat'; render(); coachScroll();
   try {
@@ -10185,12 +10210,13 @@ function coachChatHtml(ctx) {
   const sugg = m ? [`איך התקדמתי ב${m.name}?`, `למה המשקל ב${m.name} לא עולה?`, `מה להחליף אם ${m.name} תפוס?`]
     : an ? [`איך התקדמתי ב${an} בחודש האחרון?`, `כמה סטים עשיתי ב${an} בכל שבוע?`, `איזה מכשיר ב${an} תקוע?`]
     : ['איך התקדמתי החודש?', 'באיזה מכשיר אני תקוע?', 'מה לעשות היום אם יש לי רק 40 דקות?', 'איך הולך הספינינג?'];
-  const all = msgOrder(S.coach.msgs).filter(x => x.kind !== 'summary'), lu = all.map(x => x.role).lastIndexOf('user'), last = lu >= 0 ? all.slice(lu) : all.slice(-1), older = Math.max(0, all.length - last.length);
+  const all = msgOrder([...S.coach.msgs, ...cLocGet()]).filter(x => x.kind !== 'summary'), lu = all.map(x => x.role).lastIndexOf('user'), last = lu >= 0 ? all.slice(lu) : all.slice(-1), older = Math.max(0, all.length - last.length);
   const when = x => { const d = x.created_at ? new Date(x.created_at) : null; if (!d || isNaN(d)) return ''; const ds = d.toISOString().slice(0, 10); return `${ds === today() ? 'היום' : fmtDate ? shortDate(ds) : ds}, ${hhmm(d.getTime())}`; };
   const list = (older ? `<a class="cm-old" href="#" data-a="cTabHist">${svg(I.clock || I.history || I.down, 15, 2.4)}<span>${Math.ceil(older / 2) === 1 ? 'שאלה קודמת אחת' : `${Math.ceil(older / 2)} שאלות קודמות`}, בהיסטוריה</span></a>` : '') + last.map(x => {
     if (x.role === 'user' && (x.ctx?.review || /^בדיקת מצב\./.test(x.content || ''))) return `<div class="cm me"><div class="cm-b">${svg(I.target, 16, 2.4)} בדיקת מצב נשלחה למאמן</div></div>`;
     if (x.kind === 'summary') return `<div class="cm co csum"><div class="csum-h">${svg(I.check, 16, 3)}<span>סיכום אימון${x.ctx?.date ? `, ${shortDate(x.ctx.date)}` : ''}</span></div><div class="cm-b">${coachTxt(x.content)}</div>${x.ctx?.basis ? `<div class="cm-f">${esc(x.ctx.basis)}</div>` : ''}</div>`;
     const lbl = x.ctx && (x.ctx.machine_id || x.ctx.area) && x.role === 'user' ? `<span class="cm-l">${esc(machineById(x.ctx.machine_id)?.name || areaName(x.ctx.area) || '')}</span>` : '';
+    if (x.ctx?.local === 'w') return `<div class="cm co" id="cmLast"><div class="cm-b cm-loc"><div class="nw-t">${svg(I.target, 16, 2.4)}<span>משקלים לאימון הבא</span></div>${nextWeightsBody()}</div></div>`;
     const ca = x.role !== 'user' && x.id ? chatActsHtml(x) : '';
     return `<div class="cm ${x.role === 'user' ? 'me' : 'co'}"${x.role !== 'user' ? ' id="cmLast"' : ''}>${x.role === 'user' ? `<span class="cm-t">שאלת ${when(x)}</span>` : ''}${lbl}<div class="cm-b">${x.role === 'user' ? esc(cleanQ(x.content)) : coachTxt(rvSplit(x.content).text)}${ca}${x.role !== 'user' && x.ctx?.basis ? `<div class="cm-f">${esc(x.ctx.basis)}</div>` : ''}</div></div>`;
   }).join('');
@@ -10346,7 +10372,7 @@ const RV_PROMPT = 'אתה מאמן כושר. ענה רק על בסיס הנתו�
  /* 12.8: הניסוח ניתן לעריכה בכללי המאמן. רשימת סוגי הפעולות קבועה, כי זה החוזה עם כפתורי החל */
 const RV_HEAD_DEF = 'בסוף התשובה, בשורה האחרונה בלבד, כתוב ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}. כל שינוי שאתה ממליץ עליו בטקסט חייב להופיע שם כפעולה. אם אין שינוי, אל תכתוב את השורה.';
 const RV_CHAT_HEAD_DEF = 'כל המלצה קונקרטית לשינוי באפליקציה כתוב גם כפעולה: בשורה האחרונה בלבד ACTIONS: ואחריה JSON תקין בשורה אחת, {"a":[...]}, עד 6 פעולות, אחת לכל המלצה. אם אין שינוי, אל תכתוב את השורה.';
-const INS_DEF = 'הנחיה לתשובה: ענה רק על השאלה שנשאלה. אל תוסיף נושאים שלא נשאלת עליהם, אלא אם יש התראת בטיחות, ואז שורה אחת בסוף. מבנה התשובה: שורה תחתונה אחת קצרה, ואחריה בולטים קצרים שכל אחד מתחיל ב־"- ", שורה לכל מכשיר או נושא, עם המספרים. בלי פסקאות ארוכות. כל המלצה קונקרטית חייבת להופיע גם כפעולה בשורת ACTIONS. אל תכתוב שנתון חסר אם הוא מופיע כאן. כשנשאלים על יעדים, התבסס על יעדי 4 השבועות שמופיעים כאן: משקל×חזרות בכל מכשיר, סטים בשבוע לאזור, וואט ודקות בספינינג, משקל ומסה רזה. ציין לכל יעד אם הוא שיפור או שימור, ושנה רק מה שהנתונים מצדיקים. אל תציע החלפה של תרגיל עוגן אלא אם יש כאב.';
+const INS_DEF = 'הנחיה לתשובה: ענה רק על השאלה שנשאלה. אל תזכיר עייפות, ספינינג, דופק, משקל גוף או הורדת עומס אם לא שאלו עליהם. אל תוסיף נושאים שלא נשאלת עליהם, אלא אם יש התראת בטיחות, ואז שורה אחת בסוף. מבנה התשובה: שורה תחתונה אחת קצרה, ואחריה בולטים קצרים שכל אחד מתחיל ב־"- ", שורה לכל מכשיר או נושא, עם המספרים. בלי פסקאות ארוכות. כל המלצה קונקרטית חייבת להופיע גם כפעולה בשורת ACTIONS. אל תכתוב שנתון חסר אם הוא מופיע כאן. כשנשאלים על יעדים, התבסס על יעדי 4 השבועות שמופיעים כאן: משקל×חזרות בכל מכשיר, סטים בשבוע לאזור, וואט ודקות בספינינג, משקל ומסה רזה. ציין לכל יעד אם הוא שיפור או שימור, ושנה רק מה שהנתונים מצדיקים. אל תציע החלפה של תרגיל עוגן אלא אם יש כאב.';
 const RV_TYPES_ALL = 'סוגי פעולות: {"t":"reps","m":"שם מכשיר מדויק","lo":8,"hi":12} טווח חזרות; {"t":"sets","m":"שם מכשיר מדויק","n":4} מספר סטים במכשיר; {"t":"add","name":"מכשיר חדש","area":"legs"} מכשיר חדש; {"t":"drop","m":"שם מכשיר מדויק"} הוצאת מכשיר מהאימונים; {"t":"min","area":"abs","n":3} מינימום סטים לאזור בכל אימון שבו הוא נמצא; {"t":"area","w":"שם האימון","area":"abs","on":false} הוספה או הסרה של אזור מסוג אימון; {"t":"split","day":"ראשון","w":"שם האימון או מנוחה"} איזה אימון ביום; {"t":"spin","day":"שלישי","on":true} יום ספינינג; {"t":"rest","area":"legs","sec":150} מנוחה בין סטים לאזור, בשניות; {"t":"sess","n":60} משך אימון כוח בדקות; {"t":"weight","m":"שם מכשיר מדויק","w":62.5} משקל יעד לאימון הבא; {"t":"tsets","w":"שם התבנית","m":"שם מכשיר מדויק","n":3} סטים למכשיר בתבנית; {"t":"swap","w":"שם התבנית","m":"שם מכשיר מדויק","to":"שם מכשיר מדויק"} החלפת תרגיל בתבנית, לא לתרגיל עוגן אלא בכאב; {"t":"spinw","w":185} יעד וואט לספינינג. אזורים: back, biceps, chest, triceps, shoulders, legs, abs.';
 const RV_TYPES_CHAT = 'סוגי פעולות: {"t":"weight","m":"שם מכשיר מדויק","w":62.5}; {"t":"tsets","w":"שם התבנית","m":"שם מכשיר","n":3}; {"t":"swap","w":"שם התבנית","m":"שם מכשיר","to":"שם מכשיר"}; {"t":"spinw","w":185}; {"t":"reps","m":"שם מכשיר","lo":8,"hi":12}.';
 const cTxt = (k, d) => { const v = S.settings.coach && S.settings.coach[k]; return v && String(v).trim() ? String(v).trim() : d; };
@@ -10868,7 +10894,7 @@ Object.assign(A, {
   keyClr() { S.settings.keyEx = []; saveSettings(); openModal(keyExSheet()); render(); },
   mpTab(el) { S.mpTab = el.dataset.k; render(); },
   ovR(el) { S.ovR = el.dataset.k; render(); },
-  cQuick(el) { if (el.dataset.k === 'w') { openModal(nextWeightsSheet()); return; } S.cTab = 'chat'; S._cFocus = 1; render(); coachAsk(el.dataset.q, el.dataset.k ? { quick: el.dataset.k } : null); },
+  cQuick(el) { if (el.dataset.k === 'w') { coachAsk('מה המשקלים לאימון הבא?', { quick: 'w' }); return; } S.cTab = 'chat'; S._cFocus = 1; render(); coachAsk(el.dataset.q, el.dataset.k ? { quick: el.dataset.k } : null); },
   cQuickAi(el) { closeModal(); S.cTab = 'chat'; S._cFocus = 1; render(); coachAsk(el.dataset.q, { quick: 'w' }); },
   lwWarm(el) { S.lwWarm = S.lwWarm || {}; S.lwWarm[el.dataset.id] = !S.lwWarm[el.dataset.id]; render(); },
   lwNote(el) { const m = machineById(el.dataset.id); if (!m) return; openModal(`<h2>הערה ל${esc(m.name)}</h2><div class="sub" style="margin:-8px 0 12px">כוונון המושב, אחיזה, כל מה שחשוב לזכור.</div><textarea class="input" id="lwNoteT" rows="4" style="width:100%">${esc(setupOf(m))}</textarea><button class="btn btn-primary btn-block" style="margin-top:12px" data-a="lwNoteSave" data-id="${m.id}">שמירה</button><button class="btn btn-ghost btn-block" data-a="closeModal">ביטול</button>`); },
