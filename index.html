@@ -4163,7 +4163,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '13.5';
+const APP_VERSION = '13.6';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -8080,7 +8080,7 @@ function vEdit(id, prefArea) {
     </div>
     <div class="th-row"><div class="th-box" id="fthumb">${E.tPreview || thumbUrl(m) ? `<img src="${esc(E.tPreview || thumbUrl(m))}" alt="">` : svg(I.image, 22, 1.6)}</div><div class="grow"><b>תמונה קטנה</b><small>${E.tPreview || thumbUrl(m) ? 'מוצגת בכל המקומות הקטנים. נגיעה בה באימון פותחת את התמונה הגדולה.' : 'עוד לא הועלתה. עד אז מוצגת התמונה הגדולה גם בקטן.'}</small></div><label class="btn btn-ghost btn-sm">${svg(I.image, 18)}העלאה<input type="file" accept="image/*" data-thumb class="vh"></label></div>
     <p class="sub sm gif-h">GIF זז: גלריית התמונות באייפון שולחת אותו כתמונה עומדת. כדי שיזוז, שמור אותו קודם באפליקציית קבצים, לחץ מהגלריה ובחר עיון. אפשר גם להדביק כאן קישור ל־GIF:</p>
-    <div class="field"><input class="input ltr" id="fanim" value="${esc(S.settings.anim?.[eid]?.u || '')}" placeholder="https://...gif" inputmode="url" autocomplete="off" dir="ltr" aria-label="קישור ל־GIF"></div>
+    <div class="field"><input class="input ltr" id="fanim" value="${esc(S.settings.anim?.[E.id]?.u || '')}" placeholder="https://...gif" inputmode="url" autocomplete="off" dir="ltr" aria-label="קישור ל־GIF"></div>
     <div class="field"><label for="fname">שם המכשיר</label><input class="input" id="fname" value="${esc(m.name)}" placeholder="לדוגמה: לחיצת רגליים" autocomplete="off" enterkeyhint="done"></div>
     <div class="field"><span class="flabel">אזור בגוף</span>
       <div class="row" style="flex-wrap:wrap;gap:8px" role="radiogroup" aria-label="אזור בגוף">${AREAS.map(a => `<button type="button" role="radio" class="chip ${E.area === a.k ? 'on' : ''}" data-a="farea" data-k="${a.k}" aria-checked="${E.area === a.k}"><span class="dot" style="background:${a.c}"></span>${a.n}</button>`).join('')}</div>
