@@ -4013,16 +4013,25 @@ i.wd.ok{background:var(--accent-strength)}i.wd.hi{background:var(--accent-warnin
 .lw-plus{display:none!important}
 .wins{background:radial-gradient(120% 90% at 100% 0%,rgba(34,197,94,.20),transparent 60%),var(--bg-surface)!important;box-shadow:var(--shadow-card),inset 0 0 0 1px var(--border-strength)!important}
 .wins .hd-ch b{display:inline-flex;align-items:center;gap:6px;color:var(--accent-strength-bright)}
-.wins-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.win{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:var(--radius-md);background:rgba(10,13,12,.5);box-shadow:inset 0 0 0 1px var(--border-subtle);position:relative;overflow:hidden}
-.win-i{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent-strength);color:var(--text-inverse)}
+.wins-g{display:flex;gap:8px;margin:8px -14px 0;padding:0 14px 2px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.wins-g::-webkit-scrollbar{display:none}
+.win{flex:0 0 auto;min-width:150px;max-width:210px;scroll-snap-align:start;display:flex;flex-direction:column;gap:1px;padding:10px 12px;border-radius:var(--radius-md);background:rgba(10,13,12,.5);box-shadow:inset 0 0 0 1px var(--border-subtle);position:relative;overflow:hidden}
+.win-i{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent-strength);color:var(--text-inverse)}
 .win.c .win-i{background:var(--accent-cardio);color:#132004}
-.win>b{font:900 28px var(--font-sans);line-height:1;color:var(--text-primary)}
+.win>b{font:900 22px var(--font-sans);line-height:1;color:var(--text-primary)}
 .win-t{font-size:13px;font-weight:800;color:var(--accent-strength-bright)}
 .win.c .win-t{color:var(--accent-cardio-bright)}
 .win small{font-size:11.5px;color:var(--text-secondary);line-height:1.35}
 .win small b{color:var(--accent-strength-bright)}
-.wins-g .win:only-child{grid-column:1/-1}
+.win small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dnt{display:flex;align-items:center;gap:16px;margin-top:6px}
+.dnt svg{width:128px;height:128px;flex:none}
+.dnt-l{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.dnt-l span{display:grid;grid-template-columns:10px 1fr auto 28px;align-items:center;gap:8px;font-size:13px}
+.dnt-l i{width:10px;height:10px;border-radius:3px}
+.dnt-l b{font-weight:700;white-space:nowrap}
+.dnt-l em{font-style:normal;font-weight:800;color:var(--text-primary)}
+.dnt-l small{color:var(--text-muted);font-size:11.5px;text-align:left}
 .bsig{display:flex!important;gap:12px;align-items:flex-start}
 .bsig-t{display:flex;flex-direction:column;gap:3px;min-width:0}
 .bsig.good{background:radial-gradient(120% 120% at 100% 0%,rgba(34,197,94,.26),transparent 65%),var(--bg-surface-elevated)!important;box-shadow:inset 0 0 0 1px var(--border-strength)!important;border:0!important}
@@ -4085,7 +4094,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '12.6';
+const APP_VERSION = '12.7';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -5334,9 +5343,9 @@ function hdrDate() {
 }
 function appBar() {
   return `<div class="appbar"><div class="ab-in">
-    <span class="ab-sp" aria-hidden="true"></span>
+    <button type="button" class="ab-menu" data-a="menu" aria-label="תפריט" aria-haspopup="dialog" aria-expanded="false">${svg(I.menu, 26, 2.4)}</button>
     <span class="ab-mid"><a class="ab-logo" href="#/" aria-label="כוח, מסך הבית"><span class="ab-mark">${svg(I.dumbbell, 22, 2.8)}</span><span class="ab-word">כוח</span></a><span class="ab-ttl" id="abTtl" aria-hidden="true"></span></span>
-    <button type="button" class="ab-set" id="abSync" data-a="menu" aria-label="הגדרות ותפריט" aria-haspopup="dialog" aria-expanded="false"><span class="ab-gear">${svg(I.gear, 22, 2)}</span><i></i></button></div></div>`;
+    <a class="ab-set" id="abSync" href="#/settings" aria-label="הגדרות"><span class="ab-gear">${svg(I.gear, 22, 2)}</span><i></i></a></div></div>`;
 }
 function pageHead(title, opts = {}) {
   const back = opts.back ? `<a class="nb-back" href="${opts.back}">${svg(I.back, 24, 2.6)}<span>${opts.backLabel || 'חזרה'}</span></a>` : '';
@@ -6361,25 +6370,53 @@ function homeWins(t, ws) {
   return `<section class="card wins"><div class="hd-ch"><b>${svg(I.trophy, 18, 2.4)}ניצחונות</b><span class="hd-more">7 ימים אחרונים</span></div><div class="wins-g">${W.slice(0, 4).map(w => `<div class="win${w.c ? ' c' : ''}"><span class="win-i">${svg(I[w.ic] || I.trophy, 18, 2.4)}</span><b class="num">${w.big}</b><span class="win-t">${w.t}</span>${w.s ? `<small>${w.s}</small>` : ''}</div>`).join('')}</div></section>`;
 }
 function homeVol(t, ws) {
-  const md = S.hdVol === 'p' ? 'p' : 'w', fmt = v => v >= 1000 ? (v / 1000).toFixed(1) + 't' : String(Math.round(v));
-  const tabs = `<div class="ov-r hd-vt" role="tablist">${[['w', 'השבוע'], ['p', 'תקופה']].map(([k, l]) => `<button type="button" role="tab" class="${k === md ? 'on' : ''}" aria-selected="${k === md}" data-a="hdVol" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const md = S.hdVol === 'a' ? 'a' : 't', fmt = v => v >= 1000 ? (v / 1000).toFixed(1) + 't' : String(Math.round(v));
+  const tabs = `<div class="ov-r hd-vt" role="tablist">${[['t', 'מגמה'], ['a', 'לפי אזור']].map(([k, l]) => `<button type="button" role="tab" class="${k === md ? 'on' : ''}" aria-selected="${k === md}" data-a="hdVol" data-k="${k}">${l}</button>`).join('')}</div>`;
   let body = '', sub = '';
-  if (md === 'w') {
-    const v = [], lb = []; for (let i = 0; i < 7; i++) { const d = addDays(ws, i); v.push(d > t ? 0 : volumeKg(d, d)); lb.push(DAY_LETTERS[i]); }
-    const tot = v.reduce((a, b) => a + b, 0), n = dayDiff(t, ws), pv = volumeKg(addDays(ws, -7), addDays(ws, -7 + n)), pc = pv ? Math.round((tot - pv) / pv * 100) : null;
-    const gv = []; for (let i = 0; i < 7; i++) { const d = addDays(ws, i - 7); gv.push(volumeKg(d, d)); }
-    body = paceChart(v, gv, n, lb, fmt);
-    sub = `<b class="ltr num">${fmt(tot)}</b> השבוע עד היום${pc != null ? ` · <span class="ltr hv${pc > 0 ? ' u' : ''}">${pc > 0 ? '+' : ''}${pc}%</span> מול אותם ימים בשבוע שעבר` : ''}`;
-  } else {
-    /* מתחילים מהשבוע הראשון שבו התיעוד באמת התחיל, בלי שבועות כמעט ריקים לפניו */
+  if (md === 't') {
+    /* מהשבוע הראשון שבו התיעוד באמת התחיל */
     const all = []; for (let i = 15; i >= 0; i--) { const a = addDays(ws, -7 * i); all.push({ a, v: volumeKg(a, addDays(a, 6)), i }); }
-    const mxv = Math.max(1, ...all.slice(0, -1).map(x => x.v)), st = all.findIndex(x => x.v >= mxv * .25), use = all.slice(st < 0 ? all.length - 1 : st).slice(-12), nW = use.length;
-    const v = use.map(x => x.v), lb = use.map(x => x.i ? shortDate(x.a) : 'השבוע');
-    const full = v.slice(0, -1), avg = full.length ? full.reduce((a, b) => a + b, 0) / full.length : null;
-    body = weekBars(v, lb, { label: `נפח כוח לפי שבוע, ${nW} שבועות`, fmt, all: nW <= 8, part: true });
-    sub = nW < 2 ? 'זה השבוע הראשון עם נתונים. אחרי שבוע נוסף יופיע כאן הגרף' : `${nW} שבועות מאז שהתחלת לתעד${avg ? ` · ממוצע לשבוע מלא <b class="ltr num">${fmt(avg)}</b>` : ''}. השבוע הנוכחי עוד לא נגמר`;
+    const mxv = Math.max(1, ...all.slice(0, -1).map(x => x.v)), st = all.findIndex(x => x.v >= mxv * .25), use = all.slice(st < 0 ? all.length - 1 : st).slice(-12);
+    const full = use.slice(0, -1), avg = full.length ? full.reduce((a, b) => a + b.v, 0) / full.length : null, cur = use[use.length - 1];
+    body = use.length >= 2 ? volTrend(use, avg, fmt, dayDiff(t, ws)) : '<div class="prg-e">אחרי שבוע נוסף של אימונים יופיע כאן הגרף.</div>';
+    const bestW = full.length ? full.reduce((a, b) => b.v > a.v ? b : a) : null;
+    sub = `${use.length} שבועות${avg ? ` · ממוצע <b class="ltr num">${fmt(avg)}</b>` : ''}${bestW ? ` · שיא <b class="ltr num">${fmt(bestW.v)}</b>` : ''} · השבוע עד היום <b class="ltr num">${fmt(cur.v)}</b>`;
+  } else {
+    /* חלוקת הסטים לפי אזור ב־4 השבועות האחרונים. סטים ולא קילו, כדי שרגליים לא יבלעו הכל */
+    const from = addDays(t, -27), c = {}; S.sets.forEach(x => { if (x.workout_date >= from && x.workout_date <= t && x.set_type !== 'W') { const m = machineById(x.machine_id); if (m) c[m.area] = (c[m.area] || 0) + 1; } });
+    const ar = AREAS.filter(a => c[a.k]).sort((a, b) => c[b.k] - c[a.k]), tot = ar.reduce((s0, a) => s0 + c[a.k], 0);
+    body = tot ? areaDonut(ar.map((a, i) => ({ k: a.k, n: a.n, v: c[a.k], c: DNT_C[i % DNT_C.length] })), tot) : '<div class="prg-e">אין סטים ב־4 השבועות האחרונים.</div>';
+    sub = `סטים לפי אזור, 4 שבועות אחרונים, בלי חימום`;
   }
-  return `<section class="card hd-c"><div class="hd-ch"><a class="hd-lk" href="#/report"><b>נפח כוח</b></a>${tabs}</div><small class="hd-sub">${sub}</small>${body}${md === 'w' ? '<div class="hd-leg"><span><i class="cur"></i>השבוע, מצטבר</span><span><i class="gh2"></i>שבוע שעבר</span><span><i class="rs"></i>יום מנוחה</span></div>' : ''}</section>`;
+  return `<section class="card hd-c"><div class="hd-ch"><a class="hd-lk" href="#/report"><b>נפח כוח</b></a>${tabs}</div><small class="hd-sub">${sub}</small>${body}</section>`;
+}
+/* 12.7: מגמת נפח שבועית. שטח עם מעבר צבע, קו ממוצע, השבוע הנוכחי כנקודה פתוחה */
+function volTrend(use, avg, fmt, n) {
+  const W = 340, H = 170, L = 24, Rr = 24, T = 26, B = 26, N = use.length, mx = Math.max(1, ...use.map(x => x.v)) * 1.12;
+  const X = i => L + (W - L - Rr) * (N === 1 ? .5 : i / (N - 1)), Y = v => T + (H - T - B) * (1 - v / mx);
+  const P = use.map((x, i) => [X(i), Y(x.v)]), F = P.slice(0, -1);
+  const smooth = pts => pts.map((p, i) => { if (!i) return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`; const q = pts[i - 1], cx = (q[0] + p[0]) / 2; return `C${cx.toFixed(1)} ${q[1].toFixed(1)} ${cx.toFixed(1)} ${p[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }).join('');
+  const line = F.length >= 2 ? smooth(F) : '', area = F.length >= 2 ? `${line}L${F[F.length - 1][0].toFixed(1)} ${H - B}L${F[0][0].toFixed(1)} ${H - B}Z` : '';
+  const lp = P[P.length - 1], pf = F[F.length - 1];
+  const bi = use.slice(0, -1).reduce((b, x, i) => x.v > use[b].v ? i : b, 0);
+  let g = ''; if (avg) { const y = Y(avg); g = `<line x1="${L}" x2="${W - Rr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--text-muted)" stroke-dasharray="4 5"/><text x="${L + 2}" y="${(y - 6).toFixed(1)}" font-size="10" font-weight="700" fill="var(--text-muted)">ממוצע ${fmt(avg)}</text>`; }
+  const step = Math.ceil(N / 6), lbl = use.map((x, i) => (i % step === 0 || i === N - 1) ? `<text x="${X(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10.5" font-weight="${i === N - 1 ? 900 : 700}" fill="${i === N - 1 ? 'var(--accent-strength-bright)' : 'var(--text-secondary)'}">${i === N - 1 ? 'השבוע' : shortDate(x.a)}</text>` : '').join('');
+  return `<svg class="pace" viewBox="0 0 ${W} ${H}" role="img" aria-label="נפח כוח לפי שבוע" style="direction:ltr"><defs><linearGradient id="vtg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent-strength)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent-strength)" stop-opacity="0"/></linearGradient></defs>
+    ${g}${area ? `<path d="${area}" fill="url(#vtg)"/><path d="${line}" fill="none" stroke="var(--accent-strength)" stroke-width="3" stroke-linecap="round"/>` : ''}
+    ${F.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === bi ? 5 : 3.2}" fill="${i === bi ? 'var(--accent-strength-bright)' : 'var(--accent-strength)'}" stroke="var(--bg-surface)" stroke-width="1.6"/>`).join('')}
+    ${F.length ? `<text x="${F[bi][0].toFixed(1)}" y="${(F[bi][1] - 10).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--accent-strength-bright)">${fmt(use[bi].v)}</text>` : ''}
+    ${pf ? `<path d="M${pf[0].toFixed(1)} ${pf[1].toFixed(1)}L${lp[0].toFixed(1)} ${lp[1].toFixed(1)}" stroke="var(--accent-strength)" stroke-width="2.4" stroke-dasharray="3 5" stroke-linecap="round"/>` : ''}
+    <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="6" fill="var(--bg-surface)" stroke="var(--accent-strength-bright)" stroke-width="2.4"/>
+    <text x="${(lp[0] - 4).toFixed(1)}" y="${(lp[1] - 12).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--text-primary)">${fmt(use[N - 1].v)}${n < 6 ? ' עד היום' : ''}</text>${lbl}</svg>`;
+}
+/* 12.7: עוגה לפי אזור, עם מקרא. גוונים של ירוק וליים שקל להבדיל ביניהם */
+const DNT_C = ['#4ADE80', '#15803D', '#A3E635', '#22C55E', '#BBF7D0', '#3F6212', '#86EFAC'];
+function areaDonut(items, tot) {
+  const R0 = 52, r = 34, cx = 64, cy = 64; let a0 = -Math.PI / 2, arcs = '';
+  items.forEach(it => { const a1 = a0 + 2 * Math.PI * it.v / tot, big = a1 - a0 > Math.PI ? 1 : 0, p = (a, rr) => `${(cx + rr * Math.cos(a)).toFixed(2)} ${(cy + rr * Math.sin(a)).toFixed(2)}`;
+    arcs += items.length === 1 ? `<circle cx="${cx}" cy="${cy}" r="${(R0 + r) / 2}" fill="none" stroke="${it.c}" stroke-width="${R0 - r}"/>` : `<path d="M${p(a0, R0)}A${R0} ${R0} 0 ${big} 1 ${p(a1, R0)}L${p(a1, r)}A${r} ${r} 0 ${big} 0 ${p(a0, r)}Z" fill="${it.c}" stroke="var(--bg-surface)" stroke-width="2"/>`; a0 = a1; });
+  return `<div class="dnt"><svg viewBox="0 0 128 128" role="img" aria-label="חלוקת סטים לפי אזור">${arcs}<text x="64" y="62" text-anchor="middle" font-size="22" font-weight="900" fill="var(--text-primary)">${tot}</text><text x="64" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-secondary)">סטים</text></svg>
+    <div class="dnt-l">${items.map(it => `<span><i style="background:${it.c}"></i><b>${it.n}</b><em class="num">${Math.round(it.v / tot * 100)}%</em><small class="num">${it.v}</small></span>`).join('')}</div></div>`;
 }
 function homeDash() {
   const t = today(), ws = weekStartOf(t), tpl = templateFor(t), dy = S.days[t] || {}, live = dy.started_at && !dy.finished_at;
@@ -6407,7 +6444,8 @@ function homeDash() {
   let wkDone = 0, wkPlan = 0, wkSets = 0; for (let i = 0; i < 7; i++) { const d = addDays(ws, i), n = setsOn(d).filter(x => !isWarm(x)).length; if (templateFor(d)) wkPlan++; if (n && d <= t) { wkDone++; wkSets += n; } }
   const kpi = (href, l, v, u, sub) => `<a class="hd-k" href="${href}"><span class="hd-kl">${l}</span><span class="hd-kv"><b class="num ltr">${v ?? '-'}</b>${u ? `<small>${u}</small>` : ''}</span><span class="hd-ks">${sub}</span></a>`;
   h += `<div class="hd-kg">
-    ${kpi('#/history', 'עקביות', `${wkDone}/${wkPlan}`, 'אימונים', wkSets ? `<span class="dl"><b class="num">${wkSets}</b> סטים השבוע</span>` : 'השבוע')}
+    ${(() => { const n = dayDiff(t, ws), cur = volumeKg(ws, t), past = [1, 2, 3, 4].map(k => volumeKg(addDays(ws, -7 * k), addDays(ws, -7 * k + n))).filter(v => v > 0), av = past.length ? past.reduce((a, b) => a + b, 0) / past.length : null;
+      return kpi('#/report', 'נפח מול ממוצע', cur >= 1000 ? (cur / 1000).toFixed(1) : Math.round(cur), cur >= 1000 ? 'טון' : 'ק״ג', av ? dlt(Math.round((cur - av) / av * 100), '', 0, '%') : 'אין עוד ממוצע'); })()}
     ${kpi('#/report', 'ספינינג ממוצע', wAvg, 'W', dlt(wAvg != null ? wAvg - sp.w : null, 'מהיעד', 0, 'W'))}
     ${kpi('#/body', 'משקל גוף', wNow ? fmtW(Math.round(wNow * 10) / 10) : null, 'ק״ג', wch == null ? 'אין מדידה מהשבוע' : dlt(Math.round(wch * 10) / 10, '', 1, '%', true))}</div>`;
   /* נפח כוח שבועי, 8 שבועות */
