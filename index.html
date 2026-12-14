@@ -4071,6 +4071,24 @@ i.wd.ok{background:var(--accent-strength)}i.wd.hi{background:var(--accent-warnin
 .cm-ul li{position:relative;padding:8px 12px 8px 10px;padding-inline-start:22px;border-radius:var(--radius-md);background:var(--bg-surface-elevated);line-height:1.5;font-size:14px}
 .cm-ul li::before{content:'';position:absolute;inset-inline-start:10px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--accent-strength)}
 .cm-ul li b{color:var(--accent-strength-bright)}
+
+/* ===================== 12.10 ===================== */
+.nw-l{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.nw-r{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:var(--radius-md);background:var(--bg-surface-elevated);box-shadow:inset 0 0 0 1px var(--border-subtle)}
+.nw-r .grow{display:flex;flex-direction:column;gap:5px;min-width:0}
+.nw-r b{font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nw-r b em{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--bg-surface-hover);color:var(--text-secondary)}
+.nw-b{flex:none;min-width:62px;text-align:center;padding:5px 8px;border-radius:99px;font-size:12px;font-weight:800;background:var(--bg-surface-hover);color:var(--text-secondary)}
+.nw-b.up{background:var(--accent-strength);color:var(--text-inverse)}
+.nw-b.dn{background:var(--accent-danger-dim);color:var(--accent-danger)}
+.nw-b.rp{background:var(--accent-strength-dim);color:var(--accent-strength-bright)}
+.nw-v{display:flex;align-items:center;gap:8px}
+.nw-v>span{display:flex;flex-direction:column;gap:1px}
+.nw-v small{font-size:10.5px;color:var(--text-muted);font-weight:700}
+.nw-v .num{font-size:14px;font-weight:800}
+.nw-v .tg .num{color:var(--accent-strength-bright)}
+.nw-v .ar{color:var(--text-muted);font-size:16px}
+.nw-w{font-size:12px;color:var(--text-secondary);line-height:1.45}
 </style>
 </head>
 <body>
@@ -4127,7 +4145,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '12.9';
+const APP_VERSION = '13.0';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -10011,6 +10029,23 @@ function effNote() {
 }
 function fatigueNote() { const f = fatigueCheck(); return f.on ? `FATIGUE_ALERT פעיל: ${f.items.join('; ')}. להמליץ על שבוע הורדת עומס, ${RL().deloadPct}% פחות סטים ואותם משקלים.` : deloadOn() ? 'עכשיו שבוע הורדת עומס פעיל.' : `אין התראת עייפות${f.n ? ` (${f.n} מתוך 3 תנאים)` : ''}.`; }
 /* 12.9: יעדי האפליקציה לאימון הבא, לשאלת המשקלים */
+/* 12.10: משקלים לאימון הבא, ישר מכללי האפליקציה. מיידי, ברור, ובלי עלות */
+function nextWeightsSheet() {
+  const t = today(), dy = S.days[t] || {}, tp0 = templateFor(t), nx = tp0 && !dy.finished_at ? { d: t, tp: tp0 } : nextTrain(t);
+  if (!nx) return '<h2>משקלים לאימון הבא</h2><div class="sub">אין אימון כוח משובץ בשבוע הקרוב.</div><button class="btn btn-primary btn-block" data-a="closeModal">סגירה</button>';
+  const ms = tplMachines(nx.tp), K = { up: ['עולה', 'up'], down: ['יורד', 'dn'], reps: ['עוד חזרות', 'rp'], pain: ['כאב, שומרים', 'pn'], first: ['פעם ראשונה', 'fs'], coach: ['יעד מהמאמן', 'up'] };
+  const rows = ms.map(m => { const g = coachTarget(m, nx.d), ss = sessionsOf(m.id, nx.d, 1)[0], ts = ss ? topSets(ss) : null, k = K[g.kind] || ['נשאר', 'hd'];
+    const why = String(g.why || '').replace(/^בפעם הקודמת[^.]*\.\s*/, '');
+    return `<div class="nw-r"><span class="nw-b ${k[1]}">${k[0]}</span><div class="grow"><b>${esc(m.name)}<em>${roleName(m)}</em></b>
+      <div class="nw-v"><span><small>פעם קודמת</small>${ts ? `<span class="ltr num">${fmtW(ts.top)} × ${ts.list.map(x => x.reps).join(', ')}</span>` : '-'}</span><span class="ar">←</span><span class="tg"><small>הבא</small><span class="ltr num">${fmtW(g.w)} × ${g.lo}–${g.hi}</span></span></div>
+      <small class="nw-w">${esc(why)}</small></div></div>`; }).join('');
+  const nUp = ms.filter(m => coachTarget(m, nx.d).kind === 'up').length, nDn = ms.filter(m => coachTarget(m, nx.d).kind === 'down').length;
+  return `<h2>משקלים לאימון הבא</h2><div class="sub" style="margin:-8px 0 12px">${nx.d === t ? 'היום' : `${DAY_NAMES[parseYmd(nx.d).getDay()]} ${shortDate(nx.d)}`}, ${tplL(nx.tp)}. ${nUp ? `עולים ב־${nUp}` : 'אין עלייה'}${nDn ? `, יורדים ב־${nDn}` : ''}, השאר נשארים.</div>
+    <div class="nw-l">${rows || '<div class="sub">אין מכשירים בתבנית.</div>'}</div>
+    <p class="sub sm">היעדים כבר מוכנים באימון עצמו. הם מחושבים לפי כללי המאמן, שאפשר לשנות בהגדרות מאמן.</p>
+    <button type="button" class="btn btn-ghost btn-block" data-a="cQuickAi" data-q="באילו מכשירים באימון הבא כדאי להעלות או להוריד משקל, ולמה?">דעה נוספת מהמאמן</button>
+    <button class="btn btn-primary btn-block" data-a="closeModal">סגירה</button>`;
+}
 function nextWorkoutNote() {
   const t = today(), dy = S.days[t] || {}, tp0 = templateFor(t), useT = tp0 && !dy.finished_at, nx = useT ? { d: t, tp: tp0 } : nextTrain(t); if (!nx) return '';
   const ms = tplMachines(nx.tp); if (!ms.length) return '';
@@ -10702,7 +10737,6 @@ function vCoach(a, b) {
   const tpl = templateFor(today()), areas = tpl ? TEMPLATES[tpl] : [];
   const plan = `<div class="cpane cp-plan"><div class="section-title cp-h"><span>התוכנית לשבוע</span></div>${coachPlanHtml(spin)}</div>`;
   const chat = `<div class="cpane cp-chat"><div class="section-title cp-h"><span>שאל את המאמן</span></div>
-    <div class="clbl">שאל על שריר:</div><div class="chips cmus">${AREAS.filter(x => S.machines.some(m => !m.archived && m.area === x.k)).map(x => `<a class="chip${areas.includes(x.k) ? '' : ' dim'}" href="#/coach/a/${x.k}"><span class="dot" style="background:${x.c}"></span>${x.n}</a>`).join('')}</div>
     ${coachChatHtml(null)}</div>`;
   return h + `<div class="cwrap" data-tab="${tab}">${plan}${chat}<div class="cpane cp-hist">${tab === 'hist' ? coachHistHtml() : ''}</div></div>` + nav('coach');
 }
@@ -10834,7 +10868,8 @@ Object.assign(A, {
   keyClr() { S.settings.keyEx = []; saveSettings(); openModal(keyExSheet()); render(); },
   mpTab(el) { S.mpTab = el.dataset.k; render(); },
   ovR(el) { S.ovR = el.dataset.k; render(); },
-  cQuick(el) { S.cTab = 'chat'; S._cFocus = 1; render(); coachAsk(el.dataset.q, el.dataset.k ? { quick: el.dataset.k } : null); },
+  cQuick(el) { if (el.dataset.k === 'w') { openModal(nextWeightsSheet()); return; } S.cTab = 'chat'; S._cFocus = 1; render(); coachAsk(el.dataset.q, el.dataset.k ? { quick: el.dataset.k } : null); },
+  cQuickAi(el) { closeModal(); S.cTab = 'chat'; S._cFocus = 1; render(); coachAsk(el.dataset.q, { quick: 'w' }); },
   lwWarm(el) { S.lwWarm = S.lwWarm || {}; S.lwWarm[el.dataset.id] = !S.lwWarm[el.dataset.id]; render(); },
   lwNote(el) { const m = machineById(el.dataset.id); if (!m) return; openModal(`<h2>הערה ל${esc(m.name)}</h2><div class="sub" style="margin:-8px 0 12px">כוונון המושב, אחיזה, כל מה שחשוב לזכור.</div><textarea class="input" id="lwNoteT" rows="4" style="width:100%">${esc(setupOf(m))}</textarea><button class="btn btn-primary btn-block" style="margin-top:12px" data-a="lwNoteSave" data-id="${m.id}">שמירה</button><button class="btn btn-ghost btn-block" data-a="closeModal">ביטול</button>`); },
   lwNoteSave(el) { const v = ($('#lwNoteT')?.value || '').trim(), ms = S.settings.machineSetup = S.settings.machineSetup || {}; if (v) ms[el.dataset.id] = v; else delete ms[el.dataset.id]; saveSettings(); closeModal(); render(); },
