@@ -4150,6 +4150,34 @@ img.tn{opacity:1!important;transform:scale(1.28);transform-origin:center}
 .lw-rt:has(img.tn) .lw-chip .rt-n{max-width:92px!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important}
 .lw-rt:has(img.tn) .lw-chip .rt-s{justify-content:center}
 .thumb:has(img.tn),.rs-m .thumb:has(img.tn){width:56px!important;height:56px!important}
+
+/* 13.9: הדגמה, התחלה וביצוע */
+.demo{display:flex;flex-direction:column;gap:12px}
+.dm-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dm-h h2{margin:0}
+.dm-mus{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:rgba(34,197,94,.14);color:#22c55e;font-size:12.5px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(34,197,94,.35)}
+.dm-im{position:relative;border-radius:16px;overflow:hidden;background:#17181b;aspect-ratio:16/9;direction:ltr}
+.dm-im img{position:absolute;top:0;height:100%;width:100%;object-fit:contain;transition:transform .35s ease,width .35s ease;left:0}
+.dm-im.l img,.dm-im.r img{width:200%;object-fit:cover}
+.dm-im.l img{transform:translateX(0)}
+.dm-im.r img{transform:translateX(-50%)}
+.dm-im.l,.dm-im.r{aspect-ratio:8/9;max-height:62vh;margin:0 auto;width:100%}
+.dm-tag{position:absolute;top:10px;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:99px;background:rgba(10,12,11,.78);color:#22c55e;font-size:13px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(34,197,94,.5);direction:rtl}
+.dm-tag.l{left:10px}.dm-tag.r{right:10px}.dm-tag.one{right:10px}
+.dm-tag i,.dm-c b i,.cue-l i{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;background:#22c55e;color:#06210f;font-size:11px;font-weight:900}
+.dm-zm{position:absolute;bottom:8px;left:8px;width:34px;height:34px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(10,12,11,.75);color:#fff}
+.dm-seg{align-self:stretch}
+.dm-l{display:flex;flex-direction:column;gap:8px}
+.dm-c{padding:11px 12px;border-radius:var(--radius-md);background:var(--bg-surface-elevated);box-shadow:inset 0 0 0 1px var(--border-subtle);transition:opacity .2s}
+.dm-c b{display:flex;align-items:center;gap:6px;color:#22c55e;font-size:14px;font-weight:800;margin-bottom:4px}
+.dm-c p{margin:0;font-size:14.5px;line-height:1.55;color:var(--text-primary)}
+.dm-c.dim,.dm-tag.dim{opacity:.45}
+.dm-e{margin:0}
+.dm-b{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.dm-b .btn{margin:0}
+.cue-ed .cue-l{display:flex;align-items:center;gap:6px;margin:10px 0 6px;font-size:13px;font-weight:800;color:#22c55e}
+.cue-ta{min-height:64px;line-height:1.5;resize:vertical}
+.cue-side{margin-top:10px}
 </style>
 </head>
 <body>
@@ -4206,7 +4234,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '13.8';
+const APP_VERSION = '13.9';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -5437,6 +5465,9 @@ function toast(msg, ms = 2600) {
 /* 10.2: גיליון לא פותח מקלדת לבד. פוקוס על שדה רק כשסומן autofocus, אחרת על הגיליון עצמו */
 function openModal(html) { const m = $('#modal'); m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; m.hidden = false; const f = m.querySelector('[autofocus]') || m.querySelector('.sheet'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 50); sheetKb(); }
 function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
+/* 13.9: מעבר למסך אחר מתוך חלון קופץ סוגר את החלון */
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#modal a[href^="#"]'); if (a) setTimeout(closeModal, 0); });
+window.addEventListener('hashchange', () => { const m = $('#modal'); if (m && !m.hidden && m.querySelector('.lw-ml')) closeModal(); });
 function go(h) { if (location.hash === h) render(); else location.hash = h; }
 function nav(active) {
   if (active === 'today') active = ['workout', 'm', 'pick', 'sets'].includes(S.route?.name) ? 'workout' : 'home';
@@ -7862,6 +7893,23 @@ function tpAddSheet() {
     return `<button type="button" class="rs-m${on ? ' on' : ''}" data-a="tpTog" data-id="${x.id}"><span class="thumb">${photoHtml(x)}</span><span class="grow"><b>${esc(x.name)}</b></span>${on ? svg(I.check, 20, 3) : svg(I.plus, 20, 2.6)}</button>`; }).join('')}</div>`).join('')}
     <button class="btn btn-primary btn-block" data-a="closeModal">סיום</button>`;
 }
+/* 13.9: תמונת הדגמה עם שני שלבים, התחלה וביצוע, והסבר כתוב שמקושר אליה */
+function cueOf(m) { const c = m && S.settings.machineCue ? S.settings.machineCue[m.id] : null; return c && (c.s || c.e || c.mus || c.flip) ? c : null; }
+function demoSheet(m, st, inner) {
+  const c = cueOf(m) || {}, u = animUrl(m) || photoUrl(m), mus = c.mus || AREA[m.area]?.n || '';
+  /* st: 0 שני השלבים, 1 התחלה, 2 ביצוע. הצד בתמונה לפי ההגדרה במכשיר */
+  const startLeft = !c.flip, side = st === 0 ? 'all' : ((st === 1) === startLeft ? 'l' : 'r');
+  const lab = (n, t, pos) => `<span class="dm-tag ${pos}${st && st !== n ? ' dim' : ''}"><i>${n}</i>${t}</span>`;
+  const img = u ? `<div class="dm-im ${side}"><img src="${esc(u)}" alt="${esc(m.name)}">${st === 0 ? lab(1, 'התחלה', startLeft ? 'l' : 'r') + lab(2, 'ביצוע', startLeft ? 'r' : 'l') : `<span class="dm-tag one"><i>${st}</i>${st === 1 ? 'התחלה' : 'ביצוע'}</span>`}
+    <button type="button" class="dm-zm" data-a="demoZoom" data-id="${m.id}" aria-label="הגדלה למסך מלא">${svg(I.search, 16, 2.6)}</button></div>` : '';
+  const seg = u ? `<div class="ov-r dm-seg" role="tablist">${[['שני השלבים', 0], ['התחלה', 1], ['ביצוע', 2]].map(([l, v]) => `<button type="button" role="tab" class="${st === v ? 'on' : ''}" aria-selected="${st === v}" data-a="demoStep" data-id="${m.id}" data-v="${v}">${l}</button>`).join('')}</div>` : '';
+  const card = (n, t, x) => x ? `<div class="dm-c${st && st !== n ? ' dim' : ''}"><b><i>${n}</i>${t}</b><p>${esc(x)}</p></div>` : '';
+  const body = card(1, 'התחלה', c.s) + card(2, 'ביצוע', c.e);
+  const h = `<div class="demo"><div class="dm-h"><h2>${esc(m.name)}</h2>${mus ? `<span class="dm-mus">${svg(I.target, 13, 2.6)}${esc(mus)}</span>` : ''}</div>${img}${seg}
+    ${body ? `<div class="dm-l">${body}</div>` : `<p class="sub sm dm-e">אפשר להוסיף הסבר להתחלה ולביצוע בעריכת המכשיר.</p>`}
+    <div class="dm-b"><a class="btn btn-ghost" href="#/edit/${m.id}">${svg(I.pen, 18, 2.4)}עריכה</a><button class="btn btn-primary" data-a="closeModal">סגירה</button></div></div>`;
+  return h;
+}
 function lbxOpen(m) {
   lbxClose(true);
   const u = animUrl(m) || photoUrl(m); if (!u) return;
@@ -8153,6 +8201,13 @@ function vEdit(id, prefArea) {
     <div class="field"><span class="flabel">תפקיד המכשיר</span><div class="ov-r" role="tablist">${[['anchor', 'עוגן'], ['accessory', 'גיוון']].map(([k, l]) => `<button type="button" class="${(S.edit && S.edit.anchor ? 'anchor' : 'accessory') === k ? 'on' : ''}" data-a="edRole" data-k="${k}">${l}</button>`).join('')}</div><div class="sub sm">עוגן: עולה במשקל אחרי ${RL().anchorSess} אימונים ברצף בראש הטווח, ולא מוחלף כשהוא תקוע. גיוון: עולה אחרי אימון אחד, ומוחלף כשהוא תקוע</div></div>
     ${(() => { const E = S.edit || {}, ea = E.area || (machineById(E.id) || {}).area, al = ea ? sortMachines(S.machines.filter(x => !x.archived && x.area === ea && x.id !== E.id)) : []; return al.length ? `<div class="field"><span class="flabel">חלופות להחלפה מהירה</span><div class="rtypes">${al.map(x => `<button type="button" class="chip${(E.alts || []).includes(x.id) ? ' on' : ''}" data-a="edAlt" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div><div class="sub sm">מופיעות ראשונות כשהמכשיר תפוס ולוחצים החלף</div></div>` : ''; })()}
     <div class="field"><label for="fnote">הערה קבועה</label><input class="input" id="fnote" value="${esc(m.note || '')}" placeholder="לדוגמה: מושב בחריץ 4" autocomplete="off"></div>
+    ${(() => { const c = cueOf(isNew ? null : m) || {}; return `<div class="field cue-ed"><span class="flabel">הסבר לתמונה הגדולה</span>
+      <div class="sub sm" style="margin:-2px 0 8px">מוצג מתחת לתמונה כשנוגעים בה. כותרות ירוקות מקשרות בין הכתוב לאיור.</div>
+      <label class="cue-l" for="fcm">שריר מטרה</label><input class="input" id="fcm" value="${esc(c.mus || '')}" placeholder="${esc(AREA[E.area]?.n || 'לדוגמה: גב רחב')}" maxlength="40" autocomplete="off">
+      <label class="cue-l" for="fcs"><i>1</i>התחלה</label><textarea class="input cue-ta" id="fcs" rows="2" maxlength="240" placeholder="לדוגמה: אחיזה רחבה, ידיים ישרות, חזה מורם">${esc(c.s || '')}</textarea>
+      <label class="cue-l" for="fce"><i>2</i>ביצוע</label><textarea class="input cue-ta" id="fce" rows="2" maxlength="240" placeholder="לדוגמה: מושכים את המוט אל החזה העליון עם המרפקים">${esc(c.e || '')}</textarea>
+      <div class="ov-r cue-side" role="radiogroup" aria-label="איפה ההתחלה בתמונה"><button type="button" role="radio" class="${c.flip ? '' : 'on'}" data-a="edCueSide" data-v="0" aria-checked="${!c.flip}">התחלה משמאל</button><button type="button" role="radio" class="${c.flip ? 'on' : ''}" data-a="edCueSide" data-v="1" aria-checked="${!!c.flip}">התחלה מימין</button></div>
+      <div class="sub sm">לתמונה עם שני שלבים זה לצד זה. בתמונה הרגילה מוצג רק הטקסט.</div></div>`; })()}
     <div class="field"><label for="fhow">איך עושים את התרגיל</label><textarea class="input" id="fhow" rows="3" maxlength="400" placeholder="לדוגמה: גב צמוד למשענת. מושכים עם המרפקים אל הצלעות. יורדים לאט, 3 שניות.">${esc(isNew ? '' : howOf(m))}</textarea>
       <div class="sub sm">הסבר קצר במילים שלך. מוצג במסך המכשיר במהלך האימון</div></div>
     <div class="field"><label for="flink">סרטון הסבר ביוטיוב</label><input class="input" id="flink" type="url" inputmode="url" dir="ltr" value="${esc(isNew ? '' : linkOf(m))}" placeholder="https://youtu.be/..." autocomplete="off" autocapitalize="off" enterkeyhint="done">
@@ -9390,7 +9445,13 @@ const A = {
   },
   toggleOff(el) { S.offOpen = S.offOpen || {}; S.offOpen[el.dataset.k] = !S.offOpen[el.dataset.k]; render(); },
   fatDismiss(el) { S.settings.fatDismiss = { sig: el.dataset.sig, until: addDays(today(), 6) }; saveSettings(); render(); toast('ההודעה הוסתרה. היא תחזור אם יופיעו סימנים חדשים', 3500); },
-  photoZoom(el) { const m = machineById(el.dataset.id); if (m && (animUrl(m) || photoUrl(m))) lbxOpen(m); },
+  photoZoom(el) { const m = machineById(el.dataset.id); if (!m) return; const u = animUrl(m) || photoUrl(m);
+    if (!u) { if (cueOf(m)) openModal(demoSheet(m, 0)); return; }
+    if (cueOf(m)) { openModal(demoSheet(m, 0)); return; }
+    const im = new Image(); im.onload = () => { if (im.naturalWidth / im.naturalHeight >= 1.55) openModal(demoSheet(m, 0)); else lbxOpen(m); }; im.onerror = () => lbxOpen(m); im.src = u; },
+  demoStep(el) { const id = el.dataset.id, m = machineById(id); if (!m) return; const sh = document.querySelector('#modal .demo'); if (!sh) return; const v = +el.dataset.v; sh.outerHTML = demoSheet(m, v, true); },
+  demoZoom(el) { const m = machineById(el.dataset.id); closeModal(); if (m) lbxOpen(m); },
+  edCueSide(el) { if (!S.edit) return; S.edit.cueFlip = el.dataset.v === '1'; el.parentElement.querySelectorAll('button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); },
   lbxClose() { lbxClose(); },
   hrRow(el) { S.hrOpen = S.hrOpen === el.dataset.k ? null : el.dataset.k; render(); },
   swDel(el) {
@@ -9616,6 +9677,10 @@ const A = {
       if (nr) mp[E.id] = nr; else delete mp[E.id];
       saveSettings();
     }
+    { const cs = ($('#fcs')?.value || '').trim(), ce = ($('#fce')?.value || '').trim(), cm = ($('#fcm')?.value || '').trim(), old = cueOf({ id: E.id }) || {};
+      const fl = E.cueFlip != null ? E.cueFlip : !!old.flip, mc = S.settings.machineCue || (S.settings.machineCue = {});
+      const nv = cs || ce || cm || fl ? { s: cs, e: ce, mus: cm, flip: fl } : null;
+      if (JSON.stringify(nv) !== JSON.stringify(mc[E.id] || null)) { if (nv) mc[E.id] = nv; else delete mc[E.id]; saveSettings(); } }
     { const how = ($('#fhow')?.value || '').trim().slice(0, 400), mh = S.settings.machineHow || (S.settings.machineHow = {});
       if ((mh[E.id] || '') !== how) { if (how) mh[E.id] = how; else delete mh[E.id]; saveSettings(); } }
     { const mk = S.settings.machineKind || (S.settings.machineKind = {}); if ((mk[E.id] || null) !== (E.kind || null)) { if (E.kind) mk[E.id] = E.kind; else delete mk[E.id]; saveSettings(); } }
