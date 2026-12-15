@@ -4107,6 +4107,27 @@ i.wd.ok{background:var(--accent-strength)}i.wd.hi{background:var(--accent-warnin
 
 /* 13.3: תמונה קטנה בצבעים מקוריים, בלי מיזוג שמחשיך קווים בהירים על רקע כהה */
 .xt img,.ms .mt img,.mthumb img,.thumb img,.rt-ph img,.lw-ph img,.lw-fp img,.pr-ph img,.prb-ph img,.th-box img{mix-blend-mode:normal!important;opacity:1!important}
+
+/* 13.7 */
+.hrtab .hx-h{width:auto}
+img.tn{opacity:1!important;transform:scale(1.28);transform-origin:center}
+.lw-rt .lw-chip .rt-ph{width:38px!important;height:38px!important}
+.fat{position:relative}
+.fat-x{position:absolute;top:8px;left:8px;width:30px;height:30px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--text-muted)}
+.fat-x:active{background:var(--bg-surface-hover)}
+.wl{display:flex;flex-direction:column;margin-top:6px}
+.wl-r{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border-subtle)}
+.wl-r:first-child{border-top:0}
+.wl-i svg{width:18px!important;height:18px!important;position:static!important;inset:auto!important;margin:0!important;transform:none!important}
+.wl-i{flex:none;position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent-strength);color:var(--text-inverse)}
+.wl-r.c .wl-i{background:var(--accent-cardio);color:#132004}
+.wl-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wl-b b{font-size:15px;font-weight:800;line-height:1.3}
+.wl-b small{font-size:12.5px;color:var(--text-secondary)}
+.wl-b small b{font-size:12.5px;color:var(--accent-strength-bright)}
+.wl-v{flex:none;font-size:17px;font-weight:900;color:var(--accent-strength-bright);white-space:nowrap}
+.wl-r.c .wl-v{color:var(--accent-cardio)}
+.wl-more{display:block;text-align:center;padding:8px 0 2px;font-size:13px;font-weight:700;color:var(--accent-strength-bright);text-decoration:none}
 </style>
 </head>
 <body>
@@ -4163,7 +4184,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '13.6';
+const APP_VERSION = '13.7';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -4432,7 +4453,7 @@ function gifStill(img) {
 /* 11.1: תמונה קטנה נפרדת לכל מכשיר. אם אין, משתמשים בתמונה הגדולה */
 function thumbUrl(m) { const p = m && S.settings.thumbs ? S.settings.thumbs[m.id] : null; return p ? S.photoUrls[p]?.url || null : null; }
 function photoHtml(m, size = 22, eager) {
-  const tu = thumbUrl(m); if (tu) return `<img src="${esc(tu)}" alt=""${eager ? '' : ' loading="lazy"'} decoding="async" data-pp="${esc((S.settings.thumbs || {})[m.id] || "")}" onerror="photoErr(this)">`;
+  const tu = thumbUrl(m); if (tu) return `<img class="tn" src="${esc(tu)}" alt=""${eager ? '' : ' loading="lazy"'} decoding="async" data-pp="${esc((S.settings.thumbs || {})[m.id] || "")}" onerror="photoErr(this)">`;
   const u = photoUrl(m), g = /\.gif$/i.test(m && m.photo_path || '');
   return u ? `<img src="${esc(u)}" alt=""${eager || g ? '' : ' loading="lazy"'} decoding="async" data-pp="${esc(m.photo_path)}" onerror="photoErr(this)"${g ? ' onload="gifStill(this)"' : ''}>` : svg(I.image, size, 1.7);
 }
@@ -5274,7 +5295,7 @@ function vHeart() {
   if (miss) h += hrMissNote(miss);
   h += syncBtn();
   h += `<div class="section-title"><span>דופק לאורך זמן</span><small>30 יום אחורה מהיום</small></div>${hrKindCard(false)}${hrKindCard(true)}<div class="section-title"><span>כל האימונים</span><small>14 הימים האחרונים</small></div>`;
-  h += `<section class="card hrtab" aria-label="דופק לפי אימון"><div class="hx hx-h" aria-hidden="true"><span>יום</span><span></span><span>דקות</span><span>ממוצע</span><span>הגבוה</span></div>`;
+  h += `<section class="card hrtab" aria-label="דופק לפי אימון"><div class="hx hx-h" aria-hidden="true"><span>יום</span><span></span><span>דקות</span><span>ממוצע</span><span>הגבוה</span><span></span></div>`;
   let prevD = null;
   rows.forEach(({ x, st, sp }) => {
     const key = `${sp ? 's' : 'k'}${x.w[0]}`, open = S.hrOpen === key, m = Math.round((x.w[1] - x.w[0]) / 60000), nd = x.date !== prevD;
@@ -6438,17 +6459,22 @@ function paceChart(v, gv, n, lb, fmt) {
 /* 12.6: ניצחונות. שיאים, יעד ספינינג, מותניים ומשקל, רצף שבועות */
 function homeWins(t, ws) {
   const W = [], from7 = addDays(t, -6);
-  const prs = S.sets.filter(x => x.is_pr && x.workout_date >= from7);
-  if (prs.length) { const best = prs.map(x => { const m = machineById(x.machine_id); const prev = Math.max(0, ...S.sets.filter(y => y.machine_id === x.machine_id && y.workout_date < x.workout_date).map(y => Number(y.weight) || 0)); return { x, m, g: (Number(x.weight) || 0) - prev }; }).filter(o => o.m).sort((a, b) => b.g - a.g)[0];
-    W.push({ ic: 'trophy', big: `${prs.length}`, t: prs.length === 1 ? 'שיא אישי חדש' : 'שיאים אישיים השבוע', s: best ? `${esc(best.m.name)}: <span class="ltr num">${fmtW(best.x.weight)} × ${best.x.reps}</span>${best.g > 0 ? ` <b class="ltr">+${fmtW(best.g)}</b>` : ''}` : '' }); }
-  const sp = spinTarget(t), rw = S.rides.filter(r => r.ride_date >= ws && r.ride_date <= t && Number(r.avg_watts) >= sp.w);
-  if (rw.length) W.push({ ic: 'bike', big: `${rw.length}`, t: rw.length === 1 ? 'רכיבה מעל היעד' : 'רכיבות מעל היעד השבוע', s: `יעד <span class="ltr num">${sp.w}W</span>, הכי גבוה <span class="ltr num">${Math.round(Math.max(...rw.map(r => Number(r.avg_watts))))}W</span>`, c: 1 });
+  /* שיא לכל מכשיר פעם אחת: הסט הכי טוב שלו השבוע, מול המשקל הכי גבוה לפני כן */
+  const by = {}; S.sets.filter(x => x.is_pr && x.workout_date >= from7 && x.set_type !== 'W').forEach(x => { const b = by[x.machine_id]; if (!b || +x.weight > +b.weight || (+x.weight === +b.weight && +x.reps > +b.reps)) by[x.machine_id] = x; });
+  const prs = Object.values(by).map(x => { const m = machineById(x.machine_id); if (!m) return null; const prev = Math.max(0, ...S.sets.filter(y => y.machine_id === x.machine_id && y.workout_date < x.workout_date && y.set_type !== 'W').map(y => Number(y.weight) || 0)); return { x, m, g: (Number(x.weight) || 0) - prev, prev }; }).filter(Boolean).sort((a, b) => b.g - a.g);
+  prs.slice(0, 3).forEach(o => W.push({ ic: 'trophy', t: `שיא חדש ב${esc(o.m.name)}`, v: `<span class="ltr num">${fmtW(o.x.weight)} × ${o.x.reps}</span>`, s: o.prev && o.g > 0 ? `עלייה של <b class="ltr num">${fmtW(o.g)}</b> ק״ג מהשיא הקודם` : o.prev ? 'יותר חזרות באותו משקל' : 'פעם ראשונה במשקל הזה', d: o.x.workout_date }));
+  const more = prs.length - 3;
+  const sp = spinTarget(t), rw = S.rides.filter(r => r.ride_date >= from7 && r.ride_date <= t && Number(r.avg_watts) >= sp.w);
+  if (rw.length) { const top = rw.reduce((a, b) => +b.avg_watts > +a.avg_watts ? b : a); W.push({ ic: 'bike', c: 1, t: rw.length === 1 ? 'רכיבה מעל היעד' : `${rw.length} רכיבות מעל היעד`, v: `<span class="ltr num">${Math.round(top.avg_watts)}W</span>`, s: `היעד <span class="ltr num">${sp.w}W</span>`, d: top.ride_date }); }
   const bd = (S.body || []).filter(r => r.waist_cm != null).sort((a, b) => a.measured_on < b.measured_on ? -1 : 1);
-  if (bd.length >= 2) { const a = bd[bd.length - 2], b = bd[bd.length - 1], d = Math.round((b.waist_cm - a.waist_cm) * 10) / 10; if (d <= -0.5 && b.measured_on >= addDays(t, -14)) W.push({ ic: 'ruler', big: `<span class="ltr">${fmtW(d)}</span>`, t: 'ס״מ במותניים', s: `מאז ${shortDate(a.measured_on)}` }); }
+  if (bd.length >= 2) { const a = bd[bd.length - 2], b = bd[bd.length - 1], d = Math.round((b.waist_cm - a.waist_cm) * 10) / 10; if (d <= -0.5 && b.measured_on >= addDays(t, -14)) W.push({ ic: 'ruler', t: 'ירידה בהיקף המותניים', v: `<span class="ltr num">-${fmtW(-d)}</span>`, s: `ירדו <b class="ltr num">${fmtW(-d)}</b> ס״מ מאז ${shortDate(a.measured_on)}`, d: b.measured_on }); }
   let st = 0; for (let k = 1; k <= 26; k++) { const a = addDays(ws, -7 * k); if (new Set(S.sets.filter(x => x.workout_date >= a && x.workout_date <= addDays(a, 6)).map(x => x.workout_date)).size >= 4) st++; else break; }
-  if (st >= 2) W.push({ ic: 'flame', big: `${st}`, t: 'שבועות ברצף', s: '4 אימונים ומעלה בכל שבוע' });
+  if (st >= 2) W.push({ ic: 'flame', t: `${st} שבועות ברצף`, v: '', s: 'בכל שבוע 4 אימונים ומעלה' });
   if (!W.length) return '';
-  return `<section class="card wins"><div class="hd-ch"><b>${svg(I.trophy, 18, 2.4)}ניצחונות</b><span class="hd-more">7 ימים אחרונים</span></div><div class="wins-g">${W.slice(0, 4).map(w => `<div class="win${w.c ? ' c' : ''}"><span class="win-i">${svg(I[w.ic] || I.trophy, 18, 2.4)}</span><b class="num">${w.big}</b><span class="win-t">${w.t}</span>${w.s ? `<small>${w.s}</small>` : ''}</div>`).join('')}</div></section>`;
+  const dl = d => !d ? '' : d === t ? 'היום' : d === addDays(t, -1) ? 'אתמול' : DAY_NAMES[parseYmd(d).getDay()];
+  return `<section class="card wins"><div class="hd-ch"><b>${svg(I.trophy, 18, 2.4)}ניצחונות השבוע</b><span class="hd-more">7 ימים אחרונים</span></div>
+    <div class="wl">${W.map(w => `<div class="wl-r${w.c ? ' c' : ''}"><span class="wl-i">${svg(I[w.ic] || I.trophy, 18, 2.4)}</span><span class="wl-b"><b>${w.t}</b><small>${w.s}${w.d ? ` · ${dl(w.d)}` : ''}</small></span>${w.v ? `<span class="wl-v">${w.v}</span>` : ''}</div>`).join('')}</div>
+    ${more > 0 ? `<a class="wl-more" href="#/report">ועוד ${more} שיאים השבוע</a>` : ''}</section>`;
 }
 function homeVol(t, ws) {
   const md = S.hdVol === 'a' ? 'a' : 't', fmt = v => v >= 1000 ? (v / 1000).toFixed(1) + 't' : String(Math.round(v));
@@ -7343,7 +7369,8 @@ function fatigueCard() {
   const t = today();
   if (deloadOn(t)) return `<section class="card fat on"><span class="fat-i">${svg(I.moon, 20, 2.4)}</span><span class="grow"><b>שבוע הורדת עומס</b><small>עד ${shortDate(S.settings.deload.until)}: ${RL().deloadPct}% פחות סטים, אותם משקלים</small></span><button type="button" class="fat-b ghost" data-a="deloadOff">ביטול</button></section>`;
   const f = fatigueCheck(t); if (!f.on) return '';
-  return `<section class="card fat"><span class="fat-i">${svg(I.bolt, 20, 2.4)}</span><span class="grow"><b>סימני עייפות מצטברת</b><small>${f.items.join(' · ')}</small><small>המלצה: שבוע הורדת עומס, ${RL().deloadPct}% פחות סטים ואותם משקלים</small></span><button type="button" class="fat-b" data-a="deloadOn">הפעלה</button></section>`;
+  const fd = S.settings.fatDismiss; if (fd && fd.sig === f.items.join('|') && fd.until >= t) return '';
+  return `<section class="card fat"><button type="button" class="fat-x" data-a="fatDismiss" data-sig="${esc(f.items.join('|'))}" aria-label="הסתרת ההודעה">${svg(I.close, 16, 2.6)}</button><span class="fat-i">${svg(I.bolt, 20, 2.4)}</span><span class="grow"><b>סימני עייפות מצטברת</b><small>${f.items.join(' · ')}</small><small>המלצה: שבוע הורדת עומס, ${RL().deloadPct}% פחות סטים ואותם משקלים</small></span><button type="button" class="fat-b" data-a="deloadOn">הפעלה</button></section>`;
 }
 function propagate(field, v) {
   if (!propOn() || S.route?.name !== 'm' || !field) return;
@@ -9343,6 +9370,7 @@ const A = {
     openModal(`<h2>${esc(m.name)}</h2>${y ? ytFrame(y, true) : ''}${how ? `<div class="how-t">${esc(how)}</div>` : ''}<button class="btn btn-ghost btn-block" style="margin-top:14px" data-a="closeModal">חזרה לאימון</button>`);
   },
   toggleOff(el) { S.offOpen = S.offOpen || {}; S.offOpen[el.dataset.k] = !S.offOpen[el.dataset.k]; render(); },
+  fatDismiss(el) { S.settings.fatDismiss = { sig: el.dataset.sig, until: addDays(today(), 6) }; saveSettings(); render(); toast('ההודעה הוסתרה. היא תחזור אם יופיעו סימנים חדשים', 3500); },
   photoZoom(el) { const m = machineById(el.dataset.id); if (m && (animUrl(m) || photoUrl(m))) lbxOpen(m); },
   lbxClose() { lbxClose(); },
   hrRow(el) { S.hrOpen = S.hrOpen === el.dataset.k ? null : el.dataset.k; render(); },
