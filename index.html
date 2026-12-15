@@ -4128,6 +4128,28 @@ img.tn{opacity:1!important;transform:scale(1.28);transform-origin:center}
 .wl-v{flex:none;font-size:17px;font-weight:900;color:var(--accent-strength-bright);white-space:nowrap}
 .wl-r.c .wl-v{color:var(--accent-cardio)}
 .wl-more{display:block;text-align:center;padding:8px 0 2px;font-size:13px;font-weight:700;color:var(--accent-strength-bright);text-decoration:none}
+
+/* 13.8: ניצחונות קצרים */
+.wins .wl{gap:0;margin-top:2px;direction:rtl;text-align:right}
+.wins .wl-r{flex-direction:row!important}
+.wins .wl-r{gap:10px;padding:8px 0}
+.wins .wl-i{width:34px;height:34px;border-radius:11px;background:var(--accent-strength-dim);color:var(--accent-strength-bright)}
+.wins .wl-r.sp .wl-i{background:rgba(163,230,53,.14);color:var(--accent-cardio)}
+.wins .wl-r.bd .wl-i{background:rgba(134,239,172,.12);color:#86EFAC}
+.wins .wl-r.st .wl-i{background:rgba(74,222,128,.12);color:#4ADE80}
+.wins .wl-b{flex-direction:row;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:0}
+.wins .wl-b b{font-size:14.5px}
+.wins .wl-b small{font-size:12.5px}
+/* 13.8: התמונות הקטנות גדולות. כרטיס המכשיר מקבל תמונה גדולה שנבלעת ברקע, והשורה העליונה הופכת לאריחים */
+.lw-h:has(img.tn){position:relative;min-height:112px;align-items:flex-start}
+.lw-ph:has(img.tn){width:118px!important;height:118px!important;margin:-14px -6px -10px 0;background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
+.lw-ph:has(img.tn) img.tn{transform:scale(1.12);-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
+.lw-rt:has(img.tn) .lw-chip{flex-direction:column!important;align-items:center!important;width:104px;min-width:104px;padding:6px 6px 8px!important;gap:4px!important;text-align:center}
+.lw-rt:has(img.tn) .lw-chip .rt-ph{width:84px!important;height:84px!important;border-radius:14px!important}
+.lw-rt:has(img.tn) .lw-chip .rt-b{align-items:center;width:100%}
+.lw-rt:has(img.tn) .lw-chip .rt-n{max-width:92px!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important}
+.lw-rt:has(img.tn) .lw-chip .rt-s{justify-content:center}
+.thumb:has(img.tn),.rs-m .thumb:has(img.tn){width:56px!important;height:56px!important}
 </style>
 </head>
 <body>
@@ -4184,7 +4206,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '13.7';
+const APP_VERSION = '13.8';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -6459,22 +6481,19 @@ function paceChart(v, gv, n, lb, fmt) {
 /* 12.6: ניצחונות. שיאים, יעד ספינינג, מותניים ומשקל, רצף שבועות */
 function homeWins(t, ws) {
   const W = [], from7 = addDays(t, -6);
-  /* שיא לכל מכשיר פעם אחת: הסט הכי טוב שלו השבוע, מול המשקל הכי גבוה לפני כן */
+  /* 13.8: קצר. שורה אחת לכל סוג ניצחון, עד 3 שורות */
   const by = {}; S.sets.filter(x => x.is_pr && x.workout_date >= from7 && x.set_type !== 'W').forEach(x => { const b = by[x.machine_id]; if (!b || +x.weight > +b.weight || (+x.weight === +b.weight && +x.reps > +b.reps)) by[x.machine_id] = x; });
-  const prs = Object.values(by).map(x => { const m = machineById(x.machine_id); if (!m) return null; const prev = Math.max(0, ...S.sets.filter(y => y.machine_id === x.machine_id && y.workout_date < x.workout_date && y.set_type !== 'W').map(y => Number(y.weight) || 0)); return { x, m, g: (Number(x.weight) || 0) - prev, prev }; }).filter(Boolean).sort((a, b) => b.g - a.g);
-  prs.slice(0, 3).forEach(o => W.push({ ic: 'trophy', t: `שיא חדש ב${esc(o.m.name)}`, v: `<span class="ltr num">${fmtW(o.x.weight)} × ${o.x.reps}</span>`, s: o.prev && o.g > 0 ? `עלייה של <b class="ltr num">${fmtW(o.g)}</b> ק״ג מהשיא הקודם` : o.prev ? 'יותר חזרות באותו משקל' : 'פעם ראשונה במשקל הזה', d: o.x.workout_date }));
-  const more = prs.length - 3;
+  const prs = Object.values(by).map(x => { const m = machineById(x.machine_id); if (!m) return null; const prev = Math.max(0, ...S.sets.filter(y => y.machine_id === x.machine_id && y.workout_date < x.workout_date && y.set_type !== 'W').map(y => Number(y.weight) || 0)); return { x, m, g: prev ? (Number(x.weight) || 0) - prev : 0 }; }).filter(Boolean).sort((a, b) => b.g - a.g || +b.x.weight - +a.x.weight);
+  if (prs.length) { const o = prs[0]; W.push({ ic: 'trophy', k: 'pr', t: prs.length === 1 ? 'שיא חדש' : `${prs.length} שיאים חדשים`, s: `${esc(o.m.name)} <span class="ltr num">${fmtW(o.x.weight)} × ${o.x.reps}</span>${o.g > 0 ? ` <b class="ltr num">+${fmtW(o.g)}</b>` : ''}` }); }
   const sp = spinTarget(t), rw = S.rides.filter(r => r.ride_date >= from7 && r.ride_date <= t && Number(r.avg_watts) >= sp.w);
-  if (rw.length) { const top = rw.reduce((a, b) => +b.avg_watts > +a.avg_watts ? b : a); W.push({ ic: 'bike', c: 1, t: rw.length === 1 ? 'רכיבה מעל היעד' : `${rw.length} רכיבות מעל היעד`, v: `<span class="ltr num">${Math.round(top.avg_watts)}W</span>`, s: `היעד <span class="ltr num">${sp.w}W</span>`, d: top.ride_date }); }
+  if (rw.length) { const top = Math.round(Math.max(...rw.map(r => +r.avg_watts))); W.push({ ic: 'bike', k: 'sp', t: rw.length === 1 ? 'רכיבה מעל היעד' : `${rw.length} רכיבות מעל היעד`, s: `הכי גבוה <b class="ltr num">${top}W</b>, היעד <span class="ltr num">${sp.w}W</span>` }); }
   const bd = (S.body || []).filter(r => r.waist_cm != null).sort((a, b) => a.measured_on < b.measured_on ? -1 : 1);
-  if (bd.length >= 2) { const a = bd[bd.length - 2], b = bd[bd.length - 1], d = Math.round((b.waist_cm - a.waist_cm) * 10) / 10; if (d <= -0.5 && b.measured_on >= addDays(t, -14)) W.push({ ic: 'ruler', t: 'ירידה בהיקף המותניים', v: `<span class="ltr num">-${fmtW(-d)}</span>`, s: `ירדו <b class="ltr num">${fmtW(-d)}</b> ס״מ מאז ${shortDate(a.measured_on)}`, d: b.measured_on }); }
+  if (bd.length >= 2) { const a = bd[bd.length - 2], b = bd[bd.length - 1], d = Math.round((a.waist_cm - b.waist_cm) * 10) / 10; if (d >= 0.5 && b.measured_on >= addDays(t, -14)) W.push({ ic: 'ruler', k: 'bd', t: `${fmtW(d)} ס״מ פחות במותניים`, s: `מאז ${shortDate(a.measured_on)}` }); }
   let st = 0; for (let k = 1; k <= 26; k++) { const a = addDays(ws, -7 * k); if (new Set(S.sets.filter(x => x.workout_date >= a && x.workout_date <= addDays(a, 6)).map(x => x.workout_date)).size >= 4) st++; else break; }
-  if (st >= 2) W.push({ ic: 'flame', t: `${st} שבועות ברצף`, v: '', s: 'בכל שבוע 4 אימונים ומעלה' });
+  if (st >= 2) W.push({ ic: 'flame', k: 'st', t: `${st} שבועות ברצף`, s: '4 אימונים ומעלה בכל שבוע' });
   if (!W.length) return '';
-  const dl = d => !d ? '' : d === t ? 'היום' : d === addDays(t, -1) ? 'אתמול' : DAY_NAMES[parseYmd(d).getDay()];
-  return `<section class="card wins"><div class="hd-ch"><b>${svg(I.trophy, 18, 2.4)}ניצחונות השבוע</b><span class="hd-more">7 ימים אחרונים</span></div>
-    <div class="wl">${W.map(w => `<div class="wl-r${w.c ? ' c' : ''}"><span class="wl-i">${svg(I[w.ic] || I.trophy, 18, 2.4)}</span><span class="wl-b"><b>${w.t}</b><small>${w.s}${w.d ? ` · ${dl(w.d)}` : ''}</small></span>${w.v ? `<span class="wl-v">${w.v}</span>` : ''}</div>`).join('')}</div>
-    ${more > 0 ? `<a class="wl-more" href="#/report">ועוד ${more} שיאים השבוע</a>` : ''}</section>`;
+  return `<section class="card wins"><div class="hd-ch"><b>ניצחונות השבוע</b><span class="hd-more">7 ימים</span></div>
+    <div class="wl">${W.slice(0, 3).map(w => `<div class="wl-r ${w.k}"><span class="wl-i">${svg(I[w.ic] || I.trophy, 17, 2.4)}</span><span class="wl-b"><b>${w.t}</b><small>${w.s}</small></span></div>`).join('')}</div></section>`;
 }
 function homeVol(t, ws) {
   const md = S.hdVol === 'a' ? 'a' : 't', fmt = v => v >= 1000 ? (v / 1000).toFixed(1) + 't' : String(Math.round(v));
