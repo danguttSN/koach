@@ -4279,6 +4279,95 @@ img.tn{opacity:1!important;transform:scale(1.28);transform-origin:center}
 .ovr{flex-wrap:wrap}
 .ovr .grow{flex:1 1 100%}
 .ovr .btn{white-space:normal}
+
+/* 14.4: מסך יעדים */
+.g4-top{display:flex;flex-direction:column;gap:10px;padding:14px}
+.g4-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.g4-cy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.g4-cy b{font-size:19px;font-weight:900;white-space:nowrap}
+.g4-cy small{font-size:12px;color:var(--text-secondary);font-weight:700}
+.g4-left{flex:none;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:0;border-radius:99px;background:var(--accent-strength-dim);color:var(--accent-strength-bright);font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap}
+.g4-left b{font-size:15px;font-weight:900}
+.g4-prog{display:flex;flex-direction:column;gap:6px}
+.g4-pl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-secondary)}
+.g4-pl b{color:var(--text-primary);font-weight:900}
+.g4-chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px;scrollbar-width:none}
+.g4-chips::-webkit-scrollbar{display:none}
+.g4-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 13px;border:0;border-radius:99px;background:var(--bg-surface);box-shadow:inset 0 0 0 1px var(--border-subtle);color:var(--text-secondary);font:inherit;font-size:13px;font-weight:800;white-space:nowrap}
+.g4-chip .num{color:var(--text-muted)}
+.g4-chip.on{background:var(--accent-strength);color:#06210f;box-shadow:none}
+.g4-chip.on .num{color:#06210f}
+.g4-near{margin-bottom:14px;padding:12px;border-radius:var(--radius-lg,18px);background:linear-gradient(160deg,rgba(34,197,94,.14),rgba(34,197,94,.04));box-shadow:inset 0 0 0 1px rgba(34,197,94,.3)}
+.g4-nh{display:flex;align-items:center;gap:6px;color:var(--accent-strength-bright);margin-bottom:10px;font-size:14px}
+.g4-list{display:flex;flex-direction:column;gap:8px}
+.g4m{position:relative;display:flex;flex-direction:column;gap:6px;width:100%;padding:12px 14px;border:0;border-radius:14px;text-align:right;font:inherit;color:inherit;overflow:hidden;
+  background:linear-gradient(to left,rgba(34,197,94,.12) calc(var(--gp) - 4%),transparent calc(var(--gp) + 2%)),var(--bg-surface);box-shadow:inset 0 0 0 1px var(--border-subtle)}
+.g4m.hit{box-shadow:inset 0 0 0 1.5px rgba(34,197,94,.55)}
+.g4m-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.g4m-h b{font-size:14.5px;font-weight:800;line-height:1.35}
+.g4m-p{flex:none;font-size:13px;font-weight:900;color:var(--text-secondary)}
+.g4m-v{display:flex;align-items:baseline;gap:8px}
+.g4-now{font-size:18px;font-weight:900;color:var(--text-primary)}
+.g4-tg{font-size:18px;font-weight:900;color:var(--accent-strength-bright)}
+.g4-ar{color:var(--text-muted);font-size:15px}
+.g4-ed{margin-inline-start:auto;color:var(--text-muted);display:inline-flex;opacity:.8}
+.g4m-s{font-size:11.5px;color:var(--text-muted)}
+.g4-acc{margin-top:10px}
+.g4-ah{display:flex;align-items:center;gap:8px;width:100%;padding:10px 4px;border:0;background:none;color:inherit;font:inherit;text-align:right}
+.g4-an{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.g4-an b{font-size:17px;font-weight:900;white-space:nowrap}
+.g4-an small{font-size:12px;color:var(--text-muted)}
+.g4-badge{flex:none;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:var(--bg-surface-hover);color:var(--text-secondary);font-size:12px;font-weight:800;white-space:nowrap}
+.g4-badge.ok{background:var(--accent-strength);color:#06210f}
+.g4-cv{flex:none;display:inline-flex;color:var(--text-muted);transition:transform .2s;transform:rotate(-90deg)}
+.g4-acc.open .g4-cv{transform:none}
+.g4-w{position:relative;padding:14px}
+.g4-wed{position:absolute;top:10px;left:10px;width:34px;height:34px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--bg-surface-hover);color:var(--text-secondary)}
+.g4-lbl{font-size:12px;color:var(--text-secondary);font-weight:700}
+.g4-wr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 12px;flex-wrap:wrap}
+.g4-w .g4-wt{padding-left:0}
+.g4-w{padding-top:16px}
+.g4-wv{font-size:42px;font-weight:900;line-height:1}
+.g4-wv i{font-style:normal;font-size:18px;color:var(--text-secondary);margin-inline-start:2px}
+.g4-wt{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:13px;color:var(--text-secondary)}
+.g4-wt b{color:var(--text-primary);font-weight:900}
+.g4-gap{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:rgba(163,230,53,.14);color:var(--accent-cardio);font-size:12.5px;font-weight:900}
+.g4-gap.ok{background:var(--accent-strength);color:#06210f}
+.g4-track{position:relative;height:10px;border-radius:99px;background:var(--bg-surface-hover);direction:rtl}
+.g4-fill{position:absolute;top:0;right:0;height:100%;border-radius:99px;background:var(--accent-cardio)}
+.g4-mk{position:absolute;top:-4px;width:4px;height:18px;margin-right:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px var(--bg-surface)}
+.g4-ends{display:flex;justify-content:space-between;margin-top:7px;font-size:12px;color:var(--text-muted)}
+.g4-ends b{color:var(--text-secondary)}
+.g4-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.g4-t{display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:16px;background:var(--bg-surface);box-shadow:inset 0 0 0 1px var(--border-subtle);min-width:0}
+.g4-t small{font-size:12px;color:var(--text-secondary);font-weight:700}
+.g4-t b{font-size:22px;font-weight:900}
+.g4-t>span{font-size:11.5px;color:var(--text-muted)}
+.g4-t .gb{height:5px;margin-top:4px}
+.g4-t .gb i{background:var(--accent-cardio)}
+.g4-ph{margin:18px 6px 8px;font-size:15px;font-weight:900}
+.g4-today{display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 1.5px rgba(163,230,53,.45)}
+.g4-tn{display:flex;align-items:center;gap:10px}
+.g4-tn b{font-size:17px;font-weight:900;flex:1}
+.g4-tn .gp-d{background:var(--accent-cardio);color:#132004}
+.g4-tm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.g4-tm>span{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:12px;background:var(--bg-surface-elevated)}
+.g4-tm small{font-size:11px;color:var(--text-muted);font-weight:700}
+.g4-tm b{font-size:16px;font-weight:900;white-space:nowrap}
+.g4-td{margin:0;font-size:14px;line-height:1.5}
+.g4-tw{margin:0;font-size:12.5px;color:var(--text-secondary)}
+.g4-today .btn{margin:2px 0 0}
+.g4-wk{padding:2px 14px}
+.g4-d{border-top:1px solid var(--border-subtle)}
+.g4-d:first-child{border-top:0}
+.g4-d summary{display:flex;align-items:center;gap:10px;padding:10px 0;list-style:none;cursor:pointer}
+.g4-d summary::-webkit-details-marker{display:none}
+.g4-d summary b{display:block;font-size:14px}
+.g4-d summary small{display:block;font-size:12px;color:var(--text-secondary);text-align:right}
+.g4-d .g4-cv{transform:rotate(-90deg)}
+.g4-d[open] .g4-cv{transform:none}
+.g4-d p{margin:0 40px 10px 0;font-size:13px;color:var(--text-secondary);line-height:1.5}
+.g4-d.done summary{opacity:.6}
 </style>
 </head>
 <body>
@@ -4335,7 +4424,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '14.3';
+const APP_VERSION = '14.4';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -9559,6 +9648,8 @@ const A = {
   fatDismiss(el) { S.settings.fatDismiss = { sig: el.dataset.sig, until: addDays(today(), 6) }; saveSettings(); render(); toast('ההודעה הוסתרה. היא תחזור אם יופיעו סימנים חדשים', 3500); },
   planApply() { openModal(`<h2>להחיל את תוכנית 16.12?</h2><p class="sub" style="margin:-6px 0 14px">התבניות, הסטים, היעדים ויעד הספינינג יתעדכנו. שום נתון לא נמחק, וגיבוי של ההגדרות הקודמות נשמר.</p><button class="btn btn-primary btn-block" data-a="planApplyGo">${svg(I.check, 20, 2.8)}כן, להחיל</button><button class="btn btn-ghost btn-block" data-a="closeModal">ביטול</button>`); },
   planApplyGo() { closeModal(); planApply(); toast('התוכנית הוחלה. גיבוי של ההגדרות הקודמות נשמר', 4500); go('#/goals'); },
+  gFilt(el) { S.gFilt = el.dataset.k; render(); },
+  gAcc(el) { const o = S.gOpen || (S.gOpen = {}), k = el.dataset.k; o[k] = o[k] === false; render(); },
   planUndo(el) { if (!el.classList.contains('cf')) { el.classList.add('cf'); el.textContent = 'בטוח? לחיצה נוספת מחזירה'; return; } if (planUndo()) toast('ההגדרות הקודמות הוחזרו'); render(); },
   ntSeen(el) { _ntC.t = 0; const s = S.settings.noticeSeen = S.settings.noticeSeen || {}; s[el.dataset.id] = today(); const ks = Object.keys(s); if (ks.length > 200) ks.slice(0, ks.length - 200).forEach(k => delete s[k]); saveSettings(); render(); },
   ntOpen(el) { const s = S.settings.noticeSeen = S.settings.noticeSeen || {}; s[el.dataset.id] = today(); saveSettings(); },
@@ -11039,43 +11130,69 @@ function vGoals(tab) {
   let h = pageHead('יעדים', { small: true });
   const G = S.settings.goals, t = today();
   if (!G) { h += `<section class="card"><p style="margin:0 0 10px">עוד לא נקבעו יעדים.</p><a class="btn btn-primary btn-block" href="#/goals/plan">לתוכנית 16.12</a></section>`; return h + nav('home'); }
-  const total = Math.max(1, dayDiff(G.end, G.at)), gone = Math.max(0, Math.min(total, dayDiff(t, G.at))), left = Math.max(0, dayDiff(G.end, t));
-  const M = (G.items || []).filter(g => g.t === 'm' && machineById(g.id)), hits = M.filter(g => goalNow(g).hit).length, avgP = M.length ? M.reduce((a, g) => a + goalPct(g).p, 0) / M.length : 0;
-  h += `<section class="card gh-top"><div class="gh-row"><span><small>מחזור יעדים</small><b class="ltr num">${shortDate(G.at)} – ${shortDate(G.end)}</b></span><span class="gh-left"><b class="num">${left}</b><small>ימים נשארו</small></span></div>
-    <div class="gh-time">${gBar(gone / total, 'time')}<small>שבוע ${Math.min(4, Math.floor(gone / 7) + 1)} מתוך ${Math.ceil(total / 7)}</small></div>
-    <button type="button" class="gh-ed" data-a="goalCycle">${svg(I.pen, 14, 2.6)}עריכת התאריכים</button></section>`;
+  const total = Math.max(1, dayDiff(G.end, G.at)), gone = Math.max(0, Math.min(total, dayDiff(t, G.at))), left = Math.max(0, dayDiff(G.end, t)), wks = Math.max(1, Math.ceil(total / 7));
+  const M = (G.items || []).filter(g => g.t === 'm' && machineById(g.id)).map(g => ({ g, m: machineById(g.id), gp: goalPct(g), hit: goalNow(g).hit }));
+  const hits = M.filter(x => x.hit).length, avgP = M.length ? M.reduce((a, x) => a + (x.hit ? 1 : x.gp.p), 0) / M.length : 0;
+  /* 14.4: כרטיס עליון אחד, תאריכים ושבוע מימין, ימים שנשארו משמאל */
+  h += `<section class="card g4-top"><div class="g4-row"><span class="g4-cy"><b class="ltr num">${shortDate(G.at)} – ${shortDate(G.end)}</b><small>מחזור · שבוע <span class="num">${Math.min(wks, Math.floor(gone / 7) + 1)}/${wks}</span></small></span>
+    <button type="button" class="g4-left" data-a="goalCycle" aria-label="עריכת תאריכי המחזור, ${left} ימים נשארו"><b class="num">${left}</b> ימים נשארו${svg(I.pen, 13, 2.6)}</button></div>
+    ${tab === 'str' ? `<div class="g4-prog">${gBar(avgP)}<span class="g4-pl"><span><b class="num">${hits}/${M.length}</b> יעדים הושגו</span><span><b class="num">${Math.round(avgP * 100)}%</b> ממוצע</span></span></div>` : gBar(gone / total, 'time')}</section>`;
   if (S.settings.planApplied !== PLAN_1612.id && t <= PLAN_1612.end) h += `<a class="card gh-plan" href="#/goals/plan"><span class="nt-i">${svg(I.flag, 18, 2.4)}</span><span class="grow"><b>תוכנית 16.12 מוכנה</b><small>תבניות, יעדי משקל וספינינג. תצוגה מקדימה לפני שמשהו משתנה</small></span><span class="chev">${svg(I.fwd, 18)}</span></a>`;
   h += `<div class="ov-r gh-tabs" role="tablist"><a role="tab" class="${tab === 'str' ? 'on' : ''}" href="#/goals" aria-selected="${tab === 'str'}">כוח</a><a role="tab" class="${tab === 'spin' ? 'on' : ''}" href="#/goals/spin" aria-selected="${tab === 'spin'}">ספינינג</a></div>`;
-  if (tab === 'str') {
-    h += `<section class="card gh-sum"><div><b class="num">${hits}</b><small>מתוך ${M.length} הושגו</small></div><div class="grow">${gBar(avgP)}<small>התקדמות ממוצעת לעבר היעדים, ${Math.round(avgP * 100)}%</small></div></section>`;
-    const byA = {}; M.forEach(g => { const a = machineById(g.id).area; (byA[a] = byA[a] || []).push(g); });
-    AREAS.filter(a => byA[a.k]).forEach(a => {
-      const ag = (G.items || []).find(g => g.t === 'a' && g.area === a.k), now = ag ? goalNow(ag).txt : '';
-      h += `<div class="gh-ah"><b><i class="gt-dot" style="background:${a.c}"></i>${a.n}</b>${ag ? `<small>סטים השבוע <b class="num">${now}</b>/<b class="num">${ag.tv}</b></small>` : ''}</div><section class="card gl2">`;
-      h += byA[a.k].map(g => { const m = machineById(g.id), gp = goalPct(g), c = gp.c, hit = goalNow(g).hit;
-        return `<button type="button" class="gm${hit ? ' hit' : ''}" data-a="goalEdit" data-id="${g.id}"><span class="gm-h"><b>${esc(m.name)}</b>${hit ? `<span class="gm-ok">${svg(I.check, 12, 3.4)}הושג</span>` : `<span class="gm-p num">${Math.round(gp.p * 100)}%</span>`}</span>
-          ${gBar(gp.p, hit ? 'ok' : '')}
-          <span class="gm-v"><span><small>מוצא</small><b class="ltr num">${setTxt(g.sw, g.sr)}</b></span><span><small>עכשיו</small><b class="ltr num">${c ? setTxt(c.weight, c.reps) : '-'}</b></span><span class="tg"><small>יעד</small><b class="ltr num">${setTxt(g.tw, g.tr)}</b></span></span></button>`; }).join('');
-      h += `</section>`;
-    });
-    if (!M.length) h += `<section class="card"><p class="sub" style="margin:0">אין יעדי משקל במחזור הזה.</p></section>`;
-    h += `<p class="sub sm" style="margin:10px 4px">נגיעה ביעד פותחת עריכה. עכשיו הוא הסט הכבד באימון האחרון. ההתקדמות לפי כוח משוער, כך שגם חזרות נוספות נספרות.</p>`;
-  } else {
-    const gs = G.spin || {}, sg = (G.items || []).find(g => g.t === 's'), wk = spinWeek(t), sp = spinTarget(t), pr = gs.proto && gs.proto[new Date().getDay()];
-    const wP = sg && wk.w != null ? (wk.w - sg.sv) / Math.max(1, sg.tv - sg.sv) : 0;
-    h += `<section class="card gs-top"><div class="gs-big"><small>וואט ממוצע השבוע</small><b class="ltr num">${wk.w ?? '-'}<i>W</i></b></div><div class="gs-to"><small>יעד המחזור</small><b class="ltr num">${sg ? sg.tv : '-'}W</b><small>מוצא ${sg ? sg.sv : '-'}W · יעד הטיימר עכשיו ${sp.w}W</small></div>${gBar(wP)}</section>`;
-    const tile = (lbl, v, tg, p, note) => `<div class="gs-t"><small>${lbl}</small><b class="ltr num">${v}</b><span class="gs-tg">${tg}</span>${gBar(p)}${note ? `<em>${note}</em>` : ''}</div>`;
-    const rpmOk = wk.rpm != null && wk.rpm >= (gs.rpmLo || 85) && wk.rpm <= (gs.rpmHi || 90);
-    h += `<div class="gs-grid">${tile('רכיבות השבוע', `${wk.n}/${gs.rides || 5}`, 'ראשון עד חמישי', wk.n / (gs.rides || 5))}${tile('דקות השבוע', `${wk.min}/${(gs.rides || 5) * (gs.min || 30)}`, `${gs.min || 30} דק׳ ליום`, wk.min / ((gs.rides || 5) * (gs.min || 30)))}
-      ${tile('סל״ד ממוצע', wk.rpm ?? '-', `יעד ${gs.rpmLo || 85}–${gs.rpmHi || 90}`, wk.rpm ? Math.min(1, wk.rpm / (gs.rpmLo || 85)) : 0, S.rpmCol === false ? 'צריך להוסיף עמודה ב־Supabase' : wk.rpm == null ? 'עוד לא נרשם' : rpmOk ? 'בטווח' : wk.rpm < (gs.rpmLo || 85) ? 'נמוך מהטווח' : 'גבוה מהטווח')}${tile('יעילות קרדיו', wk.ef ? wk.ef.toFixed(2) : '-', 'וואט לכל פעימה', 0, 'עולה = כושר משתפר')}</div>`;
-    if (gs.proto) {
-      const dn = new Date().getDay();
-      h += `<div class="section-title"><span>פרוטוקול השבוע</span><small>${gs.warm || 5} דק׳ חימום, ${gs.cool || 4} דק׳ שחרור</small></div><section class="card gp-l">${[0, 1, 2, 3, 4].map(d => { const x = gs.proto[d]; if (!x) return ''; const done = S.rides.some(r => r.ride_date === addDays(weekStartOf(t), d));
-        return `<div class="gp-r${d === dn ? ' now' : ''}${done ? ' done' : ''}"><span class="gp-d">${DAY_LETTERS[d]}</span><span class="grow"><b>${esc(x.n)}</b><small><span class="ltr">${x.rpm} RPM · ${x.w}W</span> · תחושה ${x.feel}${x.d ? ` · ${esc(x.d)}` : ''}</small></span>${done ? `<span class="gp-ok">${svg(I.check, 14, 3)}</span>` : ''}</div>`; }).join('')}</section>`;
-    }
-    h += `<button class="btn btn-ghost btn-block" data-a="spinGoalEdit" style="margin-top:12px">${svg(I.pen, 18, 2.4)}עריכת יעדי הספינינג</button>`;
+  return h + (tab === 'str' ? goalsStr(G, M) : goalsSpin(G, t)) + nav('home');
+}
+/* כרטיס תרגיל: עכשיו מול יעד, רקע שמתמלא מימין לפי ההתקדמות */
+function g4Card(x) {
+  const { g, m, gp, hit } = x, c = gp.c, p = hit ? 1 : gp.p, pc = Math.round(p * 100), same = !c || (Number(c.weight) === Number(g.sw) && Number(c.reps) === Number(g.sr));
+  return `<button type="button" class="g4m${hit ? ' hit' : ''}" style="--gp:${pc}%" data-a="goalEdit" data-id="${g.id}" aria-label="${esc(m.name)}, ${pc}% מהיעד. עריכה">
+    <span class="g4m-h"><b>${esc(m.name)}</b>${hit ? `<span class="gm-ok">${svg(I.check, 12, 3.4)}הושג</span>` : `<span class="g4m-p num">${pc}%</span>`}</span>
+    <span class="g4m-v"><b class="ltr num g4-now">${c ? setTxt(c.weight, c.reps) : '-'}</b><span class="g4-ar" aria-hidden="true">←</span><b class="ltr num g4-tg">${setTxt(g.tw, g.tr)}</b><span class="g4-ed" aria-hidden="true">${svg(I.pen, 13, 2.4)}</span></span>
+    ${same ? '' : `<small class="g4m-s">מוצא <span class="ltr num">${setTxt(g.sw, g.sr)}</span></small>`}</button>`;
+}
+function goalsStr(G, M) {
+  if (!M.length) return `<section class="card"><p class="sub" style="margin:0">אין יעדי משקל במחזור הזה.</p></section>`;
+  const f = S.gFilt || 'all', open = S.gOpen || (S.gOpen = {});
+  const near = M.filter(x => !x.hit && x.gp.p >= 0.7).sort((a, b) => b.gp.p - a.gp.p);
+  const areas = AREAS.filter(a => M.some(x => x.m.area === a.k));
+  const chip = (k, l, n) => `<button type="button" class="g4-chip${f === k ? ' on' : ''}" data-a="gFilt" data-k="${k}" aria-pressed="${f === k}">${l}${n != null ? ` <span class="num">${n}</span>` : ''}</button>`;
+  let h = `<div class="g4-chips" role="toolbar" aria-label="סינון">${chip('all', 'הכל', M.length)}${chip('near', `${svg(I.flame, 13, 2.6)}קרובים ליעד`, near.length)}${areas.map(a => chip(a.k, a.n, null)).join('')}</div>`;
+  if (f === 'near') return h + (near.length ? `<section class="g4-list">${near.map(g4Card).join('')}</section>` : `<section class="card"><p class="sub" style="margin:0">עוד אין תרגיל מעל 70% מהיעד.</p></section>`);
+  if (f === 'all' && near.length) h += `<div class="g4-near"><div class="g4-nh">${svg(I.flame, 16, 2.6)}<b>הכי קרובים ליעד</b></div><div class="g4-list">${near.slice(0, 3).map(g4Card).join('')}</div></div>`;
+  (f === 'all' ? areas : areas.filter(a => a.k === f)).forEach(a => {
+    const ag = (G.items || []).find(g => g.t === 'a' && g.area === a.k), nowV = ag ? Number(goalNow(ag).txt) || 0 : 0, ok = ag && nowV >= ag.tv, isOpen = f !== 'all' || open[a.k] !== false;
+    const l = M.filter(x => x.m.area === a.k);
+    h += `<section class="g4-acc${isOpen ? ' open' : ''}"><button type="button" class="g4-ah" data-a="gAcc" data-k="${a.k}" aria-expanded="${isOpen}"><span class="g4-an"><i class="gt-dot" style="background:${a.c}"></i><b>${a.n}</b><small class="num">${l.length}</small></span>
+      ${ag ? `<span class="g4-badge${ok ? ' ok' : ''}">${ok ? svg(I.check, 11, 3.4) : ''}סטים <span class="num">${goalNow(ag).txt}/${ag.tv}</span></span>` : ''}<span class="g4-cv" aria-hidden="true">${svg(I.down, 16, 2.6)}</span></button>
+      ${isOpen ? `<div class="g4-list">${l.map(g4Card).join('')}</div>` : ''}</section>`;
+  });
+  return h;
+}
+function goalsSpin(G, t) {
+  const gs = G.spin || {}, sg = (G.items || []).find(g => g.t === 's'), wk = spinWeek(t), sp = spinTarget(t), dn = parseYmd(t).getDay();
+  const base = sg ? sg.sv : sp.w, tw = sg ? sg.tv : sp.w, span = Math.max(1, tw - base), pos = v => Math.max(0, Math.min(100, Math.round((v - base) / span * 100)));
+  const gap = wk.w != null ? wk.w - sp.w : null;
+  let h = `<section class="card g4-w"><button type="button" class="g4-wed" data-a="spinGoalEdit" aria-label="עריכת יעדי הספינינג">${svg(I.pen, 16, 2.4)}</button>
+    <small class="g4-lbl">וואט ממוצע השבוע</small><div class="g4-wr"><b class="ltr num g4-wv">${wk.w ?? '–'}<i>W</i></b>
+    <span class="g4-wt"><span>יעד השבוע <b class="ltr num">${sp.w}W</b></span>${gap == null ? '' : gap >= 0 ? `<span class="g4-gap ok">${svg(I.check, 12, 3.2)}עומד ביעד</span>` : `<span class="g4-gap ltr num">${gap}W</span>`}</span></div>
+    <div class="g4-track" role="img" aria-label="מ־${base}W עד ${tw}W, יעד השבוע ${sp.w}W"><i class="g4-fill" style="width:${wk.w != null ? pos(wk.w) : 0}%"></i><i class="g4-mk" style="right:${pos(sp.w)}%"></i></div>
+    <div class="g4-ends"><span>מוצא <b class="ltr num">${base}W</b></span><span>יעד המחזור <b class="ltr num">${tw}W</b></span></div></section>`;
+  const R5 = gs.rides || 5, MN = (gs.rides || 5) * (gs.min || 30), lo = gs.rpmLo || 85, hi = gs.rpmHi || 90;
+  const tile = (lbl, v, sub, p) => `<div class="g4-t"><small>${lbl}</small><b class="ltr num">${v}</b><span>${sub}</span>${p != null ? gBar(p) : ''}</div>`;
+  const rpmSub = S.rpmCol === false ? 'צריך עמודה ב־Supabase' : wk.rpm == null ? `יעד <span class="ltr">${lo}–${hi} RPM</span>` : wk.rpm < lo ? `נמוך מ־${lo}` : wk.rpm > hi ? `גבוה מ־${hi}` : 'בטווח היעד';
+  h += `<div class="g4-grid">${tile('רכיבות השבוע', `${wk.n}/${R5}`, 'ראשון עד חמישי', wk.n / R5)}${tile('דקות השבוע', `${wk.min}/${MN}`, `${gs.min || 30} דק׳ ליום`, wk.min / MN)}${tile('סל״ד ממוצע', wk.rpm ?? '–', rpmSub, null)}${tile('יעילות קרדיו', wk.ef ? wk.ef.toFixed(2) : '–', 'וואט לכל פעימה', null)}</div>`;
+  if (gs.proto) {
+    const ws = weekStartOf(t), doneOn = d => S.rides.some(r => r.ride_date === addDays(ws, d));
+    const td = gs.proto[dn] ? dn : [0, 1, 2, 3, 4].find(d => d > dn && gs.proto[d]), x = td != null ? gs.proto[td] : null, isToday = td === dn;
+    if (x) h += `<div class="g4-ph">${isToday ? 'הרכיבה של היום' : `הרכיבה הבאה, יום ${DAY_NAMES[td]}`}</div><section class="card g4-today"><div class="g4-tn"><span class="gp-d">${DAY_LETTERS[td]}</span><b>${esc(x.n)}</b>${isToday && doneOn(td) ? `<span class="gm-ok">${svg(I.check, 12, 3.4)}בוצע</span>` : ''}</div>
+      <div class="g4-tm"><span><small>סל״ד</small><b class="ltr num">${x.rpm}</b></span><span><small>וואט</small><b class="ltr num">${x.w}</b></span><span><small>תחושה</small><b class="num">${x.feel}</b></span></div>
+      ${x.d ? `<p class="g4-td">${esc(x.d)}</p>` : ''}<p class="g4-tw">${gs.warm || 5} דק׳ חימום בהתחלה, ${gs.cool || 4} דק׳ שחרור בסוף</p>
+      ${isToday && !doneOn(td) ? `<a class="btn btn-primary btn-block" href="#/ride">${svg(I.bike, 20, 2.4)}התחלת רכיבה לפי הפרוטוקול</a>` : ''}</section>`;
+    const rest = [0, 1, 2, 3, 4].filter(d => gs.proto[d] && d !== td);
+    if (rest.length) h += `<div class="g4-ph">שאר השבוע</div><section class="card g4-wk">${rest.map(d => { const y = gs.proto[d];
+      return `<details class="g4-d${doneOn(d) ? ' done' : ''}"><summary><span class="gp-d">${DAY_LETTERS[d]}</span><span class="grow"><b>${esc(y.n)}</b><small class="ltr">${y.w}W · ${y.rpm} RPM</small></span>${doneOn(d) ? `<span class="gp-ok">${svg(I.check, 14, 3)}</span>` : ''}<span class="g4-cv">${svg(I.down, 15, 2.6)}</span></summary>
+        <p>תחושה ${y.feel}${y.d ? ` · ${esc(y.d)}` : ''}</p></details>`; }).join('')}</section>`;
   }
-  return h + nav('home');
+  return h;
 }
 function vPlan() {
   const P = PLAN_1612, pv = planPreview(P), done = S.settings.planApplied === P.id;
