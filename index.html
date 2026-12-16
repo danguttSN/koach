@@ -4335,7 +4335,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '14.1';
+const APP_VERSION = '14.2';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -9557,7 +9557,8 @@ const A = {
   },
   toggleOff(el) { S.offOpen = S.offOpen || {}; S.offOpen[el.dataset.k] = !S.offOpen[el.dataset.k]; render(); },
   fatDismiss(el) { S.settings.fatDismiss = { sig: el.dataset.sig, until: addDays(today(), 6) }; saveSettings(); render(); toast('ההודעה הוסתרה. היא תחזור אם יופיעו סימנים חדשים', 3500); },
-  planApply(el) { if (!el.classList.contains('cf')) { el.classList.add('cf'); el.lastChild.textContent = 'בטוח? לחיצה נוספת מחילה'; return; } planApply(); toast('התוכנית הוחלה. גיבוי של ההגדרות הקודמות נשמר', 4500); go('#/goals'); },
+  planApply() { openModal(`<h2>להחיל את תוכנית 16.12?</h2><p class="sub" style="margin:-6px 0 14px">התבניות, הסטים, היעדים ויעד הספינינג יתעדכנו. שום נתון לא נמחק, וגיבוי של ההגדרות הקודמות נשמר.</p><button class="btn btn-primary btn-block" data-a="planApplyGo">${svg(I.check, 20, 2.8)}כן, להחיל</button><button class="btn btn-ghost btn-block" data-a="closeModal">ביטול</button>`); },
+  planApplyGo() { closeModal(); planApply(); toast('התוכנית הוחלה. גיבוי של ההגדרות הקודמות נשמר', 4500); go('#/goals'); },
   planUndo(el) { if (!el.classList.contains('cf')) { el.classList.add('cf'); el.textContent = 'בטוח? לחיצה נוספת מחזירה'; return; } if (planUndo()) toast('ההגדרות הקודמות הוחזרו'); render(); },
   ntSeen(el) { _ntC.t = 0; const s = S.settings.noticeSeen = S.settings.noticeSeen || {}; s[el.dataset.id] = today(); const ks = Object.keys(s); if (ks.length > 200) ks.slice(0, ks.length - 200).forEach(k => delete s[k]); saveSettings(); render(); },
   ntOpen(el) { const s = S.settings.noticeSeen = S.settings.noticeSeen || {}; s[el.dataset.id] = today(); saveSettings(); },
