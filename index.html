@@ -4368,6 +4368,33 @@ img.tn{opacity:1!important;transform:scale(1.28);transform-origin:center}
 .g4-d[open] .g4-cv{transform:none}
 .g4-d p{margin:0 40px 10px 0;font-size:13px;color:var(--text-secondary);line-height:1.5}
 .g4-d.done summary{opacity:.6}
+
+/* 14.5: בדיקת קצב */
+.pc{flex:none;display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:900;white-space:nowrap;background:var(--bg-surface-hover);color:var(--text-secondary)}
+.pc.ahead{background:var(--accent-strength);color:#06210f}
+.pc.on{background:var(--accent-strength-dim);color:var(--accent-strength-bright)}
+.pc.behind{background:rgba(163,230,53,.16);color:var(--accent-cardio)}
+.pk{display:inline-flex;padding:2px 8px;border-radius:99px;background:var(--bg-surface-hover);color:var(--text-secondary);font-size:11px;font-weight:800}
+.g4m-tags{display:flex;gap:6px;flex-wrap:wrap}
+.gc-empty p{margin:0 0 12px;font-size:13.5px;color:var(--text-secondary);line-height:1.5}
+.gc-empty .btn{margin:0}
+.gc{display:flex;flex-direction:column;gap:8px}
+.gc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gc-h small{display:block;font-size:12px;color:var(--text-secondary);font-weight:700}
+.gc-h b{font-size:20px;font-weight:900}
+.gc-h .pc{font-size:13px;padding:5px 12px}
+.gc-t{margin:0;font-size:13px;color:var(--text-secondary);line-height:1.5}
+.gc-t b{color:var(--text-primary)}
+.gc-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border-subtle)}
+.gc-r b{display:block;font-size:14px}.gc-r small{display:block;font-size:12px;color:var(--text-secondary)}
+.gc-rec{padding:4px 14px}
+.gc-x{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid var(--border-subtle)}
+.gc-x:first-child{border-top:0}
+.gc-x b{display:block;font-size:14px;font-weight:800}.gc-x small{display:block;font-size:12.5px;color:var(--text-secondary);line-height:1.5;margin:2px 0 6px}
+.gc-x .btn{margin:0;display:inline-flex}
+.gc-btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.gc-btns .btn{margin:0}
+.gc-btn{margin-top:0}
 </style>
 </head>
 <body>
@@ -4424,7 +4451,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '14.4';
+const APP_VERSION = '14.5';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -9658,11 +9685,23 @@ const A = {
     const f = (id, l, v, st) => `<div class="field"><label for="${id}" class="sub sm">${l}</label><input class="input num" id="${id}" inputmode="decimal" dir="ltr" value="${v}" ${st || ''}></div>`;
     openModal(`<h2>${esc(m.name)}</h2><div class="sub" style="margin:-8px 0 12px">יעד למחזור, עד ${shortDate(G.end)}</div>
       <div class="grid2">${f('gsw', 'משקל מוצא', g.sw)}${f('gsr', 'חזרות במוצא', g.sr)}${f('gtw', 'משקל יעד', g.tw)}${f('gtr', 'חזרות ביעד', g.tr)}</div>
+      <div class="grid2"><div class="field"><label for="gstp" class="sub sm">מדרגת משקל במכשיר</label><input class="input num" id="gstp" inputmode="decimal" dir="ltr" value="${stepOf(m)}"></div>
+      <div class="field"><span class="sub sm">סוג היעד</span><div class="ov-r" role="radiogroup" style="margin-top:6px"><button type="button" role="radio" class="${g.kind !== 'keep' ? 'on' : ''}" data-a="gKind" data-v="up" aria-checked="${g.kind !== 'keep'}">שיפור</button><button type="button" role="radio" class="${g.kind === 'keep' ? 'on' : ''}" data-a="gKind" data-v="keep" aria-checked="${g.kind === 'keep'}">שימור</button></div></div></div>
       <p class="sub sm">תקרת עלייה מומלצת: ${RL().goalCapPct}% למחזור, כלומר עד <span class="ltr num">${fmtW(round2(g.sw * (1 + RL().goalCapPct / 100)))}</span> ק״ג.</p>
       <button class="btn btn-primary btn-block" data-a="goalSave" data-id="${g.id}">שמירה</button><button class="btn btn-ghost btn-block" data-a="closeModal">ביטול</button>`); },
   goalSave(el) { const G = S.settings.goals, g = G.items.find(x => x.t === 'm' && x.id === el.dataset.id); if (!g) return; const v = id => num($('#' + id).value);
     const sw = v('gsw'), sr = v('gsr'), tw = v('gtw'), tr = v('gtr'); if ([sw, sr, tw, tr].some(x => x == null || x < 0)) { toast('ערך לא תקין'); return; }
-    Object.assign(g, { sw, sr: Math.round(sr), tw, tr: Math.round(tr) }); saveSettings(); closeModal(); render(); toast('היעד נשמר'); },
+    const kd = document.querySelector('#modal [data-a="gKind"].on')?.dataset.v || g.kind || 'up';
+    Object.assign(g, { sw, sr: Math.round(sr), tw, tr: Math.round(tr), kind: kd });
+    const m = machineById(g.id), stp = num($('#gstp')?.value); if (m && stp > 0 && stp !== stepOf(m)) { const row = { ...m, weight_step: stp }; if ((S.mCols || []).includes('weight_increment')) row.weight_increment = stp; enqueue({ table: 'machines', op: 'upsert', row }); }
+    saveSettings(); if (S.gCheck) S.gCheck = goalsCheck(); closeModal(); render(); toast('היעד נשמר'); },
+  gKind(el) { el.parentElement.querySelectorAll('button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); },
+  goalsCheck() { S.gCheck = goalsCheck(); render(); const e = document.querySelector('.gc, .gc-empty'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+  gcAct(el) { const r = S.gCheck && S.gCheck.rec[+el.dataset.i]; if (!r || !r.act) return; const a = r.act;
+    if (a.a === 'gcTw') { const g = S.settings.goals.items.find(x => x.t === 'm' && x.id === a.id); if (g) { g.tw = a.v; saveSettings(); toast(`היעד עודכן ל־${fmtW(a.v)} ק״ג`); } }
+    else if (a.a === 'deloadOn') { A.deloadOn(); }
+    S.gCheck = goalsCheck(); render(); },
+  goalsAskCoach() { go('#/coach'); S.cTab = 'chat'; setTimeout(() => coachAsk('בדוק את העמידה שלי ביעדים ואת הקצב, ומה כדאי לתקן.', { quick: 'g' }), 50); },
   goalCycle() { const G = S.settings.goals; if (!G) return;
     openModal(`<h2>מחזור היעדים</h2><div class="grid2"><div class="field"><label for="gca" class="sub sm">התחלה</label><input class="input" type="date" id="gca" value="${G.at}"></div><div class="field"><label for="gce" class="sub sm">יעד</label><input class="input" type="date" id="gce" value="${G.end}"></div></div>
       <button class="btn btn-primary btn-block" data-a="goalCycleSave">שמירה</button><button class="btn btn-ghost btn-block" data-a="closeModal">ביטול</button>`); },
@@ -10465,7 +10504,7 @@ function coachCtxNote(ctx) {
   const sp = spinTarget(today()), g = `יעד וואט נוכחי בספינינג ${sp.w}, בדיקת עלייה הבאה ${shortDate(sp.next)}. משך אימון כוח ${sessMin()} דקות. ${calibLog().length ? `כיול הערכת חזרות שנשארו: פער ממוצע ${rirBias() > 0 ? '+' : ''}${rirBias()} (חיובי: מעריך בחסר).` : ''} ימי ספינינג: ${[...spinDowSet()].sort().map(i => DAY_NAMES[i]).join(', ') || 'אין'}.`;
   const ins = 'הנחיה לתשובה: ענה רק מהנתונים כאן, בעברית ובקיצור. תן מספרים מדויקים מהנתונים ואל תכתוב שנתון חסר אם הוא מופיע כאן. כשנשאלים על יעדים, התבסס על יעדי 4 השבועות שמופיעים כאן: משקל×חזרות בכל מכשיר, סטים בשבוע לאזור, וואט ודקות בספינינג, משקל ומסה רזה. ציין לכל יעד אם הוא שיפור או שימור, ושנה רק מה שהנתונים מצדיקים.';
   let gl = ''; try { gl = goalsNote(); } catch (e) {}
-  let x3 = ''; try { x3 = [rulesNote(), rolesNote(), effNote(), spinGoalNote(), fatigueNote()].filter(Boolean).join('\n'); } catch (e) {}
+  let x3 = ''; try { x3 = [rulesNote(), rolesNote(), effNote(), spinGoalNote(), goalsPaceNote(), fatigueNote()].filter(Boolean).join('\n'); } catch (e) {}
   return [coachIns(), n, g, x3, gl, rv, hn, bn, rn].filter(Boolean).join('\n\n');
 }
 async function coachAsk(text, ctx) {
@@ -10475,7 +10514,7 @@ async function coachAsk(text, ctx) {
   S.coach.msgs.push(tmp); S.coach.busy = 'chat'; render(); coachScroll();
   try {
     const { audit, ...c0 } = ctx || {};
-    const { quick, ...c1 } = c0, extra = quick === 'w' ? nextWorkoutNote() : quick === 's' ? stallNote() : '';
+    const { quick, ...c1 } = c0, extra = quick === 'w' ? nextWorkoutNote() : quick === 's' ? stallNote() : quick === 'g' ? 'בדיקת יעדים וקצב: התחל בשורה תחתונה עם מספרים מהנתונים, בלי הקדמה. לכל יעד: שיפור או שימור וסטטוס הקצב. פעולות מתקנות רק כשהנתונים מצדיקים.' : '';
     const d = await coachCall('chat', { message: text, ctx: { ...c1, note: [audit || coachCtxNote(c1), extra, rvFmtChat()].filter(Boolean).join('\n\n') } });
     S.coach.msgs = S.coach.msgs.filter(x => x.id !== tmp.id);
     if (d.user) S.coach.msgs.push(d.user); else S.coach.msgs.push({ ...tmp, id: 'u' + Date.now() });
@@ -11123,6 +11162,92 @@ function vUpdates() {
   return h + nav('home');
 }
 /* ---------- מסך יעדים ---------- */
+
+/* ===================== 14.5: בדיקת עמידה ביעדים וקצב. רק בלחיצה ===================== */
+const PACE = { ahead: ['מעל הקצב', 'ahead'], on_track: ['בקצב', 'on'], behind: ['דורש התאמה', 'behind'], needs_calibration: ['ממתין לכיול', 'cal'] };
+/* מכשיר: התקדמות בכוח משוער או בחזרות, מול הזמן שעבר. בלי ענישה על מדרגת משקל שעוד לא קיימת */
+function paceOfGoal(g, G, tp) {
+  const m = machineById(g.id); if (!m) return null;
+  const inCyc = S.sets.filter(x => x.machine_id === g.id && x.workout_date >= G.at && x.set_type !== 'W');
+  const c = lastTop(g.id), base = { id: g.id, name: m.name, kind: g.kind === 'keep' ? 'keep' : 'up', sw: g.sw, sr: g.sr, tw: g.tw, tr: g.tr, cur: c ? setTxt(c.weight, c.reps) : null, step: stepOf(m) };
+  if (!inCyc.length || !c) return { ...base, st: 'needs_calibration', p: 0, why: 'עוד אין אימון במכשיר הזה במחזור' };
+  const e0 = e1x({ weight: g.sw, reps: g.sr }), eC = e1x(c), p = goalNow(g).hit ? 1 : goalPct(g).p;
+  if (base.kind === 'keep') { const ok = eC >= e0 * 0.97; return { ...base, st: ok ? 'on_track' : 'behind', p, why: ok ? 'הכוח נשמר' : 'ירידה בכוח מול נקודת המוצא' }; }
+  const gap = Number(g.tw) - Number(c.weight), bigStep = gap > 0 && base.step / Math.max(1, Number(c.weight)) > RL().maxJumpPct / 100;
+  const improved = eC > e0 + 0.01 || (Number(c.weight) === Number(g.sw) && Number(c.reps) > Number(g.sr));
+  let st = p >= 1 || p - tp >= 0.15 ? 'ahead' : p - tp >= -0.2 ? 'on_track' : 'behind', why = `${Math.round(p * 100)}% מהיעד מול ${Math.round(tp * 100)}% מהזמן`;
+  /* מדרגה גדולה במכשיר: שיפור בחזרות או בכוח המשוער באותו משקל נחשב בקצב */
+  if (st === 'behind' && improved) { st = 'on_track'; why = bigStep ? `מדרגה של ${fmtW(base.step)} ק״ג במכשיר. ההתקדמות בחזרות נחשבת` : 'יש שיפור בחזרות או בכוח המשוער'; }
+  return { ...base, st, p, why, bigStep, improved };
+}
+function paceSpin(G, t) {
+  const gs = G.spin || {}, rides = S.rides.filter(r => r.ride_date >= G.at && r.ride_date <= t);
+  if (!rides.length) return { st: 'needs_calibration', why: 'עוד אין רכיבה במחזור', wk: spinWeek(t) };
+  const wk = spinWeek(t), sp = spinTarget(t), ws = weekStartOf(t), dIn = Math.min(5, dayDiff(t, ws) + 1);
+  const proto = gs.proto || {}, recov = d => proto[parseYmd(d).getDay()] && /התאוששות/.test(proto[parseYmd(d).getDay()].n);
+  /* יום ההתאוששות אחרי רגליים לא נספר בממוצע הוואט */
+  const wl = S.rides.filter(r => r.ride_date >= ws && r.ride_date <= t && r.avg_watts && !recov(r.ride_date)).map(r => +r.avg_watts), wAvg = wl.length ? Math.round(wl.reduce((a, b) => a + b, 0) / wl.length) : null;
+  const pw = addDays(ws, -7), ef = (a, b) => { const l = S.rides.filter(r => r.ride_date >= a && r.ride_date <= b).map(r => { const h = rideHr(r); return r.avg_watts && h && h.avg ? +r.avg_watts / h.avg : null; }).filter(Boolean); return l.length ? l.reduce((x, y) => x + y, 0) / l.length : null; };
+  const efNow = ef(ws, t), efPrev = ef(pw, addDays(ws, -1)), feelHi = S.rides.filter(r => r.ride_date >= ws && feelOf(r) != null && feelOf(r) > 2).length;
+  const volOk = wk.n >= Math.min(dIn, gs.rides || 5) - 1, wOk = wAvg != null && wAvg >= sp.w - 3, efUp = efNow && efPrev && efNow >= efPrev;
+  const st = !volOk ? 'behind' : (wOk || efUp) && !feelHi ? (wAvg != null && wAvg >= sp.w + 3 ? 'ahead' : 'on_track') : 'behind';
+  const why = !volOk ? `${wk.n} רכיבות השבוע מתוך ${Math.min(dIn, gs.rides || 5)} עד היום` : wOk ? `וואט ${wAvg} מול יעד ${sp.w}` : efUp ? 'הוואט מתחת ליעד, אבל היחס וואט לדופק השתפר' : `וואט ${wAvg ?? '-'} מול יעד ${sp.w}`;
+  return { st, why, wk, wAvg, target: sp.w, efNow, efPrev, feelHi };
+}
+function paceBody(G, t) {
+  const l = bodyRowsRaw().filter(r => r.weight_kg != null && r.measured_on >= addDays(t, -28)).sort((a, b) => a.measured_on < b.measured_on ? -1 : 1);
+  if (l.length < 2 || dayDiff(l[l.length - 1].measured_on, l[0].measured_on) < 7) return { st: 'needs_calibration', why: 'צריך שתי שקילות לפחות, בהפרש של שבוע' };
+  const a = l[0], b = l[l.length - 1], wks = dayDiff(b.measured_on, a.measured_on) / 7, pct = (b.weight_kg - a.weight_kg) / a.weight_kg * 100 / wks;
+  const wa = bodyRowsRaw().filter(r => r.waist_cm != null && r.measured_on >= addDays(t, -28)).sort((x, y) => x.measured_on < y.measured_on ? -1 : 1), waistDown = wa.length >= 2 && wa[wa.length - 1].waist_cm < wa[0].waist_cm;
+  const st = pct < -1 ? 'behind' : (pct <= -0.3 && pct >= -1) || waistDown ? 'on_track' : 'behind';
+  return { st, pct: Math.round(pct * 100) / 100, waistDown, why: pct < -1 ? `ירידה של ${Math.abs(pct).toFixed(1)}% בשבוע, מהר מדי` : st === 'on_track' ? `${pct.toFixed(1)}% בשבוע${waistDown ? ', המותניים יורדות' : ''}` : `${pct > 0 ? '+' : ''}${pct.toFixed(1)}% בשבוע, היעד ירידה של 0.3 עד 0.8%` };
+}
+function goalsCheck() {
+  const G = S.settings.goals, t = today(); if (!G) return null;
+  const total = Math.max(1, dayDiff(G.end, G.at)), gone = Math.max(0, Math.min(total, dayDiff(t, G.at) + 1)), tp = gone / total;
+  const ms = (G.items || []).filter(g => g.t === 'm').map(g => paceOfGoal(g, G, tp)).filter(Boolean), spin = paceSpin(G, t), body = paceBody(G, t);
+  const counted = ms.filter(x => x.st !== 'needs_calibration'), beh = counted.filter(x => x.st === 'behind').length, ah = counted.filter(x => x.st === 'ahead').length;
+  const overall = !counted.length ? 'needs_calibration' : beh / counted.length > 0.3 || spin.st === 'behind' && beh ? 'behind' : ah / counted.length > 0.5 ? 'ahead' : 'on_track';
+  /* המלצות לפי כללים. כל שינוי רק בלחיצה שלך */
+  const rec = [], cyc = S.sets.filter(x => x.workout_date >= G.at && x.set_type !== 'W');
+  const noRir = rirOn() ? cyc.filter(x => x.rir == null).length : 0;
+  if (noRir >= 3) rec.push({ ic: 'info', t: `${noRir} סטים במחזור בלי RIR`, s: 'עם RIR בדיקת הקצב מדויקת יותר. לא ממלאים ערך בשבילך.' });
+  if (S.rpmCol === true) { const nr = S.rides.filter(r => r.ride_date >= G.at && !r.avg_rpm).length; if (nr) rec.push({ ic: 'bike', t: `${nr} רכיבות במחזור בלי סל״ד`, s: 'בלי סל״ד אי אפשר לבדוק את היעד של 85 עד 90.' }); }
+  ms.filter(x => x.bigStep && x.st !== 'ahead' && Number(x.tw) > 0).forEach(x => { const c = lastTop(x.id), real = round2(Number(c.weight) + x.step);
+    rec.push({ ic: 'up', t: `${x.name}: מדרגה של ${fmtW(x.step)} ק״ג`, s: `קודם ראש הטווח ועוד 2 חזרות ב־RIR 1 עד 2 ב־${fmtW(c.weight)} ק״ג. היעד ${fmtW(x.tw)} ק״ג${real !== Number(x.tw) ? `, והמדרגה האמיתית הבאה היא ${fmtW(real)}` : ''}.`, act: real !== Number(x.tw) ? { a: 'gcTw', id: x.id, v: real, l: `יעד ${fmtW(real)} ק״ג` } : null }); });
+  let fat = null; try { fat = fatigueCheck(t); } catch (e) {}
+  if (fat && fat.on) rec.push({ ic: 'flame', t: 'סימני עייפות מצטברת', s: `${fat.items.join(' · ')}. מומלץ שבוע הורדת עומס: 35% פחות סטים, אותם משקלים, ספינינג קל יותר, ובלי להעלות יעדים השבוע.`, act: S.settings.deload && S.settings.deload.until >= t ? null : { a: 'deloadOn', l: 'הפעלת שבוע הורדת עומס' } });
+  S.machines.filter(m => !m.archived && (G.items || []).some(g => g.t === 'm' && g.id === m.id)).forEach(m => { const x = stallOf(m.id); if (!x) return;
+    rec.push(roleOf(m) === 'anchor' ? { ic: 'swap', t: `${m.name} תקוע, תרגיל עוגן`, s: 'בלי החלפה. במקום: ירידה של כ־10% במשקל ועבודה ב־10 עד 12 חזרות, או סט נוסף מבוקר.' } : { ic: 'swap', t: `${m.name} תקוע`, s: `${x.n} אימונים בלי שיפור. אפשר להחליף לחלופה.`, href: '#/mp/' + m.id, l: 'למכשיר' }); });
+  S.machines.filter(m => !m.archived).forEach(m => { const ss = sessionsOf(m.id, addDays(t, 1), 2); if (ss.length === 2 && ss.every(z => z.sets.some(y => y.pain))) rec.push({ ic: 'info', t: `כאב פעמיים ברצף: ${m.name}`, s: 'עוצרים את התרגיל או מחליפים לחלופה בלי כאב.', href: '#/mp/' + m.id, l: 'החלפה' }); });
+  if (body.st === 'behind' && body.pct < -1) rec.push({ ic: 'scale', t: 'ירידה מהירה במשקל', s: 'יותר מ־1% בשבוע. כדאי לבדוק שהכוח והוואט לא יורדים, ולשקול להקטין את הגירעון.' });
+  return { at: new Date().toISOString(), day: t, tp, gone, total, overall, ms, spin, body, rec };
+}
+/* נשלח למאמן בכל קריאה: יעדים, מצב נוכחי וקצב. תמציתי כדי לחסוך */
+function goalsPaceNote() {
+  const G = S.settings.goals; if (!G) return '';
+  let c; try { c = goalsCheck(); } catch (e) { return ''; } if (!c) return '';
+  const gs = G.spin || {}, sg = (G.items || []).find(g => g.t === 's'), sm = (G.items || []).find(g => g.t === 'sm');
+  const ms = c.ms.map(x => `${x.name}|${x.kind}|${fmtW(x.sw)}x${x.sr}|${x.cur || '-'}|${fmtW(x.tw)}x${x.tr}|${x.st}`).join('; ');
+  return `goals: start_date ${G.at}, end_date ${G.end}, days_remaining ${Math.max(0, dayDiff(G.end, c.day))}, time_progress_pct ${Math.round(c.tp * 100)}, pace ${c.overall}. מכשירים (שם|kind|התחלה|current|יעד|pace_status): ${ms}. ספינינג: target_watts ${sg ? sg.tv : '-'}, target_minutes ${sm ? sm.tv : (gs.rides || 5) * (gs.min || 30)}, target_rpm_min ${gs.rpmLo ?? 85}, target_rpm_max ${gs.rpmHi ?? 90}, current_avg_rpm ${c.spin.wk?.rpm ?? 'null'}, current_avg_watts ${c.spin.wAvg ?? c.spin.wk?.w ?? 'null'}, efficiency_factor ${c.spin.efNow ? c.spin.efNow.toFixed(2) : 'null'}, pace ${c.spin.st}. גוף: ${c.body.pct != null ? c.body.pct + '% בשבוע' : 'אין מספיק שקילות'}, pace ${c.body.st}. הנחיה: בדיקת יעדים משווה בין start_date ל־end_date, מתחשבת במדרגות המשקל האמיתיות של כל מכשיר ובשיפור בחזרות ובכוח המשוער, ולא קובעת behind רק כי המשקל עוד לא קפץ. ציין לכל יעד אם הוא שיפור או שימור. יום התאוששות אחרי רגליים לא נחשב ירידת קצב.`;
+}
+function gcPill(st) { const x = PACE[st] || PACE.needs_calibration; return `<span class="pc ${x[1]}">${x[0]}</span>`; }
+function goalsCheckCard() {
+  const c = S.gCheck;
+  const btn = `<button type="button" class="btn btn-primary btn-block gc-btn" data-a="goalsCheck">${svg(I.target, 20, 2.4)}${c ? 'בדיקה חוזרת' : 'בדיקת עמידה ביעדים'}</button>`;
+  if (!c) return `<section class="card gc-empty"><p>הבדיקה משווה את ההתקדמות שלך לזמן שעבר במחזור, בכוח, בספינינג ובמשקל הגוף, ומציעה מה לתקן. היא רצה רק כשלוחצים.</p>${btn}</section>`;
+  const row = (l, st, why) => `<div class="gc-r"><span class="grow"><b>${l}</b><small>${esc(why || '')}</small></span>${gcPill(st)}</div>`;
+  const cnt = k => c.ms.filter(x => x.st === k).length;
+  let h = `<section class="card gc"><div class="gc-h"><span><small>מצב קצב</small><b>${PACE[c.overall][0]}</b></span>${gcPill(c.overall)}</div>
+    <p class="gc-t">עברו <b class="num">${Math.round(c.tp * 100)}%</b> מהזמן במחזור. מכשירים: <span class="num">${cnt('ahead')}</span> מעל הקצב, <span class="num">${cnt('on_track')}</span> בקצב, <span class="num">${cnt('behind')}</span> דורשים התאמה, <span class="num">${cnt('needs_calibration')}</span> ממתינים לכיול.</p>
+    ${row('כוח', c.overall, `${c.ms.length} יעדים`)}${row('ספינינג', c.spin.st, c.spin.why)}${row('משקל גוף', c.body.st, c.body.why)}</section>`;
+  if (c.rec.length) h += `<div class="g4-ph">המלצות</div><section class="card gc-rec">${c.rec.map((r, i) => `<div class="gc-x"><span class="nt-i">${svg(I[r.ic] || I.info, 17, 2.4)}</span><span class="grow"><b>${esc(r.t)}</b><small>${esc(r.s)}</small>
+    ${r.act ? `<button type="button" class="btn btn-ghost btn-sm" data-a="gcAct" data-i="${i}">${esc(r.act.l)}</button>` : r.href ? `<a class="btn btn-ghost btn-sm" href="${r.href}">${esc(r.l)}</a>` : ''}</span></div>`).join('')}</section>`;
+  else h += `<section class="card"><p class="sub" style="margin:0">אין כרגע פעולה מתקנת שהנתונים מצדיקים.</p></section>`;
+  h += `<div class="gc-btns">${btn}<button type="button" class="btn btn-ghost btn-block" data-a="goalsAskCoach">${svg(I.chat || I.info, 18, 2.4)}בדיקת קצב מול המאמן</button></div><p class="sub sm" style="margin:6px 4px 0">נבדק ${new Date(c.at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}. שום שינוי לא חל בלי לחיצה שלך.</p>`;
+  return h;
+}
+
 function gBar(p, cls = '') { const v = Math.round(Math.max(0, Math.min(1, p)) * 100); return `<span class="gb ${cls}" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%"></i></span>`; }
 function vGoals(tab) {
   if (tab === 'plan') return vPlan();
@@ -11139,13 +11264,15 @@ function vGoals(tab) {
     ${tab === 'str' ? `<div class="g4-prog">${gBar(avgP)}<span class="g4-pl"><span><b class="num">${hits}/${M.length}</b> יעדים הושגו</span><span><b class="num">${Math.round(avgP * 100)}%</b> ממוצע</span></span></div>` : gBar(gone / total, 'time')}</section>`;
   if (S.settings.planApplied !== PLAN_1612.id && t <= PLAN_1612.end) h += `<a class="card gh-plan" href="#/goals/plan"><span class="nt-i">${svg(I.flag, 18, 2.4)}</span><span class="grow"><b>תוכנית 16.12 מוכנה</b><small>תבניות, יעדי משקל וספינינג. תצוגה מקדימה לפני שמשהו משתנה</small></span><span class="chev">${svg(I.fwd, 18)}</span></a>`;
   h += `<div class="ov-r gh-tabs" role="tablist"><a role="tab" class="${tab === 'str' ? 'on' : ''}" href="#/goals" aria-selected="${tab === 'str'}">כוח</a><a role="tab" class="${tab === 'spin' ? 'on' : ''}" href="#/goals/spin" aria-selected="${tab === 'spin'}">ספינינג</a></div>`;
-  return h + (tab === 'str' ? goalsStr(G, M) : goalsSpin(G, t)) + nav('home');
+  if (S.gCheck && S.gCheck.day !== t) S.gCheck = null;
+  return h + goalsCheckCard() + (tab === 'str' ? goalsStr(G, M) : goalsSpin(G, t)) + nav('home');
 }
 /* כרטיס תרגיל: עכשיו מול יעד, רקע שמתמלא מימין לפי ההתקדמות */
 function g4Card(x) {
   const { g, m, gp, hit } = x, c = gp.c, p = hit ? 1 : gp.p, pc = Math.round(p * 100), same = !c || (Number(c.weight) === Number(g.sw) && Number(c.reps) === Number(g.sr));
   return `<button type="button" class="g4m${hit ? ' hit' : ''}" style="--gp:${pc}%" data-a="goalEdit" data-id="${g.id}" aria-label="${esc(m.name)}, ${pc}% מהיעד. עריכה">
     <span class="g4m-h"><b>${esc(m.name)}</b>${hit ? `<span class="gm-ok">${svg(I.check, 12, 3.4)}הושג</span>` : `<span class="g4m-p num">${pc}%</span>`}</span>
+    <span class="g4m-tags"><span class="pk">${g.kind === 'keep' ? 'שימור' : 'שיפור'}</span>${(() => { const pc2 = S.gCheck && S.gCheck.ms.find(y => y.id === g.id); return pc2 ? gcPill(pc2.st) : ''; })()}</span>
     <span class="g4m-v"><b class="ltr num g4-now">${c ? setTxt(c.weight, c.reps) : '-'}</b><span class="g4-ar" aria-hidden="true">←</span><b class="ltr num g4-tg">${setTxt(g.tw, g.tr)}</b><span class="g4-ed" aria-hidden="true">${svg(I.pen, 13, 2.4)}</span></span>
     ${same ? '' : `<small class="g4m-s">מוצא <span class="ltr num">${setTxt(g.sw, g.sr)}</span></small>`}</button>`;
 }
