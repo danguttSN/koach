@@ -4335,7 +4335,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '14.2';
+const APP_VERSION = '14.3';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -9575,7 +9575,7 @@ const A = {
   goalCycle() { const G = S.settings.goals; if (!G) return;
     openModal(`<h2>מחזור היעדים</h2><div class="grid2"><div class="field"><label for="gca" class="sub sm">התחלה</label><input class="input" type="date" id="gca" value="${G.at}"></div><div class="field"><label for="gce" class="sub sm">יעד</label><input class="input" type="date" id="gce" value="${G.end}"></div></div>
       <button class="btn btn-primary btn-block" data-a="goalCycleSave">שמירה</button><button class="btn btn-ghost btn-block" data-a="closeModal">ביטול</button>`); },
-  goalCycleSave() { const a = $('#gca').value, e = $('#gce').value; if (!isDate(a) || !isDate(e) || e <= a) { toast('תאריכים לא תקינים'); return; } Object.assign(S.settings.goals, { at: a, end: e }); saveSettings(); closeModal(); render(); },
+  goalCycleSave() { const a = $('#gca').value, e = $('#gce').value; if (!isDate(a) || !isDate(e) || e <= a) { toast('תאריכים לא תקינים'); return; } const old = S.settings.goals.at, sp = S.settings.coach.spin; if (sp && sp.start === old) sp.start = a; Object.assign(S.settings.goals, { at: a, end: e }); saveSettings(); closeModal(); render(); },
   spinGoalEdit() { const G = S.settings.goals; if (!G) return; const gs = G.spin = G.spin || { rpmLo: 85, rpmHi: 90, rides: 5, min: 30 }, sg = G.items.find(x => x.t === 's') || {}, sp = S.settings.coach.spin;
     const f = (id, l, v) => `<div class="field"><label for="${id}" class="sub sm">${l}</label><input class="input num" id="${id}" inputmode="numeric" dir="ltr" value="${v ?? ''}"></div>`;
     openModal(`<h2>יעדי ספינינג</h2><div class="grid2">${f('sgb', 'וואט מוצא', sg.sv)}${f('sgt', 'וואט יעד', sg.tv)}${f('sgl', 'סל״ד מינימום', gs.rpmLo)}${f('sgh', 'סל״ד מקסימום', gs.rpmHi)}${f('sgr', 'רכיבות בשבוע', gs.rides)}${f('sgm', 'דקות לרכיבה', gs.min)}${f('sgs', 'עלייה בוואט בכל שלב', sp.step)}${f('sge', 'ימים בין שלבים', sp.every)}</div>
@@ -10255,7 +10255,7 @@ function coachMigrate12() {
   c.sysV = 12; saveSettings();
 }
 function coachMigrate() {
-  coachMigrate12(); coachMigrate13();
+  coachMigrate12(); coachMigrate13(); planStart1712();
   const c = S.settings.coach; if (c.migr >= 1) return;
   const absWas = S.settings.minSets.abs;
   if (absWas === 9) S.settings.minSets.abs = 6;
@@ -10871,7 +10871,7 @@ function goalsNote() {
 const nrm = t => String(t || '').toLowerCase().replace(/[׳״'"`’]/g, '').replace(/[-–_]/g, ' ').replace(/\s+/g, ' ').trim();
 /* התוכנית מהפרומפט. כל תרגיל: שם, אזור, סטים, שמות חלופיים, ושרירי עזר (חצי סט) */
 const PLAN_1612 = {
-  id: '1612', at: '2026-12-16', end: '2027-01-13',
+  id: '1612', at: '2026-12-17', end: '2027-01-13',
   tpl: {
     A: { name: 'גב+קדמית+בטן', areas: ['back', 'biceps', 'abs'], ex: [
       ['פולי עליון באחיזה רחבה', 'back', 3, [], ['biceps']], ['חתירה בישיבה בכבלים', 'back', 3, [], ['biceps']], ['פול אובר בכבל עליון', 'back', 3, ['פולאובר בכבל עליון', 'פול אובר בכבל'], []],
@@ -10963,6 +10963,11 @@ function planApply(P = PLAN_1612) {
   const sp = st.coach.spin; Object.assign(sp, { base: P.spin.base, start: P.at, step: P.spin.step, every: P.spin.every, cap: P.spin.tw });
   st.fracOn = true; st.planApplied = P.id; void r0;
   saveSettings(); syncTemplates();
+}
+/* 14.3: לבקשתך התוכנית מתחילה ב־17.12, כי ב־16.12 כבר היה אימון. פעם אחת בלבד */
+function planStart1712() {
+  const st = S.settings, G = st.goals; if (!G || G.plan !== '1612' || G.at !== '2026-12-16') return;
+  G.at = '2026-12-17'; const sp = st.coach.spin; if (sp && sp.start === '2026-12-16') sp.start = '2026-12-17'; saveSettings();
 }
 function planUndo() {
   const st = S.settings, b = (st.planHist || []).pop(); if (!b) return false;
