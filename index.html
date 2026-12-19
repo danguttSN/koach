@@ -4698,6 +4698,36 @@ svg .grid line,svg line.grid,svg .ax line{stroke:rgba(255,255,255,.08)!important
 .abc-r:last-child{border-bottom:0}
 .abc-r b{display:block;font-size:15px;font-weight:800}.abc-r small{display:block;font-size:12.5px;color:var(--text-secondary);margin-top:2px}
 .abc-r.rest b{color:var(--text-muted)}
+
+/* 15.3 תבנית ספינינג */
+.spw{display:flex;flex-direction:column;padding:4px 14px}
+.spw-d{border-bottom:1px solid var(--u-line)}.spw-d:last-child{border-bottom:0}
+.spw-d>summary{display:flex;align-items:center;gap:10px;padding:12px 0;list-style:none;cursor:pointer;min-height:48px}
+.spw-d>summary::-webkit-details-marker{display:none}
+.spw-d>summary b{display:block;font-size:15px;font-weight:800}.spw-d>summary small{display:block;font-size:12.5px;color:var(--text-secondary);margin-top:2px}
+.spw-d .gp-d{background:rgba(163,230,53,.14);color:var(--accent-cardio)}
+.spw-d.lt .gp-d{background:var(--u-tile);color:var(--text-secondary)}
+.spw-d[open] .g4-cv{transform:rotate(180deg)}
+.spw-tag{font-size:11.5px;font-weight:900;padding:3px 8px;border-radius:99px;background:var(--u-tile);color:var(--text-secondary)}
+.spw-l{display:flex;flex-direction:column;gap:6px;padding:0 0 8px}
+.spw-r{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--u-tile)}
+.spw-r.sw{box-shadow:inset 3px 0 0 var(--accent-cardio)}
+.spw-r.sq{box-shadow:inset 3px 0 0 var(--accent-strength-bright)}
+.spw-t{min-width:44px;font-size:12.5px;font-weight:800;color:var(--text-secondary)}
+.spw-r b{display:block;font-size:14px;font-weight:800}.spw-r small{display:block;font-size:12px;color:var(--text-secondary)}
+.spw-v{text-align:left;white-space:nowrap}.spw-v b{font-size:14.5px}.spw-v b i{font-style:normal;font-size:11px;color:var(--text-secondary);margin-inline-start:2px}
+.spw-f{margin:0 0 12px;font-size:12.5px;color:var(--text-secondary)}
+
+/* 15.4 ספירה לאחור לפני מעבר */
+.rs-now.soon{background:var(--accent-cardio);box-shadow:none;color:#132004;animation:rsp 1s ease-in-out infinite}
+.rs-now.soon small,.rs-now.soon .rs-left,.rs-now.soon .rs-left span,.rs-now.soon i{color:#132004!important}
+.rs-now.soon b{color:#132004}
+.rs-cd{font-size:56px;font-weight:900;line-height:1;margin:4px 0}
+.rs-nx{padding:8px;border-radius:12px;background:rgba(0,0,0,.1);margin:4px 0 6px}
+.rs-nx>span{display:block;font-size:14px;font-weight:700}
+@keyframes rsp{50%{filter:brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){.rs-now.soon{animation:none}}
+.rs-nx .rs-big b{font-size:30px;white-space:nowrap}.rs-big b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4754,7 +4784,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '15.2';
+const APP_VERSION = '15.4';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -9310,7 +9340,8 @@ function vSettings(sec) {
       ? `<div class="lrow"><span class="tbadge" style="--c:${TPL_COLOR.F}">${TPL_SHORT.F}</span><div class="grow"><div class="t">אימון חופשי</div><div class="sub sm">כל מכשיר, בלי אזורים קבועים ובלי יעדים</div></div></div>`
       : `<a class="lrow" href="#/tpl/${k}"><span class="tbadge" style="--c:${TPL_COLOR[k]}">${esc(TPL_SHORT[k])}</span><div class="grow"><div class="t">${tplL(k)}</div><div class="sub sm">${TEMPLATES[k].map(areaName).join(', ')} · ${tplMachines(k).length} מכשירים${tplHasList(k) ? '' : ', לפי האזורים'}</div><div class="sub sm">${tplDays(k)}</div></div><span class="chev">${svg(I.fwd, 20)}</span></a>`).join('')}</div>
     <a class="btn btn-tinted btn-block" style="margin-top:10px" href="#/tpl/new">${svg(I.plus, 22, 2.6)}תבנית חדשה</a>
-    <p class="sub sm">בכל תבנית קובעים שם, אזורים ומכשירים בסדר שלך. הימים בשבוע נקבעים ב<a href="#/settings/split">שיבוץ שבועי</a>.</p>`;
+    <p class="sub sm">בכל תבנית קובעים שם, אזורים ומכשירים בסדר שלך. הימים בשבוע נקבעים ב<a href="#/settings/split">שיבוץ שבועי</a>.</p>
+    ${S.settings.goals?.spin?.proto ? `<div class="section-title"><span>תבנית הספינינג</span><small>לפי יום בשבוע</small></div>${spinWeekCards(S.settings.goals.spin)}<p class="sub sm">הוואט והסל״ד לכל יום נקבעים בתוכנית שבמסך היעדים.</p>` : ''}`;
   } else if (sec === 'split') {
     const sd = spinDowSet(), nS = DAY_NAMES.filter((_, i) => st.split[String(i)]).length;
     h += `<p class="sub" style="margin:0 4px 14px">לכל יום בוחרים אימון כוח, ומסמנים אם יש ספינינג. ספינינג אפשר לקבוע גם ביום מנוחה.</p>
@@ -9484,7 +9515,7 @@ function tick() {
   const sc = document.getElementById('sessClock'), fc = document.getElementById('fabClock');
   if (sc || fc) { const dy = S.days[today()] || {}; const v = dy.started_at && !dy.finished_at ? fmtClock(Date.now() - Date.parse(dy.started_at)) : ''; if (sc) sc.textContent = v; if (fc) { const rr = S.lwMinRem > 0; fc.textContent = rr ? fmtDur(Math.ceil(S.lwMinRem / 1000)) : v; fc.parentElement && fc.parentElement.classList.toggle('rest', rr); } }
   const rcl = document.getElementById('rideClock'); if (rcl && S.rideRun) rcl.textContent = fmtClock((S.rideRun.end || Date.now()) - S.rideRun.start);
-  const rsg = document.getElementById('rideSeg'); if (rsg && S.rideRun) { const v = rideSegNow(S.rideRun.date), k = (v.match(/עכשיו · ([^<]+)/) || [])[1] || ''; if (rsg.innerHTML !== v) rsg.innerHTML = v; if (rsg.dataset.k && rsg.dataset.k !== k) { try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} const pc = document.querySelector('.rp2'); if (pc) pc.outerHTML = rideProtoCard(S.rideRun.date); } rsg.dataset.k = k; }
+  const rsg = document.getElementById('rideSeg'); if (rsg && S.rideRun) { const v = rideSegNow(S.rideRun.date); if (rsg.innerHTML !== v) rsg.innerHTML = v; rideAlerts(); }
   const tb = $('#tb'), tf = $('#tf');
   if (!S.timer || !S.user) { tb.hidden = true; document.body.classList.remove('has-timer'); return; }
   const rem = Math.max(0, S.timer.end - Date.now()), frac = S.timer.total ? rem / (S.timer.total * 1000) : 0;
@@ -9524,7 +9555,7 @@ function tick() {
 /* ---------- wake lock ---------- */
 let wl = null;
 async function updateWakeLock() {
-  const want = S.user && S.settings.wakeLock && ['workout', 'm', 'pick', 'sets'].includes(S.route.name) && document.visibilityState === 'visible';
+  const want = S.user && S.settings.wakeLock && (['workout', 'm', 'pick', 'sets'].includes(S.route.name) || (S.route.name === 'ride' && S.rideRun && !S.rideRun.end)) && document.visibilityState === 'visible';
   try {
     if (want && !wl && 'wakeLock' in navigator) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
     else if (!want && wl) { await wl.release(); wl = null; }
@@ -10383,7 +10414,7 @@ const A = {
     toast(m.archived ? 'המכשיר הוחזר' : 'המכשיר הועבר לארכיון'); S.edit = null; go('#/machines');
   },
   useHrWatt(el) { const i = $('#rwatt'); if (!i) return; i.value = el.dataset.w; i.dataset.hr = el.dataset.w; updateWattEstimate(); toast('הוואט מסומן כמשוער לפי הדופק', 2600); },
-  rideStart() { S.rideRun = { date: today(), start: Date.now(), end: null }; saveRideRun(); render(); },
+  rideStart() { primeAudio(); S.rideAl = null; S.rideRun = { date: today(), start: Date.now(), end: null }; saveRideRun(); render(); },
   rideStop() { if (!S.rideRun) return; S.rideRun.end = Date.now(); saveRideRun(); render(); toast('הזמן מולא. משלימים את הנתונים ושומרים', 3600); },
   rideCancel() { S.rideRun = null; saveRideRun(); render(); },
   saveRide(el) {
@@ -10741,6 +10772,10 @@ function spinTgtLine(t, r) {
 /* 14.6: הרכיבה מחולקת למקטעים לפי הדקות: חימום, עבודה ושחרור. בזמן הרכיבה רואים מה עושים עכשיו ומה הבא */
 function protoSegs(date) {
   const gs = S.settings.goals?.spin, d = parseYmd(date).getDay(), x = gs && gs.proto && gs.proto[d]; if (!x) return null;
+  return protoSegsX(x, d, gs);
+}
+/* 15.3: מקטעי פרוטוקול לפי יום בשבוע, גם לתצוגה של תוכנית שעוד לא הוחלה */
+function protoSegsX(x, d, gs) {
   if (x.light) { const m = x.min || 15; return { x, segs: [{ n: x.n, min: m, rpm: x.rpm, w: x.w, k: 'sw', note: x.d || '', from: 0, to: m }], tot: m }; }
   const tot = gs.min || 30, wu = gs.warm || 5, cd = gs.cool || 4, lo = parseInt(String(x.w), 10) || 180;
   const easy = { rpm: '80–85', w: `${lo - 35}–${lo - 20}` }, segs = [{ n: 'חימום', min: wu, ...easy, k: 'swu', note: 'מעלים קצב בהדרגה' }];
@@ -10752,11 +10787,34 @@ function protoSegs(date) {
   let a = 0; segs.forEach(z => { z.from = a; a += z.min; z.to = a; });
   return { x, segs, tot: a };
 }
+/* 15.4: התראות ברכיבה. 30 שניות לפני מעבר: צליל קצר ורטט. במעבר: צליל כפול, רטט והבהוב, ומרעננים את פס התוכנית */
+function beepShort(n = 1) {
+  if (!S.settings.sound || !actx) return;
+  try { if (actx.state !== 'running') actx.resume(); } catch (e) {}
+  try { for (let i = 0; i < n; i++) { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 660; o.connect(g); g.connect(actx.destination);
+    const t0 = actx.currentTime + i * 0.28; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16); o.start(t0); o.stop(t0 + 0.18); } } catch (e) {}
+}
+function rideAlerts() {
+  const R = S.rideRun; if (!R || R.end) return;
+  const P = protoSegs(R.date); if (!P) return;
+  const el = (Date.now() - R.start) / 60000, i = P.segs.findIndex(z => el < z.to), left = i < 0 ? 0 : Math.max(0, P.segs[i].to * 60 - Math.floor(el * 60));
+  const A = S.rideAl || (S.rideAl = { i, warned: -1 });
+  const buzz = () => { try { if (navigator.vibrate && !IS_IOS) navigator.vibrate([200, 100, 200]); else haptic(); } catch (e) {} };
+  if (A.i !== i) {
+    if (A.i != null && i !== A.i) { beep(); buzz(); const fl = document.getElementById('flash'); if (fl) { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+      const pc = document.querySelector('.rp2'); if (pc) pc.outerHTML = rideProtoCard(R.date); }
+    A.i = i;
+  }
+  if (i >= 0 && i < P.segs.length - 1 && left <= 30 && left > 25 && A.warned !== i) { A.warned = i; beepShort(1); buzz(); }
+}
 function rideSegNow(date) {
   const P = protoSegs(date), R = S.rideRun; if (!P || !R || R.date !== date || R.end) return '';
   const el = (Date.now() - R.start) / 60000, i = P.segs.findIndex(z => el < z.to), cur = P.segs[i < 0 ? P.segs.length - 1 : i], nx = i >= 0 ? P.segs[i + 1] : null;
   if (i < 0) return `<div class="rs-now done"><b>הרכיבה לפי התוכנית הושלמה</b><small>אפשר לסיים ולשמור</small></div>`;
-  const left = Math.max(0, cur.to * 60 - Math.floor(el * 60));
+  const left = Math.max(0, cur.to * 60 - Math.floor(el * 60)), soon = nx && left <= 30;
+  if (soon) return `<div class="rs-now soon"><small>עוד <b class="ltr num">${left}</b> שניות מתחלפים</small><div class="rs-cd ltr num">${left}</div>
+    <div class="rs-nx"><span>הבא: <b>${esc(nx.n)}</b></span><div class="rs-big"><span><b class="ltr num">${nx.rpm}</b><i>RPM</i></span><span><b class="ltr num">${nx.w}</b><i>W</i></span></div></div>
+    <div class="rs-left"><span>עכשיו: ${esc(cur.n)}, <span class="ltr">${cur.rpm} RPM · ${cur.w}W</span></span></div></div>`;
   return `<div class="rs-now ${cur.k}"><small>עכשיו · ${esc(cur.n)}</small><div class="rs-big"><span><b class="ltr num">${cur.rpm}</b><i>RPM</i></span><span><b class="ltr num">${cur.w}</b><i>W</i></span></div>
     <div class="rs-left"><span>נשארו במקטע <b class="ltr num">${fmtDur(left)}</b></span>${nx ? `<span>הבא: ${esc(nx.n)}, <span class="ltr">${nx.rpm} RPM · ${nx.w}W</span></span>` : ''}</div></div>`;
 }
@@ -11877,11 +11935,22 @@ function vPlanABC() {
     h += `<div class="section-title"><span>${k}: ${esc(t.name)}</span><small>${days} · <span class="num">${n}</span> סטים</small></div><section class="card pl-l">${t.rows.map(r => `<div class="pl-r"><span class="grow"><b>${esc(r.m ? r.m.name : r.n)}</b><small>${areaName(r.ar)}${(r.sec || []).length ? ` · חצי סט ל${r.sec.map(areaName).join(', ')}` : ''}${r.isNew ? ' · מכשיר חדש' : r.rev ? ' · יחזור מהארכיון' : ''}</small></span><b class="num pl-n">${r.sets}</b></div>`).join('')}</section>`;
   });
   h += `<div class="section-title"><span>סטים אפקטיביים בשבוע</span><small>ישיר ועוד חצי סט לשריר עזר</small></div><section class="card pl-eff">${AREAS.filter(a => pv.eff[a.k].d || pv.eff[a.k].f).map(a => { const v = pv.eff[a.k].d + pv.eff[a.k].f, [lo, hi] = rvTgt(a.k); return `<div class="pl-r"><span class="grow"><b>${a.n}</b><small>טווח מומלץ ${lo}–${hi}</small></span><b class="ltr num">${fmtW(v)}</b></div>`; }).join('')}</section>`;
+  h += `<div class="section-title"><span>תבנית הספינינג</span><small>לחיצה על יום פותחת את המקטעים</small></div>${spinWeekCards({ min: P.spin.min, warm: 5, cool: 4, proto: Object.fromEntries(Object.entries(P.spin.proto).filter(([, x]) => x)) }, { closed: true })}`;
   h += `<div class="section-title"><span>ספינינג</span></div><section class="card"><p style="margin:0">רכיבה מלאה של 30 דקות, 85–92 RPM, בראשון, שני, חמישי ושישי. בשלישי ובשבת, אחרי רגליים: רק שחרור קל של 15 דקות ב־110–125W, 88–94 RPM ותחושה 2 לכל היותר, או דילוג. רכיבות קלות לא נספרות בממוצע הוואט ובבדיקת העלייה של היעד.</p></section>`;
   h += `<div class="section-title"><span>המאמן</span></div><section class="card"><p style="margin:0">בהנחיה למאמן מתעדכן המשפט על 5 אימונים בראשון עד חמישי, ונוספים שני כללים: ימי רגליים עם שחרור בלבד ו־RIR 2 ברגליים, והמטרות שלך: חזה, ידיים, גב ומתח. שאר הכללים נשארים כמו שהם.</p></section>`;
   h += done ? `<button class="btn btn-ghost btn-block" data-a="planUndo" style="margin-top:14px">ביטול וחזרה לתוכנית 16.12</button>`
     : `<button class="btn btn-primary btn-block" data-a="planAbc" style="margin-top:14px">${svg(I.check, 20, 2.8)}החלת מבנה ABC</button>`;
   return h + nav('home');
+}
+/* 15.3: תבנית הספינינג לכל יום, כמו תבניות הכוח */
+function spinWeekCards(gs, opts = {}) {
+  if (!gs || !gs.proto) return '';
+  const dn = new Date().getDay(), days = [0, 1, 2, 3, 4, 5, 6].filter(d => gs.proto[d]);
+  if (!days.length) return '';
+  return `<section class="card spw">${days.map(d => { const P = protoSegsX(gs.proto[d], d, gs), x = P.x;
+    return `<details class="spw-d${x.light ? ' lt' : ''}"${!opts.closed && d === dn ? ' open' : ''}><summary><span class="gp-d">${DAY_LETTERS[d]}</span><span class="grow"><b>${esc(x.n)}</b><small>${DAY_NAMES[d]} · <span class="num">${P.tot}</span> דק׳${x.light ? ' · קל, אפשר לדלג' : ` · <span class="ltr">${x.w}W</span>`}</small></span>${x.light ? '<span class="spw-tag">שחרור</span>' : ''}<span class="g4-cv">${svg(I.down, 15, 2.6)}</span></summary>
+      <div class="spw-l">${P.segs.map(z => `<div class="spw-r ${z.k}"><span class="spw-t ltr num">${z.from}–${z.to}</span><span class="grow"><b>${esc(z.n)}</b>${z.note ? `<small>${esc(z.note)}</small>` : ''}</span><span class="spw-v"><b class="ltr num">${z.w}<i>W</i></b><small class="ltr num">${z.rpm} RPM</small></span></div>`).join('')}</div>
+      <p class="spw-f">תחושה ${esc(String(x.feel || '–'))}${x.light ? ' · לא נספר בממוצע הוואט ובבדיקת העלייה' : ''}</p></details>`; }).join('')}</section>`;
 }
 function vCoachGoals() {
   let h = pageHead('היעדים שלי', { back: '#/coach', backLabel: 'המאמן', small: true });
