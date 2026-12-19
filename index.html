@@ -4524,7 +4524,7 @@ body{color:#fff}
 
 /* ===================== 14.8: סיכום אימון, ושפה אחידה לכרטיסים, אריחים וכותרות ===================== */
 :root{--u-card:#141916;--u-tile:#1B211D;--u-line:rgba(255,255,255,.08);--u-r:16px;--u-rt:12px}
-.sm{display:flex;flex-direction:column;gap:14px}
+.card.sm{display:flex;flex-direction:column;gap:14px}
 .sm-top{display:flex;align-items:center;gap:12px}
 .sm-ok{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent-strength);color:#06210f}
 .sm-top b{display:block;font-size:18px;font-weight:900}.sm-top small{display:block;font-size:13.5px;color:var(--text-secondary)}
@@ -4728,6 +4728,23 @@ svg .grid line,svg line.grid,svg .ax line{stroke:rgba(255,255,255,.08)!important
 @keyframes rsp{50%{filter:brightness(1.12)}}
 @media (prefers-reduced-motion:reduce){.rs-now.soon{animation:none}}
 .rs-nx .rs-big b{font-size:30px;white-space:nowrap}.rs-big b{white-space:nowrap}
+
+/* 15.5 ניצחונות בשורה אחת */
+.wn{margin:0 0 12px}
+.wn-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 8px}
+.wn-h b{font-size:17px;font-weight:900}.wn-h small{font-size:13px;color:var(--text-secondary)}
+.wn-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.wn-s::-webkit-scrollbar{display:none}
+.wn-c{flex:0 0 168px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;background:var(--u-card);box-shadow:inset 0 0 0 1px var(--u-line);min-width:0}
+.wn-i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--accent-strength-dim);color:var(--accent-strength-bright);margin-bottom:2px}
+.wn-c.sp .wn-i{background:rgba(163,230,53,.14);color:var(--accent-cardio)}
+.wn-t{font-size:15px;font-weight:900;color:#fff;line-height:1.25}
+.wn-n{font-size:13px;color:var(--text-secondary);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wn-n b{color:#fff}
+.wn-v{display:flex;align-items:baseline;gap:6px;margin-top:auto;padding-top:4px}
+.wn-v b{font-size:18px;font-weight:900;color:#fff}
+.wn-v i{font-style:normal;font-size:12.5px;font-weight:800;color:var(--accent-strength-bright)}
+.lrow .t{font-size:18px!important;font-weight:800;line-height:1.3}.lrow{min-height:72px}.lrow .sub.sm{font-size:14px;margin-top:3px}.lt-v b{color:#fff;font-weight:800}
 </style>
 </head>
 <body>
@@ -4784,7 +4801,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '15.4';
+const APP_VERSION = '15.5';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -7093,7 +7110,8 @@ function homeWins(t, ws) {
   /* 13.8: קצר. שורה אחת לכל סוג ניצחון, עד 3 שורות */
   const by = {}; S.sets.filter(x => x.is_pr && x.workout_date >= from7 && x.set_type !== 'W').forEach(x => { const b = by[x.machine_id]; if (!b || +x.weight > +b.weight || (+x.weight === +b.weight && +x.reps > +b.reps)) by[x.machine_id] = x; });
   const prs = Object.values(by).map(x => { const m = machineById(x.machine_id); if (!m) return null; const prev = Math.max(0, ...S.sets.filter(y => y.machine_id === x.machine_id && y.workout_date < x.workout_date && y.set_type !== 'W').map(y => Number(y.weight) || 0)); return { x, m, g: prev ? (Number(x.weight) || 0) - prev : 0 }; }).filter(Boolean).sort((a, b) => b.g - a.g || +b.x.weight - +a.x.weight);
-  if (prs.length) { const o = prs[0]; W.push({ ic: 'trophy', k: 'pr', t: prs.length === 1 ? 'שיא חדש' : `${prs.length} שיאים חדשים`, s: `${esc(o.m.name)} <span class="ltr num">${fmtW(o.x.weight)} × ${o.x.reps}</span>${o.g > 0 ? ` <b class="ltr num">+${fmtW(o.g)}</b>` : ''}` }); }
+  prs.slice(0, 6).forEach(o => W.push({ ic: 'trophy', k: 'pr', t: 'שיא חדש', s: esc(o.m.name), v: `${fmtW(o.x.weight)} × ${o.x.reps}`, g: o.g > 0 ? `<span dir="ltr">+${fmtW(o.g)}</span> ק״ג` : '' }));
+  if (false && prs.length) { const o = prs[0]; W.push({ ic: 'trophy', k: 'pr', t: prs.length === 1 ? 'שיא חדש' : `${prs.length} שיאים חדשים`, s: `${esc(o.m.name)} <span class="ltr num">${fmtW(o.x.weight)} × ${o.x.reps}</span>${o.g > 0 ? ` <b class="ltr num">+${fmtW(o.g)}</b>` : ''}` }); }
   const sp = spinTarget(t), rw = S.rides.filter(r => r.ride_date >= from7 && r.ride_date <= t && Number(r.avg_watts) >= sp.w);
   if (rw.length) { const top = Math.round(Math.max(...rw.map(r => +r.avg_watts))); W.push({ ic: 'bike', k: 'sp', t: rw.length === 1 ? 'רכיבה מעל היעד' : `${rw.length} רכיבות מעל היעד`, s: `הכי גבוה <b class="ltr num">${top}W</b>, היעד <span class="ltr num">${sp.w}W</span>` }); }
   const bd = (S.body || []).filter(r => r.waist_cm != null).sort((a, b) => a.measured_on < b.measured_on ? -1 : 1);
@@ -7101,8 +7119,9 @@ function homeWins(t, ws) {
   let st = 0; for (let k = 1; k <= 26; k++) { const a = addDays(ws, -7 * k); if (new Set(S.sets.filter(x => x.workout_date >= a && x.workout_date <= addDays(a, 6)).map(x => x.workout_date)).size >= 4) st++; else break; }
   if (st >= 2) W.push({ ic: 'flame', k: 'st', t: `${st} שבועות ברצף`, s: '4 אימונים ומעלה בכל שבוע' });
   if (!W.length) return '';
-  return `<section class="card wins"><div class="hd-ch"><b>ניצחונות השבוע</b><span class="hd-more">7 ימים</span></div>
-    <div class="wl">${W.slice(0, 3).map(w => `<div class="wl-r ${w.k}"><span class="wl-i">${svg(I[w.ic] || I.trophy, 17, 2.4)}</span><span class="wl-b"><b>${w.t}</b><small>${w.s}</small></span></div>`).join('')}</div></section>`;
+  /* 15.5: שורה אחת שנגללת לצדדים. כרטיס פשוט לכל ניצחון: אייקון, כותרת, ערך */
+  return `<section class="wn"><div class="wn-h"><b>ניצחונות השבוע</b><small>${W.length > 2 ? 'גלול לצד' : '7 ימים'}</small></div>
+    <div class="wn-s">${W.map(w => `<div class="wn-c ${w.k}"><span class="wn-i">${svg(I[w.ic] || I.trophy, 16, 2.4)}</span><b class="wn-t">${w.t}</b><span class="wn-n">${w.s}</span>${w.v ? `<span class="wn-v"><b dir="ltr" class="num">${w.v}</b>${w.g ? `<i class="num">${w.g}</i>` : ''}</span>` : ''}</div>`).join('')}</div></section>`;
 }
 function homeVol(t, ws) {
   const md = S.hdVol === 'a' ? 'a' : 't', fmt = v => v >= 1000 ? (v / 1000).toFixed(1) + 't' : String(Math.round(v));
@@ -8706,7 +8725,7 @@ function lastTxt(m) {
   const l = S.sets.filter(x => x.machine_id === m.id); if (!l.length) return 'עוד לא בוצע';
   const d = l.reduce((a, x) => x.workout_date > a ? x.workout_date : a, ''), ds = l.filter(x => x.workout_date === d);
   const b = ds.reduce((a, x) => (x.weight > a.weight || (x.weight === a.weight && x.reps > a.reps) ? x : a), ds[0]);
-  return `בפעם האחרונה ${b.weight ? `<span class="ltr num">${fmtW(b.weight)}</span> ק״ג × ` : 'משקל גוף × '}<span class="num">${b.reps}</span>, ${relDay(d)}`;
+  return `<span class="lt-v">${b.weight ? `<b class="ltr num">${fmtW(b.weight)}</b> ק״ג` : 'משקל גוף'} × <b class="num">${b.reps}</b></span> · ${relDay(d)}`;
 }
 function filterMachines(q) {
   q = (q || '').trim().toLowerCase(); S.msq = q;
