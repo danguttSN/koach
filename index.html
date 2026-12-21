@@ -4745,6 +4745,26 @@ svg .grid line,svg line.grid,svg .ax line{stroke:rgba(255,255,255,.08)!important
 .wn-v b{font-size:18px;font-weight:900;color:#fff}
 .wn-v i{font-style:normal;font-size:12.5px;font-weight:800;color:var(--accent-strength-bright)}
 .lrow .t{font-size:18px!important;font-weight:800;line-height:1.3}.lrow{min-height:72px}.lrow .sub.sm{font-size:14px;margin-top:3px}.lt-v b{color:#fff;font-weight:800}
+
+/* 16.0 דופק לפי סוג */
+.hseg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:2px}
+.hseg::-webkit-scrollbar{display:none}
+.hseg button{flex:0 0 auto;height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--u-tile);color:var(--text-secondary);font:inherit;font-size:15px;font-weight:800}
+.hseg button.on{background:var(--accent-strength);color:#06210f}
+.hcmp{padding:6px 14px 10px}
+.hcmp-h,.hcmp-r{display:grid;grid-template-columns:1fr 58px 58px 58px;align-items:center;gap:6px;text-align:center}
+.hcmp-h{font-size:12px;color:var(--text-secondary);font-weight:700;padding:6px 0}
+.hcmp-r{padding:10px 0;border-top:1px solid var(--u-line)}
+.hcmp-r.dim{opacity:.4}
+.hcmp-k{display:flex;align-items:center;gap:7px;text-align:right;font-weight:800;font-size:15px;flex-wrap:wrap}
+.hcmp-k small{flex-basis:100%;font-size:12px;color:var(--text-secondary);font-weight:600;margin-top:-2px}
+.hcmp-r b{font-size:19px;font-weight:900}
+.hcmp-t{font-size:15px;font-weight:800;color:var(--text-secondary)}
+.hcmp-t.up{color:var(--accent-cardio)}.hcmp-t.dn{color:var(--accent-strength-bright)}
+.hcmp-r .na{color:var(--text-muted)}
+.hcmp-f{margin:8px 0 0;font-size:12px;color:var(--text-secondary)}
+.abc-up{border:1.5px solid rgba(34,197,94,.45)}
+body.ride-ell .field:has(#rwatt),body.ride-ell .field:has(#rrpm),body.ride-ell .field:has(#rrpmx),body.ride-ell #west{display:none!important}
 </style>
 </head>
 <body>
@@ -4801,7 +4821,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '15.5';
+const APP_VERSION = '16.0';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -4993,6 +5013,7 @@ function mergeSettings(d) {
   return { ...DEFAULT_SETTINGS, ...d,
     minSets: { ...DEFAULT_SETTINGS.minSets, ...(d.minSets || {}) },
     split: { ...DEFAULT_SETTINGS.split, ...(d.split || {}) },
+    bikeTypes: [...new Set([...(Array.isArray(d.bikeTypes) && d.bikeTypes.length ? d.bikeTypes : ['ספינינג']), 'אליפטיקל'])],
     restByArea: { ...(d.restByArea || {}) }, machineRest: { ...(d.machineRest || {}) }, machineSetup: { ...(d.machineSetup || {}) }, machineLink: { ...(d.machineLink || {}) }, machineReps: { ...(d.machineReps || {}) }, bikeTypes: Array.isArray(d.bikeTypes) && d.bikeTypes.length ? [...d.bikeTypes] : ['ספינינג'], wtypes: JSON.parse(JSON.stringify(d.wtypes || {})),
     machineKind: { ...(d.machineKind || {}) }, pairs: { ...(d.pairs || {}) }, machineHow: { ...(d.machineHow || {}) }, body: { ...(d.body || {}) }, bodyLog: Array.isArray(d.bodyLog) ? d.bodyLog.map(x => ({ ...x })) : [], coach: { ...COACH_DEF, ...(d.coach || {}), spin: { ...COACH_DEF.spin, ...((d.coach && d.coach.spin) || {}) } } };
 }
@@ -5047,6 +5068,11 @@ const rideOn = date => S.rides.find(r => r.ride_date === date) || null;
 function spinDowSet() { const sd = S.settings.spinDays; if (Array.isArray(sd)) return new Set(sd.map(Number)); const o = new Set(); for (let i = 0; i < 7; i++) if (S.settings.split && S.settings.split[String(i)]) o.add(i); return o; }
 const spinOn = date => { const kp = S.settings.splitKeep; if (kp && kp.date === date) return !!kp.spin; return spinDowSet().has(parseYmd(date).getDay()); };
 /* תחושת מאמץ: מהעמודה בטבלה, ואם אין, מההגדרות */
+/* 16.0: אליפטיקל. נשמר כסוג אופניים, ואם אין עמודת סוג, בהגדרות לפי תאריך. לא נכנס לממוצע הוואט */
+const ELL = 'אליפטיקל';
+const rideType = r => r ? (r.bike_type || (S.settings.rideType || {})[r.ride_date] || null) : null;
+const isEll = r => rideType(r) === ELL;
+const rideKind = r => isEll(r) ? ELL : 'אופניים';
 const feelOf = r => { if (!r) return null; if (r.feel != null) return Number(r.feel); const v = (S.settings.rideFeel || {})[r.ride_date]; return v != null ? Number(v) : null; };
 const firstLog = () => { let f = null; for (const x of S.sets) if (!f || x.workout_date < f) f = x.workout_date; for (const r of S.rides) if (!f || r.ride_date < f) f = r.ride_date; return f; };
 function daysForArea(a) {
@@ -5404,9 +5430,9 @@ function rideHr(r) {
 function hrWindows(from) {
   const out = [];
   for (const d of Object.keys(S.days)) if (d >= from) { const w = strengthWin(d); if (w) out.push({ kind: 'כוח', date: d, w, live: d === today() && !S.days[d].finished_at }); }
-  for (const r of S.rides) if (r.ride_date >= from) { const w = rideWin(r); if (w) out.push({ kind: 'ספינינג', date: r.ride_date, w, r }); }
+  for (const r of S.rides) if (r.ride_date >= from) { const w = rideWin(r); if (w) out.push({ kind: rideKind(r), date: r.ride_date, w, r }); }
   const R = S.rideRun;
-  if (R && R.date >= from) out.push({ kind: 'ספינינג', date: R.date, w: [R.start, R.end || Date.now()], live: !R.end });
+  if (R && R.date >= from) out.push({ kind: 'אופניים', date: R.date, w: [R.start, R.end || Date.now()], live: !R.end });
   return out.sort((a, b) => b.w[0] - a.w[0]);
 }
 /* ממלא דופק ממוצע ומרבי ברכיבות ובאימונים שבהם השדות ריקים, כדי שגם המאמן יראה אותם */
@@ -5910,16 +5936,23 @@ function vHeart() {
   loadHealth();
   const ws = hrWins(addDays(today(), -13));
   if (!ws.length) return h + '<div class="empty">אין אימונים עם זמני התחלה וסיום ב־14 הימים האחרונים.</div>' + nav('data');
-  const rows = ws.map(x => ({ x, st: winStats(x.w), sp: x.kind !== 'כוח' }));
+  const seg = S.hrSeg || 'all', allRows = ws.map(x => ({ x, st: winStats(x.w), sp: x.kind !== 'כוח' })), rows = seg === 'all' ? allRows : allRows.filter(r => r.x.kind === seg);
   const avgOf = sp => { const l = rows.filter(r => r.st && r.sp === sp); return l.length ? Math.round(l.reduce((a, r) => a + r.st.avg, 0) / l.length) : null; };
   const withHr = rows.filter(r => r.st).length, miss = rows.filter(r => !r.st && !r.x.live).length;
   const sv = v => v == null ? '<b class="na">-</b>' : `<b class="num">${v}</b>`;
-  h += `<section class="card hrs" aria-label="סיכום"><div><span class="l">${svg(I.dumbbell, 16, 2.6)}כוח</span>${sv(avgOf(false))}<span class="u">דופק ממוצע</span></div>
-    <div><span class="l sp">${svg(I.bike, 16, 2.4)}ספינינג</span>${sv(avgOf(true))}<span class="u">דופק ממוצע</span></div>
-    <div><span class="l">${hrHeart(14)}עם דופק</span><b class="num ltr">${withHr}/${rows.length}</b><span class="u">אימונים</span></div></section>`;
+  /* 16.0: השוואה בין סוגי האימון. כל סוג לבד, בלי לערבב ממוצעים */
+  const KS = ['כוח', 'אופניים', ELL].filter(k => k !== ELL || allRows.some(r => r.x.kind === ELL));
+  const kStat = k => { const l = allRows.filter(r => r.st && r.x.kind === k); if (!l.length) return null; const av = Math.round(l.reduce((a, r) => a + r.st.avg, 0) / l.length), mx = Math.max(...l.map(r => r.st.max));
+    const cut = addDays(today(), -6), a1 = l.filter(r => r.x.date >= cut), a0 = l.filter(r => r.x.date < cut), m = q => q.length ? q.reduce((a, r) => a + r.st.avg, 0) / q.length : null, tr = m(a1) != null && m(a0) != null ? Math.round(m(a1) - m(a0)) : null;
+    return { av, mx, n: l.length, tr }; };
+  h += `<div class="hseg" role="tablist">${[['all', 'הכול'], ...KS.map(k => [k, k])].map(([k, n]) => `<button type="button" role="tab" class="${seg === k ? 'on' : ''}" aria-selected="${seg === k}" data-a="hrSeg" data-k="${k}">${n}</button>`).join('')}</div>`;
+  h += `<section class="card hcmp" aria-label="השוואה לפי סוג אימון"><div class="hcmp-h"><span></span><span>ממוצע</span><span>הגבוה</span><span>מגמה</span></div>${KS.map(k => { const q = kStat(k);
+    return `<div class="hcmp-r${seg !== 'all' && seg !== k ? ' dim' : ''}"><span class="hcmp-k">${svg(k === 'כוח' ? I.dumbbell : I.bike, 16, 2.4)}${k}<small>${q ? `${q.n} אימונים` : 'אין דופק'}</small></span>${q ? `<b class="num">${q.av}</b><b class="num">${q.mx}</b><span class="hcmp-t ${q.tr == null ? '' : q.tr > 2 ? 'up' : q.tr < -2 ? 'dn' : ''}">${q.tr == null ? '–' : `<span dir="ltr">${q.tr > 0 ? '+' : ''}${q.tr}</span>`}</span>` : '<span class="na">–</span><span class="na">–</span><span class="na">–</span>'}</div>`; }).join('')}
+    <p class="hcmp-f">14 יום. מגמה: השבוע מול השבוע שלפניו, בפעימות. כל סוג נמדד לבד.</p></section>`;
+  h += `<div class="sub sm" style="margin:-4px 6px 10px">עם דופק: <b class="num ltr">${withHr}/${allRows.length}</b> אימונים</div>`;
   if (miss) h += hrMissNote(miss);
   h += syncBtn();
-  h += `<div class="section-title"><span>דופק לאורך זמן</span><small>30 יום אחורה מהיום</small></div>${hrKindCard(false)}${hrKindCard(true)}<div class="section-title"><span>כל האימונים</span><small>14 הימים האחרונים</small></div>`;
+  h += `<div class="section-title"><span>דופק לאורך זמן</span><small>30 יום אחורה מהיום</small></div>${(seg === 'all' ? KS : [seg]).map(k => hrKindCard(k)).join('')}<div class="section-title"><span>כל האימונים</span><small>14 הימים האחרונים</small></div>`;
   h += `<section class="card hrtab" aria-label="דופק לפי אימון"><div class="hx hx-h" aria-hidden="true"><span>יום</span><span></span><span>דקות</span><span>ממוצע</span><span>הגבוה</span><span></span></div>`;
   let prevD = null;
   rows.forEach(({ x, st, sp }) => {
@@ -7022,9 +7055,11 @@ function weekDash(ws, we, pws, cur) {
     <div class="sub sm wdg-n">מול אותם ימים בשבוע שלפני. בדופק אין צבע, כי עלייה או ירידה תלויות במאמץ.</div>`;
 }
 /* דופק: גרף 30 יום והתפלגות לפי אזורי דופק, לכוח ולספינינג בנפרד */
-function hrKindCard(sp) {
-  const t = today(), from = addDays(t, -29), l = hrWins(from).filter(x => (x.kind !== 'כוח') === sp && !x.live).map(x => ({ x, st: winStats(x.w) })).filter(r => r.st).reverse();
-  const hd = `<div class="hk-h${sp ? ' sp' : ''}">${svg(sp ? I.bike : I.dumbbell, 17, 2.4)}<span>${sp ? 'ספינינג' : 'כוח'}</span><small>30 יום אחורה</small></div>`;
+function hrKindCard(kind) {
+  if (kind === true) kind = 'אופניים'; if (kind === false) kind = 'כוח';
+  const sp = kind !== 'כוח', t = today(), from = addDays(t, -29), l = hrWins(from).filter(x => x.kind === kind && !x.live).map(x => ({ x, st: winStats(x.w) })).filter(r => r.st).reverse();
+  const hd = `<div class="hk-h${sp ? ' sp' : ''}">${svg(sp ? I.bike : I.dumbbell, 17, 2.4)}<span>${kind}</span><small>30 יום אחורה</small></div>`;
+  if (!l.length && kind === ELL) return '';
   if (!l.length) return `<section class="card hk">${hd}<div class="sub sm">אין אימונים עם דופק מהשעון ב־30 הימים האחרונים.</div></section>`;
   const age = (S.settings.body || {}).birthYear ? new Date().getFullYear() - Number(S.settings.body.birthYear) : null;
   const allP = l.flatMap(r => r.st.pts), obs = Math.max(...allP.map(p => p.v)), hm = age && age > 10 ? Math.max(220 - age, obs) : obs;
@@ -7032,7 +7067,7 @@ function hrKindCard(sp) {
   const zc = Z.map(([a, b]) => allP.filter(p => p.v >= a * hm && p.v < b * hm).length), tot = allP.length || 1, zp = zc.map(c => Math.round(c / tot * 100));
   const op = [.18, .35, .55, .78, 1], col = sp ? '169,191,175' : '110,143,120';
   const avg = Math.round(l.reduce((a, r) => a + r.st.avg, 0) / l.length), mx = Math.max(...l.map(r => r.st.max));
-  return `<section class="card hk" aria-label="דופק ב${sp ? 'ספינינג' : 'כוח'}, 30 יום">${hd}
+  return `<section class="card hk" aria-label="דופק ב${kind}, 30 יום">${hd}
     <div class="hk-s"><div><small>ממוצע</small><b class="num">${avg}</b></div><div><small>הכי גבוה</small><b class="num">${mx}</b></div><div><small>אימונים</small><b class="num">${l.length}</b></div></div>
     ${tsChart(l.map(r => ({ d: r.x.date, v: r.st.avg, v2: r.st.max })), { from, bars: true, rest: true, c: sp ? 'var(--a-shoulders)' : 'var(--accent)', fmt: v => Math.round(v), floor: 40, minPad: 6, label: 'דופק ממוצע ומרבי בכל אימון' })}
     <div class="hp-leg"><span><i class="ln${sp ? ' sp' : ''}"></i>קו מלא: דופק ממוצע באימון</span><span><i class="dsc${sp ? ' sp' : ''}"></i>קו מקווקו: הדופק הכי גבוה</span></div>
@@ -7202,11 +7237,11 @@ function homeDash() {
   const sBig = live ? `<b class="ltr num" id="elapsed">${fmtClock(Date.now() - Date.parse(dy.started_at))}</b>` : done ? okB : tpl ? `<b>מתוכנן</b>` : `<b>מנוחה</b>`;
   const sSub = live || done ? `${nSets} סטים · ${nM} מכשירים` : tpl ? `${planN} מכשירים · ${planS} סטים` : nxTxt;
   const rBig = runR ? `<b>רוכב עכשיו</b>` : rdT ? okB : spinOn(t) ? `<b>מתוכנן</b>` : `<b>לא היום</b>`;
-  const rSub = !rdT && sp.light && spinOn(t) ? `שחרור קל ${sp.min} דק׳, או דילוג` : rdT ? `${rdT.avg_watts ? `<span class="ltr num">${Math.round(rdT.avg_watts)}W</span> · ` : ''}${rdT.duration_sec ? `<span class="ltr num">${fmtDur(rdT.duration_sec)}</span>` : ''}` : spinOn(t) ? `${sp.min} דק׳ ב־${sp.w}W` : '';
+  const rSub = rdT && isEll(rdT) ? `אליפטיקל · <span class="num">${Math.round((rdT.duration_sec || 0) / 60)}</span> דק׳` : !rdT && sp.light && spinOn(t) ? `שחרור קל ${sp.min} דק׳, או דילוג` : rdT ? `${rdT.avg_watts ? `<span class="ltr num">${Math.round(rdT.avg_watts)}W</span> · ` : ''}${rdT.duration_sec ? `<span class="ltr num">${fmtDur(rdT.duration_sec)}</span>` : ''}` : spinOn(t) ? `${sp.min} דק׳ ב־${sp.w}W` : '';
   const wNow0 = weightOn(t), wPrev0 = weightOnRaw(addDays(t, -7)), wch0 = wNow0 && wPrev0 && wPrev0 !== wNow0 ? Math.round((wNow0 - wPrev0) / wPrev0 * 1000) / 10 : null;
   let h = `<section class="card th"><div class="th-h"><b>${todayLbl()}</b><small>${tpl ? tplL(tpl) : 'יום מנוחה'}</small></div>
     <div class="th-g"><a class="th-p ${sSt}" href="#/workout"><span class="th-l"><span class="th-i">${svg(I.dumbbell, 17, 2.4)}</span>כוח</span>${sBig}<small>${sSub}</small></a>
-      <a class="th-p sp ${rSt}" href="#/ride/${t}"><span class="th-l"><span class="th-i">${svg(I.bike, 17, 2.4)}</span>ספינינג</span>${rBig}<small>${rSub}</small></a></div>
+      <a class="th-p sp ${rSt}" href="#/ride/${t}"><span class="th-l"><span class="th-i">${svg(I.bike, 17, 2.4)}</span>אירובי</span>${rBig}<small>${rSub}</small></a></div>
     <div class="th-f">${nxTxt && (done || !tpl) ? `<span>${esc(nxTxt)}</span>` : '<span></span>'}${wNow0 ? `<a href="#/body">משקל <b class="ltr num">${fmtW(Math.round(wNow0 * 10) / 10)}</b>${wch0 != null ? ` <span class="ltr num ${wch0 < 0 ? 'g' : ''}">${wch0 > 0 ? '+' : ''}${wch0}%</span>` : ''}</a>` : ''}</div></section>`;
   void pe; void go; void sub; void pws; void pspan;
   /* נפח כוח שבועי, 8 שבועות */
@@ -7811,7 +7846,7 @@ function areaBlock(a, t, met, free) {
 }
 function wTabs(on) {
   const t = today(), dy = S.days[t] || {}, sOk = !!dy.finished_at && setsOn(t).length, rOk = !!rideOn(t), live = dy.started_at && !dy.finished_at;
-  return `<div class="wt2 wt-${on}" role="tablist" aria-label="אימון היום"><a role="tab" href="#/workout" class="${on === 'str' ? 'on' : ''}" aria-selected="${on === 'str'}">${svg(I.dumbbell, 18, 2.4)}כוח${sOk ? svg(I.check, 13, 3.2) : live ? '<i class="wt-live"></i>' : ''}</a><a role="tab" href="#/ride/${t}" class="sp${on === 'spin' ? ' on' : ''}" aria-selected="${on === 'spin'}">${svg(I.bike, 18, 2.4)}ספינינג${rOk ? svg(I.check, 13, 3.2) : ''}</a></div>`;
+  return `<div class="wt2 wt-${on}" role="tablist" aria-label="אימון היום"><a role="tab" href="#/workout" class="${on === 'str' ? 'on' : ''}" aria-selected="${on === 'str'}">${svg(I.dumbbell, 18, 2.4)}כוח${sOk ? svg(I.check, 13, 3.2) : live ? '<i class="wt-live"></i>' : ''}</a><a role="tab" href="#/ride/${t}" class="sp${on === 'spin' ? ' on' : ''}" aria-selected="${on === 'spin'}">${svg(I.bike, 18, 2.4)}אירובי${rOk ? svg(I.check, 13, 3.2) : ''}</a></div>`;
 }
 function vWorkout(arg) {
   const t = today(), tpl = templateFor(t);
@@ -8428,6 +8463,13 @@ function smStats(rows) {
 /* 15.1: סיכום רכיבה, בלי שדות עריכה */
 function rideSummary(t, rd) {
   const sp = spinTarget(t), kR = kcalOf('ride', t, rd);
+  if (isEll(rd)) {
+    const mins = Math.round((Number(rd.duration_sec) || 0) / 60), tgt = sp.light ? 15 : 30, fl = feelOf(rd), fn = fl != null ? (FEEL.find(f => f[0] === fl) || [])[1] : null, hr = hrOfRide(rd);
+    const st = smStats([{ i: I.timer, l: 'זמן', v: fmtDur(rd.duration_sec || 0) }, rd.bike_no ? { i: I.target, l: 'רמת קושי', v: rd.bike_no } : null,
+      fn ? { i: I.flame || I.timer, l: 'תחושה', v: fn } : null, hr ? { i: I.heart || I.timer, l: 'דופק ממוצע', v: Math.round(hr) } : null, kR ? { i: I.flame || I.timer, l: 'קלוריות', v: `${kR.est ? '≈' : ''}${kR.v}` } : null]);
+    const ok = mins >= (sp.light ? 10 : 20);
+    return `<div class="smh">${smRing(mins / tgt, mins, 'דקות', 'אליפטיקל', 'sp')}${st}</div><div class="smv ${ok ? 'ok' : 'miss'}">${ok ? `${svg(I.check, 14, 3.2)}נספר ביעד האירובי לפי משך` : `עוד <span class="ltr num">${(sp.light ? 10 : 20) - mins}</span> דקות כדי להיספר ביעד`}<span class="smv-s">· לא נכנס לממוצע הוואט של האופניים</span></div>`;
+  }
   const hist = S.rides.filter(r => r.ride_date < t && r.avg_watts).sort((a, b) => a.ride_date < b.ride_date ? -1 : 1).slice(-7);
   const wNow = rd.avg_watts ? Math.round(rd.avg_watts) : null, wAvg = hist.length ? hist.reduce((a, r) => a + Number(r.avg_watts), 0) / hist.length : null, dW = wNow != null && wAvg != null ? Math.round(wNow - wAvg) : null;
   const lt = rideLight(rd) || sp.light, met = lt ? (feelOf(rd) == null || feelOf(rd) <= 2) : wNow != null && wNow >= sp.w;
@@ -9198,9 +9240,9 @@ function vRide(date) {
   const ph = (v, d) => esc(v != null && v !== '' ? v : d);
   const val = v => (v == null ? '' : esc(v));
   const pm = p ? Math.floor(p.duration_sec / 60) : 30, ps = p ? p.duration_sec % 60 : 0;
-  let h = date === today() ? pageHead('ספינינג', { pre: wTabs('spin'), sub: fmtDate(date) }) : pageHead('ספינינג', { back: '#/history/' + date, backLabel: shortDate(date), sub: fmtDate(date) });
+  let h = date === today() ? pageHead('אירובי', { pre: wTabs('spin'), sub: `${fmtDate(date)} · אופניים או אליפטיקל` }) : pageHead('ספינינג', { back: '#/history/' + date, backLabel: shortDate(date), sub: fmtDate(date) });
   if (r && !(S.rideRun && S.rideRun.date === date && !S.rideRun.end) && S.rideEdit !== date) {
-    return h + `<section class="card sm rds"><div class="sm-top"><span class="sm-ok sp">${svg(I.check, 18, 3.2)}</span><div class="grow"><b>הרכיבה של היום נרשמה</b><small>${esc(r.ride_type || 'ספינינג')}${r.feel ? ` · תחושה ${esc(r.feel)}` : ''}</small></div></div>${rideSummary(date, r)}
+    return h + `<section class="card sm rds"><div class="sm-top"><span class="sm-ok sp">${svg(I.check, 18, 3.2)}</span><div class="grow"><b>${isEll(r) ? 'האליפטיקל של היום נרשם' : 'הרכיבה של היום נרשמה'}</b><small>${esc(rideType(r) || 'ספינינג')}${feelOf(r) != null ? ` · ${(FEEL.find(f => f[0] === feelOf(r)) || [, ''])[1]}` : ''}</small></div></div>${rideSummary(date, r)}
       <div class="sm-act"><button type="button" class="btn btn-ghost" data-a="rideEdit" data-date="${date}">${svg(I.pen, 16, 2.4)}עריכת הנתונים</button></div></section>` + rideProtoCard(date) + nav('workout');
   }
   h += S.rideEdit === date && r ? `<div class="rd-ed">${svg(I.pen, 15, 2.4)}<span class="grow">מצב עריכה של רכיבה שכבר נשמרה</span><button type="button" class="btn btn-ghost btn-sm" data-a="rideEdit" data-date="">ביטול</button></div>` : '';
@@ -9237,10 +9279,10 @@ function vRide(date) {
   return h + nav('workout');
 }
 function rideTypeField(r, p) {
-  const types = S.settings.bikeTypes || ['ספינינג'];
-  if (S.btCol === false) return `<div class="field"><span class="flabel">סוג אופניים</span><div class="sub sm">כדי לבחור סוג אופניים, צריך להריץ פעם אחת את פקודת SQL של גרסה 3.0.</div></div>`;
-  const cur = r?.bike_type || p?.bike_type || types[0];
-  return `<div class="field"><span class="flabel">סוג אופניים</span><input type="hidden" id="rtype" value="${esc(cur)}"><div class="rtypes" id="rtypes">${rtypeChips(types, cur)}</div></div>`;
+  const types = [...new Set([...(S.settings.bikeTypes || ['ספינינג']), ELL])];
+  const cur = rideType(r) || (p && !isEll(p) ? rideType(p) : null) || types[0];
+  setTimeout(() => document.body.classList.toggle('ride-ell', cur === ELL), 0);
+  return `<div class="field"><span class="flabel">סוג מכשיר</span><small class="sub sm" style="display:block;margin:-2px 0 6px">באליפטיקל ממלאים זמן, רמת קושי ותחושה. וואט לא נדרש ולא נספר בממוצע.</small><input type="hidden" id="rtype" value="${esc(cur)}"><div class="rtypes" id="rtypes">${rtypeChips(types, cur)}</div></div>`;
 }
 function wtAreaChips() {
   const E = S.wtEdit || { areas: [] };
@@ -9792,7 +9834,7 @@ const A = {
     if (f && st) f.textContent = fmtClock((S.finEnd === 'last' && la ? la : Date.now()) - Date.parse(st));
   },
   rtype(el) {
-    const v = el.dataset.v, i = $('#rtype'); if (i) i.value = v;
+    const v = el.dataset.v, i = $('#rtype'); if (i) i.value = v; document.body.classList.toggle('ride-ell', v === ELL);
     document.querySelectorAll('#rtypes [data-a="rtype"]').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   },
   rtypeAdd() {
@@ -10137,6 +10179,7 @@ const A = {
   fatDismiss(el) { S.settings.fatDismiss = { sig: el.dataset.sig, until: addDays(today(), 6) }; saveSettings(); render(); toast('ההודעה הוסתרה. היא תחזור אם יופיעו סימנים חדשים', 3500); },
   planApply() { openModal(`<h2>להחיל את תוכנית 16.12?</h2><p class="sub" style="margin:-6px 0 14px">התבניות, הסטים, היעדים ויעד הספינינג יתעדכנו. שום נתון לא נמחק, וגיבוי של ההגדרות הקודמות נשמר.</p><button class="btn btn-primary btn-block" data-a="planApplyGo">${svg(I.check, 20, 2.8)}כן, להחיל</button><button class="btn btn-ghost btn-block" data-a="closeModal">ביטול</button>`); },
   planAbc() { openModal(`<h2>להחיל את מבנה ABC הכפול?</h2><p class="sub" style="margin:-6px 0 14px">הלוח השבועי, התבניות, ימי הספינינג וההנחיה למאמן יתעדכנו. יעדי המשקל נשארים כמו שהם. שום נתון לא נמחק, וגיבוי מלא נשמר.</p><button class="btn btn-primary btn-block" data-a="planAbcGo">${svg(I.check, 20, 2.8)}כן, להחיל</button><button class="btn btn-ghost btn-block" data-a="closeModal" style="margin-top:8px">עוד לא</button>`); },
+  planAbcUpd() { planAbcUpdate(); toast('העדכון הוחל. גיבוי נשמר', 4000); render(); },
   planAbcGo() { closeModal(); planApplyABC(); toast('מבנה ABC הוחל. גיבוי של ההגדרות הקודמות נשמר', 4500); go('#/goals/abc'); },
   planApplyGo() { closeModal(); planApply(); toast('התוכנית הוחלה. גיבוי של ההגדרות הקודמות נשמר', 4500); go('#/goals'); },
   gFilt(el) { S.gFilt = el.dataset.k; render(); },
@@ -10188,6 +10231,7 @@ const A = {
   demoZoom(el) { const m = machineById(el.dataset.id); closeModal(); if (m) lbxOpen(m); },
   edCueSide(el) { if (!S.edit) return; S.edit.cueFlip = el.dataset.v === '1'; el.parentElement.querySelectorAll('button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); },
   lbxClose() { lbxClose(); },
+  hrSeg(el) { S.hrSeg = el.dataset.k; render(); },
   hrRow(el) { S.hrOpen = S.hrOpen === el.dataset.k ? null : el.dataset.k; render(); },
   swDel(el) {
     if (!el.classList.contains('cf')) { el.classList.add('cf'); const sp = el.querySelector('span'); if (sp) sp.textContent = 'בטוח?'; return; }
@@ -10441,11 +10485,12 @@ const A = {
     const sec = rideDuration(date);
     if (!sec) { toast('הזן את זמן הרכיבה'); $('#rmin').focus(); return; }
     const cal = rideFieldVal('rcal', p?.calories);
-    let watts = num($('#rwatt').value), est = false;
+    const ell = ($('#rtype')?.value || '') === ELL;
+    let watts = ell ? null : num($('#rwatt').value), est = false;
     let src = null;
     if ($('#rwatt').dataset.hr && watts != null && Number($('#rwatt').dataset.hr) === Math.round(watts)) { est = true; src = 'hr'; }
-    if (watts == null && cal && sec) { watts = Math.round(cal * 1000 / sec); est = true; }
-    if (watts == null) { const e = hrWattFor(date); if (e.w) { watts = e.w; est = true; src = 'hr'; } }
+    if (!ell && watts == null && cal && sec) { watts = Math.round(cal * 1000 / sec); est = true; }
+    if (!ell && watts == null) { const e = hrWattFor(date); if (e.w) { watts = e.w; est = true; src = 'hr'; } }
     { const sm = S.settings.rideEstSrc = S.settings.rideEstSrc || {}; if (src) sm[date] = src; else delete sm[date]; saveSettings(); S._hwm = null; }
     const iv = id => { const v = num($('#' + id).value); return v == null ? null : Math.round(v); };
     const bike = $('#rbike').value.trim() || p?.bike_no || null;
@@ -10453,10 +10498,11 @@ const A = {
     if (fv !== undefined) { const fm = S.settings.rideFeel = S.settings.rideFeel || {}; if (fv == null) delete fm[date]; else fm[date] = fv; saveSettings(); }
     enqueue({ table: 'rides', op: 'upsert', row: { id: r?.id || uuid(), user_id: S.user.id, ride_date: date, duration_sec: sec,
       distance_km: rideFieldVal('rdist', p?.distance_km), calories: cal == null ? null : Math.round(cal), avg_watts: watts == null ? null : Math.round(watts),
-      watts_estimated: est, bike_no: bike, avg_hr: iv('rhr'), max_hr: iv('rhrm'), watch_kcal: iv('rwk'), ...(S.btCol === true && $('#rtype') ? { bike_type: $('#rtype').value || null } : {}),
+      watts_estimated: est, bike_no: ell ? ($('#rbike').value.trim() || null) : bike, avg_hr: iv('rhr'), max_hr: iv('rhrm'), watch_kcal: iv('rwk'), ...(S.btCol === true && $('#rtype') ? { bike_type: $('#rtype').value || null } : {}),
       ...(S.feelCol === true && fv !== undefined ? { feel: fv } : {}),
       ...(S.rpmCol === true && $('#rrpm') ? { avg_rpm: iv('rrpm'), max_rpm: iv('rrpmx') } : {}),
       ...(S.rtCol === true ? rideTimes(date, r, sec) : {}) } });
+    { const tv = $('#rtype')?.value || null, tm = S.settings.rideType = S.settings.rideType || {}; if (S.btCol !== true && tv) { tm[date] = tv; saveSettings(); } else if (tm[date]) { delete tm[date]; saveSettings(); } }
     if (S.rideRun && S.rideRun.date === date && S.rideRun.end && S.rtCol === true) { S.rideRun = null; saveRideRun(); }
     S.rideEdit = null; toast('הרכיבה נשמרה'); go(date === today() ? '#/ride/' + date : '#/history/' + date);
   },
@@ -10852,7 +10898,7 @@ function rideProtoCardOld(date) {
 function spinTgtCard(date) {
   if (!coachOn() || date !== today()) return '';
   const sp = spinTarget(date);
-  if (sp.light) return `<div class="st-tgt ctgt" style="margin:0 0 14px">${svg(I.target, 22, 2.3)}<span class="grow"><b>יום רגליים: שחרור קל בלבד</b><small class="sub sm" style="display:block">${sp.min} דקות ב־${ltr(sp.lw)} וואט, 88–94 RPM, תחושה 2 לכל היותר. אפשר גם לדלג לפי רעננות</small></span></div>`;
+  if (sp.light) return `<div class="st-tgt ctgt" style="margin:0 0 14px">${svg(I.target, 22, 2.3)}<span class="grow"><b>יום רגליים: שחרור קל בלבד</b><small class="sub sm" style="display:block">${sp.min} דקות אופניים ב־${ltr(sp.lw)} וואט, 88–94 RPM, או אליפטיקל קל 10–15 דקות. תחושה קלה. אפשר גם לדלג לפי רעננות</small></span></div>`;
   return `<div class="st-tgt ctgt" style="margin:0 0 14px">${svg(I.target, 22, 2.3)}<span class="grow"><b>יעד היום: ${sp.min} דקות ב־${ltr(sp.w)} וואט ממוצע</b><small>${esc(spinWhy(sp))}</small></span></div>`;
 }
 function rideFeelField(r) {
@@ -11572,13 +11618,13 @@ const PLAN_1612 = {
    המפתחות A עד E נשמרים, כך שהמבנה של settings, wtypes ו־split לא משתנה. התרגילים והשמות החלופיים לקוחים מתוכנית 16.12 */
 const PLAN_ABC = (() => {
   const all = Object.values(PLAN_1612.tpl).flatMap(t => t.ex), row = (n, sets) => { const e = all.find(x => x[0] === n); return [e[0], e[1], sets, e[3], e[4], e[5]]; };
-  const light = { n: 'שחרור קל אחרי רגליים', rpm: '88–94', w: '110–125', feel: '≤2', d: '15 דקות קלות, או דילוג לפי רעננות', light: true, opt: true, min: 15, wLo: 110, wHi: 125 };
+  const light = { n: 'שחרור קל אחרי רגליים', rpm: '88–94', w: '110–125', feel: '≤2', d: '15 דקות אופניים קלים, או אליפטיקל קל 10–15 דקות (20–30 דקות כתחליף אירובי), או דילוג לפי רעננות', light: true, opt: true, min: 15, wLo: 110, wHi: 125 };
   return {
-    id: 'abc', at: '2026-12-20',
+    id: 'abc', at: '2026-12-20', rev: 2,
     split: { '0': 'A', '1': 'B', '2': 'C', '3': null, '4': 'D', '5': 'E', '6': 'C' },
     spinDays: [0, 1, 2, 4, 5, 6], fullDays: [0, 1, 4, 5], legDays: [2, 6],
     tpl: {
-      A: { name: 'משיכה 1: גב+קדמית', areas: ['back', 'biceps', 'shoulders'], ex: [row('פולי עליון באחיזה רחבה', 3), row('חתירה בישיבה בכבלים', 3), row('פול אובר בכבל עליון', 3), row('כפיפת מרפקים בפריצ׳ר', 3), row('כפיפת מרפקים בשיפוע חיובי', 3), row('פרפר הפוך במכונה', 2)] },
+      A: { name: 'משיכה 1: גב+קדמית', areas: ['back', 'biceps', 'shoulders'], ex: [['מתח באחיזה מקבילה', 'back', 3, ['מתח אחיזה מקבילה', 'מתח באחיזה ניטרלית', 'מתח ניטרלי', 'מתח מקביל'], ['biceps'], null], row('פולי עליון באחיזה רחבה', 3), row('חתירה בישיבה בכבלים', 3), row('כפיפת מרפקים בפריצ׳ר', 3), row('כפיפת מרפקים בשיפוע חיובי', 3), row('פרפר הפוך במכונה', 2)] },
       B: { name: 'דחיפה 1: חזה+כתפיים+אחורית', areas: ['chest', 'shoulders', 'triceps'], ex: [row('לחיצת חזה עם מוט בשכיבה', 3), row('לחיצת חזה בישיבה במכונה', 3), row('פרפר כבלים בגובה החזה', 3), row('הרחקה לצדדים', 3), row('פשיטת מרפקים בכבל עליון עם חבל', 3)] },
       C: { name: 'רגליים+בטן', areas: ['legs', 'abs'], ex: [row('לחיצת רגליים', 3), row('דדליפט רומני על רגל אחת', 3), row('כפיפת ברכיים בישיבה', 2), row('פשיטת ברכיים במכשיר', 2), row('תאומים על מדרגה', 2), row('כפיפות בטן בישיבה במכונה', 3), row('אולר לבטן', 3)] },
       D: { name: 'משיכה 2: גב+קדמית', areas: ['back', 'biceps', 'shoulders'], ex: [row('חתירה במכונה', 3), row('פולי עליון באחיזה צרה', 3), row('פול אובר בכבל עליון', 2), row('כפיפת מרפקים בכבל תחתון', 3), row('כפיפת מרפקים בפריצ׳ר', 2), row('משיכת כבלים לפנים', 2)] },
@@ -11591,16 +11637,17 @@ const PLAN_ABC = (() => {
 /* 15.2: הנחיית המאמן למבנה ABC. מחליפים רק את המשפטים הישנים, ושאר ההנחיה נשארת כמו שהיא */
 const ABC_RULES = `9. ימי רגליים (שלישי ושבת): רכיבה קלה או שחרור בלבד, כ־15 דקות ב־110 עד 125 וואט, 88 עד 94 RPM ותחושה 2 לכל היותר, או דילוג לפי רעננות. לא ספינינג עצים בימים האלה. ברגליים משאירים RIR 2, בלי הגעה לכשל. אימון רגליים ממוקד ומאוזן: 4 עד 6 תרגילים, 10 עד 12 סטים אפקטיביים.
 10. מטרות אישיות: הגדלת החזה והידיים וחיזוק הגב, כולל שיפור במתח. בהמלצות על נפח, תרגילים וסדר, לתת להם עדיפות.`;
+const ABC_RULES2 = `11. אליפטיקל קל הוא תחליף תקין לספינינג, במיוחד בימי רגליים והתאוששות. נמדד לפי משך, דופק, רמת הקושי במכשיר ותחושה (קל, בינוני, קשה). לא לפרש אותו כדילוג או כירידה ביעילות האופניים, והוא לא נכנס לממוצע הוואט.
+12. לנתח דופק ויעילות בנפרד לכל סוג אימון: כוח, אופניים ואליפטיקל, בלי לערבב ממוצעים. משך כולל עד כ־90 דקות לאימון, כוח ואירובי יחד. בלי סופר־סטים ובלי דרופ־סטים אוטומטיים. תרגילי עוגן קבועים, תרגילי גיוון מתחלפים. במתח, אחיזה מקבילה היא מדד ההתקדמות, בימי המשיכה בלבד ולא כעומס כבד בכל יום.`;
 function promptABC(txt) {
   let p = String(txt || '');
   const full = '6 אימוני כוח בשבוע במבנה ABC כפול (ראשון עד שלישי, חופשי ברביעי, חמישי עד שבת) ועוד כ־30 דקות ספינינג בסוף אימוני פלג הגוף העליון (ראשון, שני, חמישי ושישי)';
   p = p.replace('5 אימוני כוח בראשון עד חמישי (תבניות A עד E) ועוד כ־30 דקות ספינינג בסוף כל אימון', full)
        .replace('5 אימוני כוח (תבניות A עד E) ועוד כ־30 דקות ספינינג בסוף כל אימון', full)
        .replace('אימון: תבניות A עד E,', 'אימון: מבנה ABC כפול עם תבניות A עד E (A ו־D משיכה, B ו־E דחיפה, C רגליים ובטן בשלישי ובשבת),');
-  if (!p.includes('9. ימי רגליים')) {
-    const mk = '\n\nהעקרונות האישיים שלי:', i = p.indexOf(mk);
-    p = i >= 0 ? p.slice(0, i) + '\n' + ABC_RULES + p.slice(i) : (p.trim() ? p.replace(/\s+$/, '') + '\n' : COACH_SYS_13 + '\n') + ABC_RULES;
-  }
+  const ins = add => { const mk = '\n\nהעקרונות האישיים שלי:', i = p.indexOf(mk); p = i >= 0 ? p.slice(0, i) + '\n' + add + p.slice(i) : (p.trim() ? p.replace(/\s+$/, '') + '\n' : COACH_SYS_13 + '\n') + add; };
+  if (!p.includes('9. ימי רגליים')) ins(ABC_RULES);
+  if (!p.includes('11. אליפטיקל')) ins(ABC_RULES2);
   return p;
 }
 const planDone = id => { const a = S.settings.planApplied; return a === id || (id === '1612' && a === 'abc'); };
@@ -11626,7 +11673,16 @@ function planApplyABC() {
     G.plan = 'abc';
   }
   st.coach.prompt = promptABC(st.coach.prompt);
-  st.planApplied = P.id; saveSettings(); syncTemplates();
+  st.planApplied = P.id; st.planAbcRev = P.rev; saveSettings(); syncTemplates();
+}
+/* 16.0: עדכון למבנה שכבר הוחל: מתח באחיזה מקבילה, אליפטיקל בימי רגליים וכללים חדשים למאמן. יעדי המשקל לא משתנים */
+function planAbcUpdate() {
+  const P = PLAN_ABC, st = S.settings, pv = planPreview(P), now = new Date().toISOString();
+  st.planHist = [...(st.planHist || []).slice(-4), { at: now, plan: 'abc-rev' + P.rev, upd: true, wtypes: JSON.parse(JSON.stringify(st.wtypes || {})), goals: st.goals ? JSON.parse(JSON.stringify(st.goals)) : null,
+    secArea: { ...(st.secArea || {}) }, sets: Object.fromEntries(S.machines.map(m => [m.id, m.default_sets])), archived: S.machines.filter(m => m.archived).map(m => m.id), prompt: st.coach.prompt ?? '', sysV: st.coach.sysV, prevApplied: 'abc', prevRev: st.planAbcRev || 1 }];
+  planTplApply(pv);
+  const G = st.goals; if (G && G.spin && G.spin.proto) [2, 6].forEach(d => { if (G.spin.proto[d] && G.spin.proto[d].light) G.spin.proto[d] = { ...G.spin.proto[d], d: P.spin.proto[d].d }; });
+  st.coach.prompt = promptABC(st.coach.prompt); st.planAbcRev = P.rev; saveSettings(); syncTemplates();
 }
 /* מכשיר לפי שם או שמות חלופיים. קודם פעיל, אחר כך בארכיון */
 function planFind(name, al) {
@@ -11703,6 +11759,7 @@ function planUndo() {
   if ('hadSpinDays' in b) { if (b.hadSpinDays) st.spinDays = b.spinDays; else delete st.spinDays; }
   if ('prompt' in b) { st.coach.prompt = b.prompt; if (b.sysV != null) st.coach.sysV = b.sysV; }
   if ('prevApplied' in b && b.prevApplied) st.planApplied = b.prevApplied; else delete st.planApplied;
+  if (b.upd) st.planAbcRev = b.prevRev || 1; else if (st.planApplied !== 'abc') delete st.planAbcRev;
   saveSettings(); syncTemplates(); return true;
 }
 /* ---------- יעדים: חישובי התקדמות ---------- */
@@ -11723,15 +11780,38 @@ function spinWeek(t = today()) {
 function spinGoalNote() {
   const G = S.settings.goals, gs = G && G.spin; if (!gs) return '';
   const wk = spinWeek(), s = (G.items || []).find(g => g.t === 's'), pr = gs.proto && gs.proto[new Date().getDay()];
-  const rr = S.rides.filter(r => r.ride_date >= addDays(today(), -27)).map(r => `${shortDate(r.ride_date)} ${r.avg_watts ? Math.round(r.avg_watts) + 'W' : '-'} ${r.avg_rpm ? r.avg_rpm + 'rpm' : 'rpm לא נרשם'}`).join('; ');
+  const rr = S.rides.filter(r => r.ride_date >= addDays(today(), -27)).map(r => `${shortDate(r.ride_date)} ${isEll(r) ? `אליפטיקל ${Math.round((r.duration_sec || 0) / 60)} דק${r.bike_no ? ` רמה ${r.bike_no}` : ''} ` : ''}${r.avg_watts ? Math.round(r.avg_watts) + 'W' : '-'} ${r.avg_rpm ? r.avg_rpm + 'rpm' : 'rpm לא נרשם'}`).join('; ');
   return `יעדי ספינינג עד ${shortDate(G.end)}: ${gs.rides} רכיבות מלאות בשבוע, ${gs.min} דקות כל אחת${gs.light ? `, ובימי רגליים (${gs.light.days.map(d => DAY_NAMES[d]).join(' ו')}) רק שחרור קל של ${gs.light.min} דקות ב־${gs.light.wLo}–${gs.light.wHi}W או דילוג, לא נספר בממוצע` : ''}, וואט ממוצע ${s ? s.tv : '-'} (מוצא ${s ? s.sv : '-'}), סל״ד ממוצע ${gs.rpmLo} עד ${gs.rpmHi}. השבוע: ${wk.n} רכיבות, ${wk.min} דקות, וואט ${wk.w ?? '-'}, avg_rpm ${wk.rpm ?? 'לא נרשם'}${wk.ef ? `, efficiency_factor ${wk.ef.toFixed(2)}` : ''}.${pr ? ` היום לפי הפרוטוקול: ${pr.n}, ${pr.rpm} RPM, ${pr.w}W, תחושה ${pr.feel}.` : ''} רכיבות 4 שבועות: ${rr || 'אין'}. RPM שלא נרשם הוא null, לא להמציא.`;
 }
 /* ---------- עדכונים: הודעות שחשוב להכיר. רק בתוך האפליקציה ---------- */
-const WHATS_NEW = { '15.2': 'מבנה ABC כפול מוכן להחלה במסך היעדים: 6 ימי כוח, חופשי ברביעי, ורכיבה קלה בלבד בימי רגליים.', '14.1': 'מסך יעדים חדש למעלה, תוכנית 16.12 מוכנה להחלה, סל״ד ברכיבות, ומרכז עדכונים. ההגדרות עברו לתפריט.' };
+const WHATS_NEW = { '16.0': 'אליפטיקל כסוג אירובי, דופק נפרד לכוח, אופניים ואליפטיקל, וסימון ערכים חשודים לבדיקה. עדכון למבנה ABC מחכה במסך היעדים.', '15.2': 'מבנה ABC כפול מוכן להחלה במסך היעדים: 6 ימי כוח, חופשי ברביעי, ורכיבה קלה בלבד בימי רגליים.', '14.1': 'מסך יעדים חדש למעלה, תוכנית 16.12 מוכנה להחלה, סל״ד ברכיבות, ומרכז עדכונים. ההגדרות עברו לתפריט.' };
+/* 16.0: ערכים שנראים כמו טעות הקלדה. רק מסמנים לבדיקה, לא משנים כלום */
+function outliers() {
+  const out = [], ok = S.settings.noticeSeen || {}, rows = bodyRows();
+  BM.filter(f => !f.sf).forEach(f => {
+    const l = rows.filter(r => r[f.k] != null).map(r => ({ d: r.measured_on, v: Number(r[f.k]) }));
+    for (let i = 1; i < l.length - 1; i++) { const a = l[i - 1].v, b = l[i + 1].v, v = l[i].v, md = (a + b) / 2;
+      if (Math.abs(v - md) / md > Math.max(0.07, 2 * Math.abs(a - b) / md)) out.push({ key: `b-${f.k}-${l[i].d}`, t: `${f.n} ${fmtW(v)} ${f.u}`, s: `ב־${shortDate(l[i].d)}, לפני ואחרי נמדד ${fmtW(a)} ו־${fmtW(b)}`, href: '#/body' }); }
+  });
+  const from = addDays(today(), -45);
+  S.sets.filter(x => x.workout_date >= from && x.weight != null && x.set_type !== 'W').forEach(x => {
+    const w = Number(x.weight), m = machineById(x.machine_id); if (!m || !w) return;
+    const odd = Math.abs(w * 4 - Math.round(w * 4)) > 0.01;
+    const near = S.sets.filter(y => y.machine_id === x.machine_id && y !== x && y.weight && y.set_type !== 'W' && Math.abs(dayDiff(y.workout_date, x.workout_date)) <= 30).map(y => Number(y.weight)).sort((a, b) => a - b);
+    const med = near.length >= 3 ? near[Math.floor(near.length / 2)] : null;
+    /* קפיצה חריגה, אבל רק אם באימונים הבאים לא חזרת לאותו משקל. אחרת זו התקדמות אמיתית */
+    const later = S.sets.some(y => y.machine_id === x.machine_id && y.workout_date > x.workout_date && Number(y.weight) >= w * 0.8 && y.set_type !== 'W');
+    const far = med && !later && (w > med * 2.2 || w < med * 0.4);
+    if (odd || far) out.push({ key: `s-${x.machine_id}-${x.workout_date}`, t: `${m.name} ${fmtW(w)} ק״ג`, s: `ב־${shortDate(x.workout_date)}${odd ? ', משקל עם שבר לא רגיל' : `, בדרך כלל בסביבות ${fmtW(med)} ק״ג`}`, href: '#/history/' + x.workout_date });
+  });
+  const seen = new Set(); return out.filter(o => !ok['chk' + o.key] && !seen.has(o.key) && seen.add(o.key));
+}
 function noticesAll() {
   const t = today(), N = [], st = S.settings, G = st.goals;
   const add = (id, ic, tone, title, sub, href) => N.push({ id, ic, tone, title, sub, href });
   if (WHATS_NEW[APP_VERSION]) add('v' + APP_VERSION, 'info', 'info', `מה חדש בגרסה ${APP_VERSION}`, WHATS_NEW[APP_VERSION], '#/goals');
+  if (st.planApplied === 'abc' && (st.planAbcRev || 1) < PLAN_ABC.rev) add('abcrev' + PLAN_ABC.rev, 'flag', 'go', 'עדכון למבנה ABC מחכה לאישור', 'מתח באחיזה מקבילה בימי משיכה, אליפטיקל קל בימי רגליים, וכללים חדשים למאמן. יעדי המשקל לא משתנים.', '#/goals/abc');
+  try { outliers().slice(0, 4).forEach(o => add('chk' + o.key, 'flag', 'warn', `ערך לבדיקה: ${o.t}`, `${o.s}. אם זה נכון, אפשר לסגור את ההודעה.`, o.href)); } catch (e) {}
   if (st.planApplied === '1612') add('planabc', 'flag', 'go', 'מבנה ABC כפול מחכה לאישור שלך', '6 ימי כוח, חופשי ברביעי, רכיבה קלה בימי רגליים. שום דבר לא משתנה בלי לחיצה.', '#/goals/abc');
   if (!planDone(PLAN_1612.id) && t <= PLAN_1612.end) add('plan' + PLAN_1612.id, 'flag', 'go', 'תוכנית 16.12 מחכה לאישור שלך', 'תבניות A עד E, יעדי משקל עד 13.1 ויעדי ספינינג. שום דבר לא משתנה בלי לחיצה.', '#/goals/plan');
   try { const f = fatigueCheck(t); if (f.on) add('fat' + weekStartOf(t), 'flame', 'warn', 'סימני עייפות מצטברת', f.items.join(' · '), '#/'); } catch (e) {}
@@ -11957,7 +12037,9 @@ function vPlanABC() {
   h += `<div class="section-title"><span>תבנית הספינינג</span><small>לחיצה על יום פותחת את המקטעים</small></div>${spinWeekCards({ min: P.spin.min, warm: 5, cool: 4, proto: Object.fromEntries(Object.entries(P.spin.proto).filter(([, x]) => x)) }, { closed: true })}`;
   h += `<div class="section-title"><span>ספינינג</span></div><section class="card"><p style="margin:0">רכיבה מלאה של 30 דקות, 85–92 RPM, בראשון, שני, חמישי ושישי. בשלישי ובשבת, אחרי רגליים: רק שחרור קל של 15 דקות ב־110–125W, 88–94 RPM ותחושה 2 לכל היותר, או דילוג. רכיבות קלות לא נספרות בממוצע הוואט ובבדיקת העלייה של היעד.</p></section>`;
   h += `<div class="section-title"><span>המאמן</span></div><section class="card"><p style="margin:0">בהנחיה למאמן מתעדכן המשפט על 5 אימונים בראשון עד חמישי, ונוספים שני כללים: ימי רגליים עם שחרור בלבד ו־RIR 2 ברגליים, והמטרות שלך: חזה, ידיים, גב ומתח. שאר הכללים נשארים כמו שהם.</p></section>`;
-  h += done ? `<button class="btn btn-ghost btn-block" data-a="planUndo" style="margin-top:14px">ביטול וחזרה לתוכנית 16.12</button>`
+  const needUpd = done && (st.planAbcRev || 1) < P.rev;
+  if (needUpd) h += `<section class="card abc-up"><b>עדכון 2 למבנה</b><p class="sub sm" style="margin:4px 0 10px">מתח באחיזה מקבילה בתחילת משיכה 1. אליפטיקל קל כאפשרות בימי רגליים. שני כללים חדשים למאמן: אליפטיקל כתחליף תקין, ודופק נפרד לכל סוג אימון. יעדי המשקל לא משתנים, וגיבוי נשמר.</p><button class="btn btn-primary btn-block" data-a="planAbcUpd">${svg(I.check, 20, 2.8)}החלת העדכון</button></section>`;
+  h += done ? `<button class="btn btn-ghost btn-block" data-a="planUndo" style="margin-top:14px">${needUpd ? 'ביטול וחזרה לתוכנית 16.12' : (st.planHist || []).slice(-1)[0]?.upd ? 'ביטול העדכון האחרון' : 'ביטול וחזרה לתוכנית 16.12'}</button>`
     : `<button class="btn btn-primary btn-block" data-a="planAbc" style="margin-top:14px">${svg(I.check, 20, 2.8)}החלת מבנה ABC</button>`;
   return h + nav('home');
 }
