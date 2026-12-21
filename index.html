@@ -4821,7 +4821,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '16.0';
+const APP_VERSION = '16.1';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -11812,7 +11812,7 @@ function noticesAll() {
   if (WHATS_NEW[APP_VERSION]) add('v' + APP_VERSION, 'info', 'info', `מה חדש בגרסה ${APP_VERSION}`, WHATS_NEW[APP_VERSION], '#/goals');
   if (st.planApplied === 'abc' && (st.planAbcRev || 1) < PLAN_ABC.rev) add('abcrev' + PLAN_ABC.rev, 'flag', 'go', 'עדכון למבנה ABC מחכה לאישור', 'מתח באחיזה מקבילה בימי משיכה, אליפטיקל קל בימי רגליים, וכללים חדשים למאמן. יעדי המשקל לא משתנים.', '#/goals/abc');
   try { outliers().slice(0, 4).forEach(o => add('chk' + o.key, 'flag', 'warn', `ערך לבדיקה: ${o.t}`, `${o.s}. אם זה נכון, אפשר לסגור את ההודעה.`, o.href)); } catch (e) {}
-  if (st.planApplied === '1612') add('planabc', 'flag', 'go', 'מבנה ABC כפול מחכה לאישור שלך', '6 ימי כוח, חופשי ברביעי, רכיבה קלה בימי רגליים. שום דבר לא משתנה בלי לחיצה.', '#/goals/abc');
+  if (st.planApplied !== 'abc') add('planabc', 'flag', 'go', 'מבנה ABC כפול מחכה לאישור שלך', '6 ימי כוח, חופשי ברביעי, רכיבה קלה בימי רגליים. שום דבר לא משתנה בלי לחיצה.', '#/goals/abc');
   if (!planDone(PLAN_1612.id) && t <= PLAN_1612.end) add('plan' + PLAN_1612.id, 'flag', 'go', 'תוכנית 16.12 מחכה לאישור שלך', 'תבניות A עד E, יעדי משקל עד 13.1 ויעדי ספינינג. שום דבר לא משתנה בלי לחיצה.', '#/goals/plan');
   try { const f = fatigueCheck(t); if (f.on) add('fat' + weekStartOf(t), 'flame', 'warn', 'סימני עייפות מצטברת', f.items.join(' · '), '#/'); } catch (e) {}
   const dl = st.deload; if (dl && dl.until >= t && dl.from <= t) add('dl' + dl.until, 'timer', 'info', 'שבוע הורדת עומס פעיל', `עד ${shortDate(dl.until)}. פחות סטים, אותם משקלים.`, '#/workout');
@@ -11946,7 +11946,9 @@ function vGoals(tab) {
   h += `<section class="card g4-top"><div class="g4-row"><span class="g4-cy"><b class="ltr num">${shortDate(G.at)} – ${shortDate(G.end)}</b><small>מחזור · שבוע <span class="num">${Math.min(wks, Math.floor(gone / 7) + 1)}/${wks}</span></small></span>
     <button type="button" class="g4-left" data-a="goalCycle" aria-label="עריכת תאריכי המחזור, ${left} ימים נשארו"><b class="num">${left}</b> ימים נשארו${svg(I.pen, 13, 2.6)}</button></div>
     ${tab === 'str' ? `<div class="g4-prog">${gBar(avgP)}<span class="g4-pl"><span><b class="num">${hits}/${M.length}</b> יעדים הושגו</span><span><b class="num">${Math.round(avgP * 100)}%</b> ממוצע</span></span></div>` : gBar(gone / total, 'time')}</section>`;
-  if (S.settings.planApplied === '1612') h += `<a class="card gh-plan" href="#/goals/abc"><span class="nt-i">${svg(I.flag, 18, 2.4)}</span><span class="grow"><b>מבנה ABC כפול מוכן</b><small>6 ימי כוח, חופשי ברביעי, שחרור בימי רגליים. תצוגה מקדימה לפני החלה</small></span>${svg(I.fwd, 16, 2.4)}</a>`;
+  /* 16.1: כרטיס קבוע למבנה ABC, בכל מצב: לא הוחל, הוחל, או עדכון מחכה */
+  { const ap = S.settings.planApplied === 'abc', up = ap && (S.settings.planAbcRev || 1) < PLAN_ABC.rev;
+    h += `<a class="card gh-plan" href="#/goals/abc"><span class="nt-i">${svg(I.flag, 18, 2.4)}</span><span class="grow"><b>${up ? 'עדכון למבנה ABC מחכה לאישור' : ap ? 'מבנה ABC כפול פעיל' : 'מבנה ABC כפול מוכן להחלה'}</b><small>${up ? 'מתח באחיזה מקבילה, אליפטיקל בימי רגליים וכללים למאמן' : ap ? 'הלוח, התבניות ותבנית הספינינג' : '6 ימי כוח, חופשי ברביעי, שחרור בימי רגליים. תצוגה מקדימה לפני החלה'}</small></span>${svg(I.fwd, 16, 2.4)}</a>`; }
   if (!planDone(PLAN_1612.id) && t <= PLAN_1612.end) h += `<a class="card gh-plan" href="#/goals/plan"><span class="nt-i">${svg(I.flag, 18, 2.4)}</span><span class="grow"><b>תוכנית 16.12 מוכנה</b><small>תבניות, יעדי משקל וספינינג. תצוגה מקדימה לפני שמשהו משתנה</small></span><span class="chev">${svg(I.fwd, 18)}</span></a>`;
   h += `<div class="ov-r gh-tabs" role="tablist"><a role="tab" class="${tab === 'str' ? 'on' : ''}" href="#/goals" aria-selected="${tab === 'str'}">כוח</a><a role="tab" class="${tab === 'spin' ? 'on' : ''}" href="#/goals/spin" aria-selected="${tab === 'spin'}">ספינינג</a></div>`;
   if (S.gCheck && S.gCheck.day !== t) S.gCheck = null;
