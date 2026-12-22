@@ -4998,6 +4998,27 @@ body{touch-action:pan-y pinch-zoom}
 .hgo-n{grid-area:n;font-size:14px;font-weight:700;min-width:96px}.hgo-b{grid-area:b;height:8px;border-radius:4px;background:var(--u-tile);overflow:hidden}.hgo-b i{display:block;height:100%;border-radius:4px}
 .hgo-r>b{grid-area:v;font-size:14px;min-width:38px;text-align:left}.hgo-s{grid-area:s;font-size:12px;color:var(--text-secondary)}
 .rk-g2>.rk:only-child{grid-column:1/-1}
+
+/* ===== 17.5: סקירה והתקדמות קומפקטיים ===== */
+.rt-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.rt-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rt-k{background:var(--u-card,#14181A);border-radius:14px;padding:9px 8px 8px;display:flex;flex-direction:column;gap:1px;min-width:0;box-shadow:inset 0 0 0 1px var(--u-line)}
+.rt-k>small{font-size:11.5px;color:var(--text-secondary);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-k>b{font-size:21px;font-weight:900;line-height:1.15;white-space:nowrap}.rt-k>b em{font-style:normal;font-size:12px;color:var(--text-secondary);margin-inline-start:2px;font-weight:700}.rt-k>b.warn{color:var(--c-warn)}
+.rt-s{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-height:16px}.rt-s small{font-size:11px;color:var(--text-muted)}
+.rt-d{font-size:11px;font-weight:800;color:var(--text-secondary)}.rt-d.up{color:var(--c-ok)}.rt-d.dn{color:var(--c-down,#FF5A5F)}
+.rt-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.rt-c{padding:11px 12px!important;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;min-width:0;margin:0!important}
+.rt-h{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:var(--text-secondary)}.rt-c.cardio .rt-h{color:var(--accent-cardio)}.rt-c.hr .rt-h{color:var(--c-hr,#FF5A5F)}
+.rt-v{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}.rt-v b{font-size:26px;font-weight:900;line-height:1.1}.rt-v small{font-size:11.5px;color:var(--text-secondary)}
+.rt-c>svg{width:100%;height:34px;display:block}.rt-h svg{width:14px;height:14px;flex:none}.rt-f{font-size:11px;color:var(--text-muted)}.rt-e{font-size:11.5px;color:var(--text-muted);min-height:34px;display:flex;align-items:center}
+.rp-sm .rp-m{padding:8px 0!important;font-size:14px!important;min-height:0!important}
+.rp-more{display:block;width:100%;margin-top:6px;padding:9px;border:0;border-radius:10px;background:var(--u-tile);color:var(--text-secondary);font:inherit;font-size:13px;font-weight:700}
+/* שורת שריר בבית: שם, פס וערך בשורה אחת, הפירוט בשורה מתחת */
+.hd-mus .hd-mr{grid-template-columns:78px minmax(0,1fr) 58px!important;grid-template-areas:"n b v" "s s s";row-gap:2px!important}
+.hd-mus .hd-mr .hd-mn{grid-area:n}.hd-mus .hd-mr .hd-mb{grid-area:b}.hd-mus .hd-mr .hd-mv{grid-area:v}
+.hd-ms{grid-area:s;font-size:12px;font-weight:700;color:var(--text-secondary);padding-inline-start:88px}
+.hd-mr.low .hd-ms{color:var(--c-warn)}
 </style>
 </head>
 <body>
@@ -5054,7 +5075,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '17.4';
+const APP_VERSION = '17.5';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -6920,7 +6941,7 @@ function vInsights() {
   h += insSeg(sg);
   if (sg === 'spin') return h + spinCard() + (SR().length ? spinCard('table') : '') + ellCard('data') + nav('data');
   if (sg === 'ex') return h + progressSection('rest') + nav('data');
-  return h + strengthCard() + weekCard() + homeVol(today(), weekStartOf(today())) + homeTrends() + nav('data');
+  return h + strengthCard() + homeVol(today(), weekStartOf(today())) + nav('data');
 }
 /* ===================== 5.4: דשבורד ===================== */
 const DSH_TABS = [['vol', 'נפח'], ['sets', 'סטים'], ['days', 'אימונים'], ['km', 'ק״מ']];
@@ -7104,11 +7125,36 @@ function weightTrendCard() {
     <p class="sub sm" style="margin:8px 2px 0">המגמה מחליקה קפיצות של מים ומלח. כשהקו הבהיר קרוב לקו המקווקו, הירידה בקצב ששומר על השריר.</p></section>`;
 }
 function strengthCard() {
+  /* 17.5: קומפקטי. סיכום בשורה אחת, ורשימת התרגילים מהשיפור הגדול לקטן */
   const ms = S.machines.filter(m => !m.archived).map(m => ({ m, c: e1Change(m.id), st: stallOf(m.id) })).filter(x => x.c || x.st);
   if (!ms.length) return '';
-  const rides = S.rides.filter(r => r.ride_date <= today()).sort((a, b) => a.ride_date < b.ride_date ? -1 : 1).slice(-20), eff = rides.map(r => { const x = spinTest(r); return x ? x.eff : null; });
-  return `<div class="section-title"><span>התקדמות בכוח</span><small>4 השבועות האחרונים מול 4 שלפני</small></div><section class="card rp">${ms.sort((a, b) => (b.c ? b.c.pct : -99) - (a.c ? a.c.pct : -99)).slice(0, 10).map(x => `<a class="rp-m" href="#/mp/${x.m.id}"><span>${esc(x.m.name)}</span>${x.st ? '<span class="xtag stall">תקוע</span>' : `<span class="kp-d ${x.c.pct > 1 ? 'up' : ''}"><span class="ltr">${x.c.pct >= 0 ? '+' : ''}${Math.round(x.c.pct)}%</span></span>`}</a>`).join('')}</section>
-    ${eff.filter(v => v != null).length >= 3 ? `<div class="section-title"><span>כושר אירובי</span><small>וואט לכל פעימה</small></div><section class="card rp">${miniLine(eff)}<p class="sub sm" style="margin:6px 2px 0">מחושב מכל רכיבה עם דופק: הוואט הממוצע חלקי הדופק היציב מהדקה העשירית. קו שעולה אומר שהלב עובד פחות על אותו מאמץ.</p></section>` : ''}`;
+  const upN = ms.filter(x => !x.st && x.c && x.c.pct > 1).length, stN = ms.filter(x => x.st).length, si = strengthIdx(28), sNow = si.info.length ? si.pts[si.pts.length - 1].v : null;
+  const L = ms.sort((a, b) => (b.c ? b.c.pct : -99) - (a.c ? a.c.pct : -99)), open = !!S.spAll, show = open ? L : L.slice(0, 6);
+  return `<div class="rt-g rt-g3"><div class="rt-k"><small>כוח משוער</small><b class="num"><bdi>${sNow != null ? pctTxt(sNow) : '-'}</bdi></b><span class="rt-s"><small>28 יום</small></span></div><div class="rt-k"><small>השתפרו</small><b class="num">${upN}</b><span class="rt-s"><small>תרגילים</small></span></div><div class="rt-k"><small>תקועים</small><b class="num${stN ? ' warn' : ''}">${stN}</b><span class="rt-s"><small>תרגילים</small></span></div></div>
+    <div class="section-title"><span>כוח משוער לפי תרגיל</span><small>4 שבועות מול 4 שלפני</small></div><section class="card rp rp-sm">${show.map(x => `<a class="rp-m" href="#/mp/${x.m.id}"><span>${esc(x.m.name)}</span>${x.st ? '<span class="xtag stall">תקוע</span>' : `<span class="kp-d ${x.c.pct > 1 ? 'up' : ''}"><span class="ltr">${x.c.pct >= 0 ? '+' : ''}${Math.round(x.c.pct)}%</span></span>`}</a>`).join('')}${L.length > 6 ? `<button type="button" class="rp-more" data-a="spAll">${open ? 'פחות' : `כל ${L.length} התרגילים`}</button>` : ''}</section>`;
+}
+/* 17.5: ראש הסקירה: ארבעה מדדים קטנים, ומתחתם ספינינג ודופק עם גרף וממוצע */
+function rpTop(ws, we, pws, cur) {
+  const n = dayDiff(we, ws), pwe = cur ? addDays(pws, n) : addDays(pws, 6), days = [];
+  for (let d = ws; d <= we; d = addDays(d, 1)) days.push(d);
+  const sd = days.filter(d => setsOn(d).length).length, pl = days.filter(d => templateFor(d)).length;
+  const cnt = (a, b) => S.sets.filter(x => x.workout_date >= a && x.workout_date <= b && x.set_type !== 'W').length;
+  const s1 = cnt(ws, we), s0 = cnt(pws, pwe), v1 = volumeKg(ws, we), v0 = volumeKg(pws, pwe);
+  const si = strengthIdx(28), sNow = si.info.length ? si.pts[si.pts.length - 1].v : null;
+  const dl = (a, b) => b ? Math.round((a - b) / b * 100) : null;
+  const chip = (v, u = '%') => v == null ? '' : `<span class="rt-d ${v > 0 ? 'up' : v < 0 ? 'dn' : ''}"><bdi>${v > 0 ? '+' : ''}${v}${u}</bdi></span>`;
+  const kp = (l, v, sub, c) => `<div class="rt-k"><small>${l}</small><b class="num">${v}</b><span class="rt-s">${c || ''}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+  let h = `<div class="rt-g">${kp('אימוני כוח', `${sd}<em>/${pl || sd}</em>`, cur ? 'עד היום' : 'בשבוע')}${kp('סטים', s1, `מול ${s0}`, chip(dl(s1, s0)))}${kp('נפח', v1 >= 1000 ? `${(v1 / 1000).toFixed(1)}<em>טון</em>` : `${Math.round(v1)}<em>ק״ג</em>`, '', chip(dl(v1, v0)))}${kp('כוח משוער', sNow != null ? `<bdi>${pctTxt(sNow)}</bdi>` : '-', '28 יום')}</div>`;
+  /* ספינינג */
+  const full = r => !rideLight(r) && r.avg_watts, rs = SR().filter(r => r.ride_date >= ws && r.ride_date <= we && full(r)), rp = SR().filter(r => r.ride_date >= pws && r.ride_date <= pwe && full(r));
+  const avg = l => l.length ? Math.round(l.reduce((a, r) => a + Number(r.avg_watts), 0) / l.length) : null, w1 = avg(rs), w0 = avg(rp), sp = spinTarget(we);
+  const last = SR().filter(r => r.ride_date <= we && full(r)).sort((a, b) => a.ride_date < b.ride_date ? -1 : 1).slice(-10).map(r => Number(r.avg_watts));
+  /* דופק באימוני כוח, יום אחרי יום */
+  const hr1 = hrAvgRange(ws, we, false), hr0 = hrAvgRange(pws, pwe, false), hrS = hrAvgRange(ws, we, true), hs = [];
+  for (let i = 13; i >= 0; i--) { const d = addDays(we, -i), v = hrAvgRange(d, d, false); if (v) hs.push(v); }
+  h += `<div class="rt-2"><a class="card rt-c cardio" href="#/insights" data-a="insSeg" data-k="spin"><span class="rt-h">${svg(I.bike, 14, 2.4)}ספינינג</span><span class="rt-v"><b class="num">${w1 ?? '-'}</b><small>${w1 ? 'וואט ממוצע' : cur ? 'השבוע עוד אין רכיבה' : 'אין רכיבות'}</small>${w1 && w0 ? chip(w1 - w0, 'W') : ''}</span>${last.length >= 2 ? sparkT(last, sp.w, 'var(--accent-cardio)') : '<span class="rt-e">אין עדיין מספיק רכיבות</span>'}<span class="rt-f">${rs.length} רכיבות · יעד <bdi>${sp.w}W</bdi></span></a>
+    <a class="card rt-c hr" href="#/heart"><span class="rt-h">${svg(I.heart, 14, 2.4)}דופק באימון כוח</span><span class="rt-v"><b class="num">${hr1 ?? '-'}</b><small>ממוצע</small>${hr1 && hr0 ? `<span class="rt-d"><bdi>${hr1 - hr0 > 0 ? '+' : ''}${hr1 - hr0}</bdi></span>` : ''}</span>${hs.length >= 2 ? miniLine(hs, 'var(--c-hr, #FF5A5F)') : '<span class="rt-e">אין עדיין מספיק נתוני דופק</span>'}<span class="rt-f">${hrS ? `בספינינג ${hrS}` : 'מהשעון, 14 ימים'}</span></a></div>`;
+  return h;
 }
 function vReport() {
   let h = dataHead('report', 'כל מה שחשוב כדי להחליט על השבוע הבא');
@@ -7116,8 +7162,7 @@ function vReport() {
   const t = today(), cur = S.rWk !== 'last', ws = cur ? weekStartOf(t) : addDays(weekStartOf(t), -7), we = cur ? t : addDays(ws, 6), pws = addDays(ws, -7), pwe = addDays(ws, -1);
   h += `<div class="spseg" role="tablist" style="margin:0 0 14px">${[['cur', 'השבוע עד היום'], ['last', 'השבוע שעבר']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${(k === 'cur') === cur}" class="${(k === 'cur') === cur ? 'on' : ''}" data-a="rWk" data-k="${k}">${l}</button>`).join('')}</div>`;
   h += `<div class="sub sm" style="margin:-6px 4px 12px">${fmtDate(ws)} עד ${fmtDate(we)}</div>`;
-  h += ovBento();
-  h += `<span id="j-sum" class="janc"></span>`;
+  h += rpTop(ws, we, pws, cur);
   /* 6.9: הדוח כדשבורד: אריחים עם טבעות ופסים במקום רשימות */
   const days = []; for (let d = ws; d <= we; d = addDays(d, 1)) days.push(d);
   const ring = (f, inner, c = 'var(--accent)') => `<span class="rk-r rk-pb"><span class="rk-pi">${inner}</span><span class="gb"><i style="width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%;background:${c}"></i></span></span>`;
@@ -7135,12 +7180,6 @@ function vReport() {
   const wt = weightTrend(), rt = rateTxt(wt ? wt.rate : null), pt = protTarget(), pl = days.map(protOn).filter(v => v != null);
   const pAvg = pl.length ? Math.round(pl.reduce((a, b) => a + b, 0) / pl.length) : null, pHit = pt ? pl.filter(v => v >= pt).length : 0;
   loadHealth();
-  h += weekDash(ws, we, pws, cur);
-  h += `<div class="rk-g rk-g2">
-    ${'' && card('dumbbell', 'אימוני כוח', `<div class="rk-row">${ring(planned ? sd.length / planned : sd.length ? 1 : 0, `<b class="num">${sd.length}</b><small class="ltr num">/${planned || sd.length}</small>`)}<div class="rk-v"><b class="num">${nSets}</b><small>סטים</small></div></div>`)}
-    ${'' && card('up', 'נפח', `${bars(dayVol)}`)}
-    ${card('scale', 'משקל', wt ? `<div class="rk-v big"><b class="num ltr">${fmtW(Math.round(wt.now * 10) / 10)}</b><small>ק״ג, מגמה 7 ימים</small></div><div class="rk-s">מדידה אחרונה <b class="num">${fmtW(Math.round((weightOnRaw(today()) || wt.now) * 10) / 10)}</b></div><div class="rk-s ${rt.k}"><span class="ltr">${fmtRate(wt.rate)}</span> בשבוע, ${rt.t}</div>` : '<div class="rk-s">אין שקילות</div>')}
-    ${'' && card('egg', 'חלבון', `<div class="rk-row">${ring(days.length ? pHit / days.length : 0, `<b class="num">${pHit}</b><small class="ltr num">/${days.length}</small>`)}<div class="rk-v"><b class="num">${pAvg ?? '-'}</b><small>גרם ביום${pt ? `, יעד ${pt}` : ''}</small></div></div>`)}</div>`;
   /* סטים לאזור: פס ישיר בצהוב, עקיף בצהוב שקוף, וקו יעד */
   const F = fracCounts(ws, we), T = weekAreaPlan(ws); void days;
   const ar = AREAS.filter(a => F[a.k].d || F[a.k].f || T[a.k]), mx = Math.max(1, ...ar.map(a => Math.max(T[a.k], F[a.k].d + F[a.k].f)));
@@ -7156,18 +7195,8 @@ function vReport() {
   h += `<span id="j-str" class="janc"></span><div class="section-title"><span>כוח משוער</span><small>${cur ? 'השבוע' : 'בשבוע שעבר'} מול 6 השבועות שלפני</small></div><section class="card rbars">
     ${up.length ? up.map(x => `<a class="rb rbm" href="#/mp/${x.m.id}"><span class="rb-n">${esc(x.m.name)}</span><span class="rb-t"><i class="d" style="width:${(x.p / pm * 100).toFixed(1)}%"></i></span><span class="rb-v"><b class="ltr num up">+${Math.round(x.p)}%</b></span></a>`).join('') : '<div class="sub sm">אין שיא חדש בשבוע הזה</div>'}
     ${stl.length ? `<div class="stk"><div class="stk-h">${svg(I.swap, 15, 2.4)}<span>בלי שיפור ב־3 האימונים האחרונים</span></div>${stl.map(m => stuckRow(m)).join('')}<p class="sub sm" style="margin:6px 2px 0">לא שברת את השיא שלך במכשיר: לא עוד חזרות ולא משקל כבד יותר. היעד לינואר עדיין בתוקף, וזה סימן שצריך לשנות משהו כדי להגיע אליו.</p></div>` : ''}</section>`;
-  /* ספינינג */
-  const rides = SR().filter(r => r.ride_date >= ws && r.ride_date <= we), prs = SR().filter(r => r.ride_date >= pws && r.ride_date <= pwe);
-  const avgW = l => { const v = l.map(r => r.avg_watts).filter(Boolean).map(Number); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-  const tests = rides.map(spinTest).filter(x => x && x.d != null), eff = rides.map(spinTest).filter(Boolean).map(x => x.eff);
-  const w1 = avgW(rides), w0 = avgW(prs), hd = tests.length ? Math.round(tests.reduce((a, x) => a + x.d, 0) / tests.length) : null, rTgt = Math.max(planned, rides.length);
-  h += `<span id="j-spin" class="janc"></span><div class="section-title"><span>ספינינג</span></div><section class="card r3m"><div><small>וואט ממוצע</small><b class="num">${w1 ? Math.round(w1) : '-'}</b>${w1 && w0 ? chip(Math.round(w1 - w0)) : ''}</div><div><small>דופק מול הרגיל</small><b class="num ltr">${hd == null ? '-' : (hd > 0 ? '+' : '') + hd}</b><em>${hd == null ? 'צריך דופק' : 'באותם וואטים'}</em></div><div><small>וואט לפעימה</small><b class="num ltr">${eff.length ? (eff.reduce((a, b) => a + b, 0) / eff.length).toFixed(2) : '-'}</b><em>גבוה יותר, טוב יותר</em></div></section>`;
-  /* 6.8: הגרפים שעברו מדף הבית */
-  const hc2 = heartCard();
-  h += `<span id="j-kpi" class="janc"></span><div class="rp-sep"><span>מדדים וגרפים</span></div><div class="section-title"><span>מדדים</span><small>מול שבוע קודם</small></div>${dashKpis()}`;
-  if (hc2) h += `<div class="section-title"><span>דופק באימון</span><a href="#/heart">דופק בכל האימונים</a></div>${hc2}`;
-  h += dashTrend() + `<span id="j-cons" class="janc"></span>` + dashHeat();
-  h += `<a class="card more-link" href="#/insights" style="margin-top:14px"><span class="grow"><b>עוד נתונים ומגמות</b><small>סטים לפי יום, ספינינג, מאמץ לפי אזור ותרגילים</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
+  h += `<span id="j-cons" class="janc"></span>` + dashHeat();
+  h += `<a class="card more-link" href="#/insights" style="margin-top:14px"><span class="grow"><b>התקדמות ומגמות</b><small>כוח משוער לפי תרגיל, נפח, ספינינג ודופק</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
   if (coachOn()) h += `<button type="button" class="btn btn-big btn-block btn-ai" style="margin-top:18px" data-a="reportAsk">${svg(I.chat, 22, 2.2)}מה לשנות בשבוע הבא?</button><div class="sub sm" style="text-align:center;margin-top:8px">המאמן מקבל את הדוח ומציע שינוי אחד או שניים</div>`;
   return h + nav('data');
 }
@@ -7592,7 +7621,7 @@ function homeDash() {
   const ars = AREAS.filter(a => tgt[a.k] || cnt[a.k]).sort((a, b) => (tgt[b.k] || 0) - (tgt[a.k] || 0));
   const musc = `<section class="card hd-c hd-mus"><div class="hd-ch"><b>סטים לפי שריר</b><span class="hd-more">השבוע${S.settings.fracOn !== false ? ', כולל חצי סט לשריר עזר' : ''}</span></div>${bodyMap(cnt, tgt)}${ars.length ? ars.map(a => { const c = cnt[a.k] || 0, g = tgt[a.k] || 0, pc = g ? Math.min(1, c / g) : 1, later = g && c < g ? areaPlannedLater(a.k, t) : null, st = g && c >= g ? (c > g ? 'over' : 'ok') : later ? 'pl' : g ? 'low' : 'in', ov = st === 'over' ? Math.min(1, (c - g) / g) : 0;
       const dd = WD[a.k].d, ff = WD[a.k].f, pd = g ? Math.min(1, dd / g) : 0, pf = g ? Math.max(0, Math.min(1 - pd, ff / g)) : 0;
-      return `<a class="hd-mr ${st}" style="--mc:${a.c}" href="#/area/${a.k}"><span class="hd-mn">${a.n}</span><span class="hd-mb"><i style="width:${(pd * 100).toFixed(0)}%"></i><u style="width:${(pf * 100).toFixed(0)}%"></u>${ov ? `<b style="width:${(ov * 100).toFixed(0)}%"></b>` : ''}</span><span class="hd-mv"><span class="ltr num">${fmtW(c)}/${g}</span><small class="hd-df">ישיר <bdi>${fmtW(dd)}</bdi>${ff ? ` · עקיף <bdi>${fmtW(ff)}</bdi>` : ''}</small>${st === 'pl' ? `<small>מתוכנן ${DAY_LETTERS[parseYmd(later).getDay()]}׳</small>` : st === 'low' ? '<small>חסר</small>' : ''}</span></a>`; }).join('') : '<small class="sub">אין אימונים השבוע</small>'}<div class="hd-leg2"><span><i class="d"></i>ישיר</span><span><i class="f"></i>עקיף, חצי סט משריר עזר</span><span>נגיעה בשריר: פירוט התרגילים</span></div></section>`;
+      return `<a class="hd-mr ${st}" style="--mc:${a.c}" href="#/area/${a.k}"><span class="hd-mn">${a.n}</span><span class="hd-mb"><i style="width:${(pd * 100).toFixed(0)}%"></i><u style="width:${(pf * 100).toFixed(0)}%"></u>${ov ? `<b style="width:${(ov * 100).toFixed(0)}%"></b>` : ''}</span><span class="hd-mv"><span class="ltr num">${fmtW(c)}/${g}</span></span><span class="hd-ms">ישיר <bdi>${fmtW(dd)}</bdi>${ff ? ` · עקיף <bdi>${fmtW(ff)}</bdi>` : ''}${st === 'pl' ? ` · מתוכנן ${DAY_LETTERS[parseYmd(later).getDay()]}׳` : st === 'low' ? ' · חסר' : ''}</span></a>`; }).join('') : '<small class="sub">אין אימונים השבוע</small>'}<div class="hd-leg2"><span><i class="d"></i>ישיר</span><span><i class="f"></i>עקיף, חצי סט משריר עזר</span><span>נגיעה בשריר: פירוט התרגילים</span></div></section>`;
   let dots = '', bars = '', nW = 0, nPl = 0, nS = 0; const mxS = Math.max(1, ...[0, 1, 2, 3, 4, 5, 6].map(i => setsOn(addDays(ws, i)).length));
   for (let i = 0; i < 7; i++) { const d = addDays(ws, i), n = setsOn(d).length, pl = !!templateFor(d), fut = d > t; nS += n; if (n) nW++; if (pl) nPl++;
     dots += `<span class="hd-dy"><small>${'אבגדהוש'[i]}</small><i class="${n ? 'on' : fut ? (pl ? 'pl' : 'rs') : pl ? 'ms' : 'rs'}${d === t ? ' td' : ''}"></i></span>`;
@@ -12790,6 +12819,7 @@ Object.assign(A, {
     const RW = S.lwRow = S.lwRow || {}; ((RW[id] = RW[id] || {})[i] = RW[id][i] || {})[k] = v; haptic(4); },
   prAll() { S.prAll = !S.prAll; render(); },
   tsTip(el) { const c = el.closest('.card'), b = c && c.querySelector('.ts-tip'); if (b) { b.textContent = el.dataset.tip; b.classList.add('on'); } c && c.querySelectorAll('.ts-hit.on').forEach(x => x.classList.remove('on')); el.classList.add('on'); },
+  spAll() { S.spAll = !S.spAll; render(); },
   insSeg(el) { S.insSeg = el.dataset.k; if (S.route.name !== 'insights') go('#/insights'); else render(); window.scrollTo(0, 0); },
   hdVol(el) { S.hdVol = el.dataset.k; render(); },
   rideEdit(el) { S.rideEdit = el.dataset.date || null; render(); window.scrollTo(0, 0); },
