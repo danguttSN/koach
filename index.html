@@ -5042,7 +5042,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '17.2';
+const APP_VERSION = '17.3';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -5511,7 +5511,7 @@ async function fetchAll() {
     S.queue.forEach(applyLocal);
     S.loaded = true;
     /* 13.5: הנתונים כבר הגיעו. תקלה בהצגה לא נחשבת ככשל טעינה, ונרשמת ביומן עם הסיבה */
-    for (const [nm, fn] of [['theme', applyTheme], ['body', bodyMigrate], ['cache', saveCache], ['resume', maybeResume], ['fix', fixes170], ['render', render], ['photos', refreshPhotos], ['coach', coachAfterLoad], ['health', () => loadHealth('now')]]) {
+    for (const [nm, fn] of [['theme', applyTheme], ['body', bodyMigrate], ['cache', saveCache], ['resume', maybeResume], ['fix', fixes170], ['render', render], ['widget', widgetSnap], ['photos', refreshPhotos], ['coach', coachAfterLoad], ['health', () => loadHealth('now')]]) {
       try { const r = fn(); if (r && r.catch) r.catch(e => log('תקלה אחרי טעינה:', nm, e.message || String(e))); }
       catch (e) { log('תקלה אחרי טעינה:', nm, e.message || String(e), (e.stack || '').split('\n')[1] || ''); if (nm === 'render') toast('הנתונים נטענו, אבל היה קושי בהצגת המסך: ' + (e.message || ''), 6000); }
     }
@@ -12974,6 +12974,18 @@ Object.assign(A, {
 });
 
 let settingsT = null;
+/* 17.3: תקציר לווידג'ט במסך הנעילה. התוכנית לשמונת הימים הקרובים נשמרת בהגדרות, ופונקציית widget בסופאבייס קוראת אותה. נכתב רק כשמשהו השתנה */
+function widgetSnap() {
+  if (!S.loaded || !S.user) return;
+  const t = today(), days = {};
+  for (let i = 0; i < 8; i++) { const d = addDays(t, i), tp = templateFor(d), o = {};
+    if (tp && TEMPLATES[tp]) { const mn = tplMins(tp); o.t = TPL_NAME[tp] || tp; o.n = TEMPLATES[tp].reduce((a, k) => a + (mn[k] || 0), 0); o.a = TEMPLATES[tp].map(k => AREA[k] ? AREA[k].n : k); }
+    if (spinOn(d)) { const sp = spinTarget(d); o.sp = sp.light ? { min: sp.min, w: sp.lw, light: 1 } : { min: sp.min, w: String(sp.w) }; }
+    days[d] = o; }
+  const snap = { v: 1, from: t, days, areas: Object.fromEntries(AREAS.map(a => [a.k, a.n])) }, old = S.settings.widget || {};
+  if (JSON.stringify({ ...old, at: 0 }) === JSON.stringify({ ...snap, at: 0 })) return;
+  S.settings.widget = { ...snap, at: new Date().toISOString() }; saveSettings();
+}
 function saveSettings() {
   applyTheme();
   clearTimeout(settingsT);
@@ -13120,7 +13132,7 @@ function sheetKb() {
   if (kb > 80) { const a = document.activeElement; if (a && m.contains(a) && a.scrollIntoView) setTimeout(() => a.scrollIntoView({ block: 'center' }), 60); }
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', sheetKb); visualViewport.addEventListener('scroll', sheetKb); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(settleViewport, 60); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(settleViewport, 60); else try { widgetSnap(); } catch (e) {} });
 document.addEventListener('focusout', e => {
   const t = e.target;
   const wasTyping = isEditable(t);
