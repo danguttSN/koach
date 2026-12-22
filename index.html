@@ -5026,6 +5026,16 @@ body{touch-action:pan-y pinch-zoom}
 .nav a:not(.wtab).on svg{color:#22c55e;filter:drop-shadow(0 0 8px rgba(34,197,94,.45))}
 .nav a:not(.wtab):not(.on) svg{color:#71717a}
 .nav a svg{transition:color .2s,filter .2s}
+
+/* ===== 17.7: אייקונים גדולים וממורכזים בתוך הריבועים ===== */
+.th-i{width:40px!important;height:40px!important;border-radius:12px!important;display:grid!important;place-items:center!important;padding:0!important;flex:none}
+.th-i svg{width:24px!important;height:24px!important;margin:0!important}
+.cq4-i,.nt-i,.mr-ic,.bh-i,.cpw-i,.ai-dot,.gtile-i,.kp-ic,.ov-ic{display:grid!important;place-items:center!important;padding:0!important;flex:none}
+.cq4-i svg,.nt-i svg,.bh-i svg,.cpw-i svg{width:22px!important;height:22px!important;margin:0!important}
+.cq4-i,.nt-i,.bh-i{width:42px!important;height:42px!important;border-radius:12px!important}
+.mr-ic svg{width:24px!important;height:24px!important;margin:0!important}
+.rt-h svg{width:18px!important;height:18px!important}
+.btn svg{flex:none}
 </style>
 </head>
 <body>
@@ -5082,7 +5092,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '17.6';
+const APP_VERSION = '17.7';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -8143,7 +8153,7 @@ function workoutDone(t) {
   return `<section class="card sm" aria-label="סיכום האימון">
     <div class="sm-top"><span class="sm-ok">${svg(I.check, 18, 3.2)}</span><div class="grow"><b>האימון הסתיים</b><small><span class="ltr">${hmOf(st)}</span> עד <span class="ltr">${hmOf(en)}</span> · <span class="num">${Math.round(ms / 60000)}</span> דקות</small></div></div>
     ${strength}${spin}
-    <div class="sm-act"><button type="button" class="btn btn-ghost btn-sec" data-a="sessFix">${svg(I.pen, 16, 2.4)}תקן שעות</button><button type="button" class="btn btn-primary" data-a="sessResume">${svg(I.play, 16, 2.6)}המשך האימון</button></div><button type="button" class="btn btn-ghost btn-block sm-share" data-a="shareDay" data-date="${t}">${svg(I.share, 18, 2.4)}שיתוף סיכום האימון</button></section>`;
+    <div class="sm-act"><button type="button" class="btn btn-ghost btn-sec" data-a="sessFix">${svg(I.fixtime, 18, 2)}תקן שעות</button><button type="button" class="btn btn-primary" data-a="sessResume">${svg(I.play, 16, 2.6)}המשך האימון</button></div><button type="button" class="btn btn-ghost btn-block sm-share" data-a="shareDay" data-date="${t}">${svg(I.share, 18, 2.4)}שיתוף סיכום האימון</button></section>`;
 }
 function sessCard(t) {
   const day = S.days[t] || {};
@@ -8154,7 +8164,7 @@ function sessCard(t) {
     return `<section class="sess done" aria-label="אימון הכוח הסתיים"><span class="sess-ic">${svg(I.check, 22, 3.2)}</span><div class="grow">
       <div class="k">אימון הכוח הסתיים</div><div class="v">${durTxt(ms)}</div>
       <div class="sess-t"><span class="ltr">${hmOf(st)}</span> עד <span class="ltr">${hmOf(en)}</span>${odd ? '<span class="warn">, נראה לא נכון</span>' : ''}</div></div>
-      <div class="sess-b"><button type="button" class="btn btn-gray btn-sm" data-a="sessFix">תקן שעות</button>
+      <div class="sess-b"><button type="button" class="btn btn-gray btn-sm" data-a="sessFix">${svg(I.fixtime, 16, 2)}תקן שעות</button>
       <button type="button" class="btn btn-gray btn-sm" data-a="sessResume">המשך האימון</button></div></section>`;
   }
   if (day.started_at) {
@@ -11080,6 +11090,29 @@ Object.assign(I, {
   search: '<circle cx="11" cy="11" r="6.5" fill="currentColor" fill-opacity="0.14" stroke-width="1.8"/><path d="M20 20L16 16" stroke-width="2"/>',
   muscle: '<path d="M7 20c-2-3-2-7 0-10l3-5c1-1.5 3-1 3 .8V9c2-2 6-1.5 7 1.5 1 3-1 6-4 6.5-2 .4-3 2-3 3.5" fill="currentColor" fill-opacity="0.16" stroke-width="1.8"/><path d="M10 12.5c1.5-.8 3-.8 4.3 0" stroke-width="1.7"/>',
   swap: '<path d="M7 7H18L15 4M17 17H6L9 20" stroke-width="1.8"/>'
+});
+/* 17.7: האייקונים לפי הסט של דן (Modern Duotone, 24x24, קו 1.8) */
+Object.assign(I, {
+  home: '<path d="M5.5 10.5V19.5C5.5 20.05 5.95 20.5 6.5 20.5H17.5C18.05 20.5 18.5 20.05 18.5 19.5V10.5" fill="currentColor" fill-opacity="0.16" stroke-width="1.8"/><path d="M3 11.5L12 3.8L21 11.5" stroke-width="1.8"/><path d="M10 20.5V15C10 14.45 10.45 14 11 14H13C13.55 14 14 14.45 14 15V20.5" stroke-width="1.8"/>',
+  chart: '<path d="M4 3.5V20H20.5" stroke-width="1.8"/><rect x="7" y="13" width="3" height="5" rx="0.8" fill="currentColor" fill-opacity="0.2" stroke-width="1.6"/><rect x="11.5" y="9.5" width="3" height="8.5" rx="0.8" fill="currentColor" fill-opacity="0.2" stroke-width="1.6"/><rect x="16" y="6" width="3" height="12" rx="0.8" fill="currentColor" fill-opacity="0.2" stroke-width="1.6"/>',
+  dumbbell: '<g transform="rotate(-45 12 12)"><path d="M8.2 12H15.8" stroke-width="2.2"/><rect x="5.2" y="7.2" width="3" height="9.6" rx="1.2" fill="currentColor" fill-opacity="0.22" stroke-width="1.8"/><rect x="2.4" y="9.3" width="2.8" height="5.4" rx="1" fill="currentColor" fill-opacity="0.22" stroke-width="1.6"/><rect x="15.8" y="7.2" width="3" height="9.6" rx="1.2" fill="currentColor" fill-opacity="0.22" stroke-width="1.8"/><rect x="18.8" y="9.3" width="2.8" height="5.4" rx="1" fill="currentColor" fill-opacity="0.22" stroke-width="1.6"/></g>',
+  scale: '<rect x="3.8" y="3.5" width="16.4" height="17" rx="3.2" fill="currentColor" fill-opacity="0.14" stroke-width="1.8"/><path d="M9 8.6C9.6 7.2 10.7 6.5 12 6.5C13.3 6.5 14.4 7.2 15 8.6H9Z" fill="currentColor" fill-opacity="0.25" stroke-width="1.5"/><path d="M12 8.6L12.8 7.4" stroke-width="1.3"/><path d="M9.3 11.3C8.2 11.3 7.6 12.4 7.6 13.9C7.6 15.6 8.3 17.3 9.4 17.3C10.4 17.3 10.9 16 10.9 14.4C10.9 12.5 10.4 11.3 9.3 11.3Z" fill="currentColor" fill-opacity="0.25" stroke-width="1.5"/><path d="M14.7 11.3C15.8 11.3 16.4 12.4 16.4 13.9C16.4 15.6 15.7 17.3 14.6 17.3C13.6 17.3 13.1 16 13.1 14.4C13.1 12.5 13.6 11.3 14.7 11.3Z" fill="currentColor" fill-opacity="0.25" stroke-width="1.5"/>',
+  spark: '<path d="M10.5 5.5L12.4 11.1L18 13L12.4 14.9L10.5 20.5L8.6 14.9L3 13L8.6 11.1L10.5 5.5Z" fill="currentColor" fill-opacity="0.18" stroke-width="1.8"/><path d="M18.5 2.6L19.2 4.3L20.9 5L19.2 5.7L18.5 7.4L17.8 5.7L16.1 5L17.8 4.3Z" fill="currentColor" stroke-width="1.2"/><path d="M4.6 17.8L5.1 19L6.3 19.5L5.1 20L4.6 21.2L4.1 20L2.9 19.5L4.1 19Z" fill="currentColor" stroke-width="1.1"/>',
+  bike: '<circle cx="16.8" cy="14.8" r="3.6" fill="currentColor" fill-opacity="0.18" stroke-width="1.8"/><circle cx="16.8" cy="14.8" r="0.9" fill="currentColor" stroke="none"/><path d="M3.5 20.5H20.5" stroke-width="1.8"/><path d="M4.5 6.5H8M6.3 6.5L8.6 14.8M8.6 14.8H13.2M8 10.8L15.4 8M15.4 8L16.6 4.3H19M8.6 14.8L6 20.5M16.8 18.4L18 20.5" stroke-width="1.8"/><circle cx="8.6" cy="14.8" r="1.3" fill="currentColor" fill-opacity="0.3" stroke-width="1.5"/>',
+  bell: '<path d="M18 10C18 6.69 15.31 4 12 4C8.69 4 6 6.69 6 10C6 15.5 3.8 17 3.8 17H20.2C20.2 17 18 15.5 18 10Z" fill="currentColor" fill-opacity="0.16" stroke-width="1.8"/><path d="M12 2.5V4M10 19.5C10.5 20.4 11.2 21 12 21C12.8 21 13.5 20.4 14 19.5" stroke-width="1.8"/>',
+  heart: '<path d="M12 20.5C12 20.5 3.8 15.3 3.8 9.3C3.8 6.4 6 4.2 8.8 4.2C10.3 4.2 11.4 4.9 12 5.9C12.6 4.9 13.7 4.2 15.2 4.2C18 4.2 20.2 6.4 20.2 9.3C20.2 15.3 12 20.5 12 20.5Z" fill="currentColor" fill-opacity="0.16" stroke-width="1.8"/><path d="M2 12H7.5L9.2 9L11.6 15L13.6 10.5L14.8 12H22" stroke-width="1.8"/>',
+  watt: '<path d="M5.3 17.8A8.5 8.5 0 1 1 18.7 17.8" fill="currentColor" fill-opacity="0.14" stroke-width="1.8"/><path d="M12 5V6.5M6.6 7.2L7.6 8.2M17.4 7.2L16.4 8.2M4.5 12H6M18 12H19.5" stroke-width="1.6"/><path d="M12 12.5L15.2 8.8" stroke-width="1.9"/><circle cx="12" cy="12.5" r="1.5" fill="currentColor" fill-opacity="0.3" stroke-width="1.5"/><path d="M12.7 15.4L10.9 18.2H13.1L11.3 21" stroke-width="1.6"/>',
+  target: '<circle cx="11" cy="13" r="8.3" fill="currentColor" fill-opacity="0.12" stroke-width="1.8"/><circle cx="11" cy="13" r="4.8" fill="currentColor" fill-opacity="0.14" stroke-width="1.8"/><circle cx="11" cy="13" r="1.6" fill="currentColor" stroke="none"/><path d="M11 13L19.5 4.5" stroke-width="1.8"/><path d="M17.3 2.6V4.8L19.5 4.5L21.7 4.2V6.6" stroke-width="1.6"/>',
+  up: '<path d="M4 3.5V20H20.5" stroke-width="1.8"/><path d="M6.5 17L10.2 12.6L13.2 15L19 8.5V18H6.5Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M6.5 17L10.2 12.6L13.2 15L19 8.5" stroke-width="1.9"/><path d="M15.5 8.3H19.2V12" stroke-width="1.9"/>',
+  vol: '<rect x="3.2" y="15.6" width="5" height="2.3" rx="1.15" fill="currentColor" fill-opacity="0.2" stroke-width="1.5"/><rect x="3.2" y="18.2" width="5" height="2.3" rx="1.15" fill="currentColor" fill-opacity="0.2" stroke-width="1.5"/><rect x="9.5" y="13" width="5" height="2.3" rx="1.15" fill="currentColor" fill-opacity="0.2" stroke-width="1.5"/><rect x="9.5" y="15.6" width="5" height="2.3" rx="1.15" fill="currentColor" fill-opacity="0.2" stroke-width="1.5"/><rect x="9.5" y="18.2" width="5" height="2.3" rx="1.15" fill="currentColor" fill-opacity="0.2" stroke-width="1.5"/><rect x="15.8" y="10.4" width="5" height="2.3" rx="1.15" fill="currentColor" fill-opacity="0.2" stroke-width="1.5"/><rect x="15.8" y="13" width="5" height="2.3" rx="1.15" fill="currentColor" fill-opacity="0.2" stroke-width="1.5"/><rect x="15.8" y="15.6" width="5" height="2.3" rx="1.15" fill="currentColor" fill-opacity="0.2" stroke-width="1.5"/><rect x="15.8" y="18.2" width="5" height="2.3" rx="1.15" fill="currentColor" fill-opacity="0.2" stroke-width="1.5"/><path d="M3.5 10.5L8.5 6.5L11.5 8.5L18 3.3" stroke-width="1.8"/><path d="M15 3.3H18.2V6.5" stroke-width="1.8"/>',
+  trophy: '<path d="M7 3.8H17V9.5C17 12.3 14.8 14.5 12 14.5C9.2 14.5 7 12.3 7 9.5V3.8Z" fill="currentColor" fill-opacity="0.18" stroke-width="1.8"/><path d="M7 5.8H4.5V8C4.5 9.8 5.7 11 7.4 11.2M17 5.8H19.5V8C19.5 9.8 18.3 11 16.6 11.2" stroke-width="1.6"/><path d="M12 6.4L12.75 7.9L14.4 8.1L13.2 9.2L13.5 10.9L12 10.1L10.5 10.9L10.8 9.2L9.6 8.1L11.25 7.9Z" fill="currentColor" fill-opacity="0.35" stroke-width="1.2"/><path d="M12 14.5V17.8" stroke-width="1.8"/><rect x="8.3" y="17.8" width="7.4" height="2.8" rx="0.8" fill="currentColor" fill-opacity="0.2" stroke-width="1.6"/>',
+  flame: '<path d="M12 2.8C12 2.8 18 7.5 18 13.5C18 17.1 15.3 20.5 12 20.5C8.7 20.5 6 17.1 6 13.5C6 11.4 6.8 9.6 8 8.3C8 8.3 8 10.4 9.7 11C9.7 11 9.3 6.5 12 2.8Z" fill="currentColor" fill-opacity="0.16" stroke-width="1.8"/><path d="M12 20.5C10.2 20.5 9 19.1 9 17.4C9 15.5 10.4 14.4 11.2 12.6C12.2 13.6 12.6 14.5 12.6 15.5C13.1 15.1 13.5 14.4 13.6 13.8C14.6 14.8 15 15.9 15 17.4C15 19.1 13.8 20.5 12 20.5Z" fill="currentColor" fill-opacity="0.32" stroke-width="1.5"/>',
+  fixtime: '<circle cx="10.5" cy="10.5" r="7.5" fill="currentColor" fill-opacity="0.14" stroke-width="1.8"/><path d="M10.5 6.2V10.6L13.3 12.4" stroke-width="1.8"/><path d="M10.5 3.6V4.4M17.4 10.5H16.6M3.6 10.5H4.4M10.5 17.4V16.6" stroke-width="1.4"/><path d="M14 21.2L14.7 18.4L19.4 13.7C20 13.1 20.9 13.1 21.4 13.7C22 14.3 22 15.1 21.4 15.7L16.8 20.4L14 21.2Z" fill="currentColor" fill-opacity="0.25" stroke-width="1.6"/>',
+  share: '<path d="M8.8 9.5H7C5.9 9.5 5 10.4 5 11.5V19C5 20.1 5.9 21 7 21H17C18.1 21 19 20.1 19 19V11.5C19 10.4 18.1 9.5 17 9.5H15.2" fill="currentColor" fill-opacity="0.14" stroke-width="1.8"/><path d="M12 14V3M8.5 6.5L12 3L15.5 6.5" stroke-width="1.9"/><path d="M8.8 17.5H15.2" stroke-width="1.6"/>',
+  caliper: '<path d="M4.5 19.5L16 4.5L19.5 9Z" fill="currentColor" fill-opacity="0.14" stroke="none"/><path d="M4.5 19.5L16 4.5M4.5 19.5L19.5 9" stroke-width="1.9"/><path d="M16 4.5L18.8 3.4M19.5 9L21.2 6.8" stroke-width="1.9"/><path d="M9.6 12.8C11.4 12.6 12.9 13.5 13.6 15.2" stroke-width="1.5"/><path d="M10.9 11.2L11.5 12.6M12.8 12.3L13 13.5" stroke-width="1.3"/><circle cx="4.5" cy="19.5" r="1.7" fill="currentColor" fill-opacity="0.3" stroke-width="1.6"/>',
+  ruler: '<circle cx="8.2" cy="11" r="5.5" fill="currentColor" fill-opacity="0.16" stroke-width="1.8"/><circle cx="8.2" cy="11" r="2" fill="currentColor" fill-opacity="0.2" stroke-width="1.6"/><path d="M8.2 16.5H20.5V12H13.7" fill="currentColor" fill-opacity="0.12" stroke-width="1.8"/><path d="M15 16.5V15M17 16.5V15.5M19 16.5V15" stroke-width="1.4"/>',
+  warn: '<path d="M12 3.8L21 19.5H3L12 3.8Z" fill="currentColor" fill-opacity="0.16" stroke-width="1.8"/><path d="M12 9.8V14" stroke-width="2"/><circle cx="12" cy="16.8" r="1.1" fill="currentColor" stroke="none"/>',
+  steth: '<path d="M5.5 3.5H7M13 3.5H14.5" stroke-width="1.9"/><path d="M6.2 3.5V8.5C6.2 10.7 8 12.5 10.2 12.5C12.4 12.5 14.2 10.7 14.2 8.5V3.5" stroke-width="1.8"/><path d="M10.2 12.5V15.2C10.2 17.9 12.4 20.1 15.1 20.1C17.8 20.1 19.5 18.1 19.5 15.6V13.8" stroke-width="1.8"/><circle cx="19.5" cy="11.6" r="2.2" fill="currentColor" fill-opacity="0.22" stroke-width="1.8"/>'
 });
 S.coach = { plan: null, msgs: [], busy: null, err: null, tables: null, promptDefault: null, promptLoading: false, ping: null };
 try { const c = JSON.parse(localStorage.getItem(CPK) || 'null'); if (c) { S.coach.plan = c.plan || null; S.coach.msgs = c.msgs || []; } } catch (e) {}
