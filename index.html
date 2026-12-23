@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0D0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4968,7 +4968,7 @@ body{touch-action:pan-y pinch-zoom}
 .hd-leg2{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--text-secondary)}
 .hd-leg2 i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-inline-end:5px;vertical-align:middle}
 .hd-leg2 i.d{background:var(--text-secondary)}.hd-leg2 i.f{background:repeating-linear-gradient(135deg,var(--text-secondary) 0 3px,transparent 3px 6px)}
-.gh{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px dashed var(--text-muted);margin-inline-end:5px;vertical-align:middle}
+.gh-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px dashed var(--text-muted);margin-inline-end:5px;vertical-align:middle}
 .ar-h{display:flex;flex-direction:column;gap:10px}
 .ar-big{display:flex;align-items:baseline;gap:10px}.ar-big b{font-size:44px;font-weight:900;color:var(--mc)}.ar-big span{color:var(--text-secondary);font-size:14px}
 .ar-bar{display:flex;height:12px;border-radius:6px;background:var(--u-tile);overflow:hidden}.ar-bar i{background:var(--mc)}.ar-bar u{background:repeating-linear-gradient(135deg,var(--mc) 0 3px,transparent 3px 6px);opacity:.6}
@@ -4985,7 +4985,7 @@ body{touch-action:pan-y pinch-zoom}
 .bm-c span{font-size:11px;font-weight:700;color:var(--text-secondary)}.bm-c b{font-size:13px;font-weight:900;color:#fff}
 .bm-c.ok{box-shadow:inset 0 0 0 1.5px var(--c-ok)}.bm-c.ok b{color:var(--c-ok)}
 .bm-c.low{box-shadow:inset 0 0 0 1.5px var(--c-warn)}.bm-c.low b{color:var(--c-warn)}
-.splv .gh,.hp-leg .gh{width:10px!important;height:10px!important;flex:none!important;background:none!important}
+.splv .gh-dot,.hp-leg .gh-dot{width:10px!important;height:10px!important;flex:none!important;background:none!important}
 
 /* ===== 17.4: עמידה ביעדים בדף הבית ===== */
 .hd-go{display:block;text-decoration:none;color:inherit}
@@ -5036,6 +5036,18 @@ body{touch-action:pan-y pinch-zoom}
 .mr-ic svg{width:24px!important;height:24px!important;margin:0!important}
 .rt-h svg{width:18px!important;height:18px!important}
 .btn svg{flex:none}
+
+/* ===== 17.8 ===== */
+.rp-ask{background:var(--accent-strength-dim,rgba(34,197,94,.14))!important;color:var(--c-ok)!important;box-shadow:inset 0 0 0 1px rgba(34,197,94,.35)!important;background-image:none!important}
+.rp-ask svg{width:22px;height:22px}
+.wn-c.pr .wn-n{font-size:15px!important}
+.c10-new-left{direction:rtl!important}
+.c10-r{display:grid!important;place-items:center!important}.c10-r svg{width:15px!important;height:15px!important;margin:0!important}
+.c10-s.off{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--u-line,#2a2f2c)!important;border:0!important}
+/* כותרות עם אייקון: מיושרות לימין, האייקון ממורכז לגובה הטקסט */
+.rt-h{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;font-size:14px!important;line-height:18px!important;text-align:right}
+.rt-h svg{width:17px!important;height:17px!important;flex:none;display:block}
+.rt-v,.rt-f{text-align:right;justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -5092,7 +5104,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '17.7';
+const APP_VERSION = '17.8';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
@@ -6736,7 +6748,7 @@ function spinBars(t, mk) {
   if (!pts.length) return { svg: '', legend: '' };
   const avg = pts.reduce((a, p) => a + p.v, 0) / pts.length;
   return { svg: tsChart(pts, { from: first, to: t, area: true, c: 'var(--accent-cardio)', target: mk.k === 'w' ? spinTarget(t).w : null, ghost: gh, fmt: v => fmtD(v, mk.dec), label: `${mk.l} ב־14 הימים האחרונים` }),
-    legend: `<div class="splv"><span>ממוצע בימי ספינינג <b class="num">${fmtD(avg, mk.dec)}</b></span>${mk.k === 'w' ? '<span>הקו המקווקו: היעד</span>' : ''}${gh.length ? '<span><i class="gh"></i>יום שחרור או חופש, לא בממוצע</span>' : ''}</div>` };
+    legend: `<div class="splv"><span>ממוצע בימי ספינינג <b class="num">${fmtD(avg, mk.dec)}</b></span>${mk.k === 'w' ? '<span>הקו המקווקו: היעד</span>' : ''}${gh.length ? '<span><i class="gh-dot"></i>יום שחרור או חופש, לא בממוצע</span>' : ''}</div>` };
 }
 function spinBarsOld(t, mk) {
   const n = 14, first = addDays(t, -(n - 1)), W = 340, H = 196, L = 6, R = 6, TOP = 30, BOT = 34, ph = H - TOP - BOT;
@@ -7197,13 +7209,7 @@ function vReport() {
   const wt = weightTrend(), rt = rateTxt(wt ? wt.rate : null), pt = protTarget(), pl = days.map(protOn).filter(v => v != null);
   const pAvg = pl.length ? Math.round(pl.reduce((a, b) => a + b, 0) / pl.length) : null, pHit = pt ? pl.filter(v => v >= pt).length : 0;
   loadHealth();
-  /* סטים לאזור: פס ישיר בצהוב, עקיף בצהוב שקוף, וקו יעד */
-  const F = fracCounts(ws, we), T = weekAreaPlan(ws); void days;
-  const ar = AREAS.filter(a => F[a.k].d || F[a.k].f || T[a.k]), mx = Math.max(1, ...ar.map(a => Math.max(T[a.k], F[a.k].d + F[a.k].f)));
-  h += `<span id="j-area" class="janc"></span>`;
-  if (ar.length) h += `<div class="section-title"><span>סטים לאזור</span><small>${cur ? 'השבוע עד היום' : 'השבוע שעבר'}, <span class="ltr">${shortDate(ws)}–${shortDate(we)}</span></small></div><section class="card rbars">${ar.map(a => { const d = F[a.k].d, f = F[a.k].f, tg = T[a.k], met = tg && d >= tg;
-    return `<div class="rb${met ? ' ok' : ''}"><span class="rb-n">${a.n}</span><span class="rb-t"><i class="d" style="width:${(d / mx * 100).toFixed(1)}%"></i><i class="f" style="width:${(f / mx * 100).toFixed(1)}%"></i>${tg ? `<i class="tg" style="inset-inline-start:${(tg / mx * 100).toFixed(1)}%"></i>` : ''}</span><span class="rb-v"><b class="ltr num">${d}${tg ? `/${tg}` : ''}</b>${f ? `<small class="rb-f" aria-label="ועוד ${fmtW(f)} סטים עקיפים"><span class="ltr num">+${fmtW(f)}</span> עקיף</small>` : ''}</span></div>`; }).join('')}
-    <div class="rb-leg"><span><i class="d"></i>ישיר</span><span><i class="f"></i>עקיף, חצי סט</span><span><i class="tg"></i>יעד שבועי</span></div><p class="sub sm" style="margin:8px 2px 0">יעד שבועי: סכום המינימום של כל ימי האימון בשבוע, לפי התבניות. אותו יעד מוצג בבית.</p></section>`;
+  void days;
   /* כוח משוער */
   const ms = S.machines.filter(m => !m.archived);
   const up = ms.map(m => { const sr = e1RawSeries(m.id, we), wk = sr.filter(x => x.d >= ws), before = sr.filter(x => x.d < ws && x.d >= addDays(ws, -42));
@@ -7214,7 +7220,7 @@ function vReport() {
     ${stl.length ? `<div class="stk"><div class="stk-h">${svg(I.swap, 15, 2.4)}<span>בלי שיפור ב־3 האימונים האחרונים</span></div>${stl.map(m => stuckRow(m)).join('')}<p class="sub sm" style="margin:6px 2px 0">לא שברת את השיא שלך במכשיר: לא עוד חזרות ולא משקל כבד יותר. היעד לינואר עדיין בתוקף, וזה סימן שצריך לשנות משהו כדי להגיע אליו.</p></div>` : ''}</section>`;
   h += `<span id="j-cons" class="janc"></span>` + dashHeat();
   h += `<a class="card more-link" href="#/insights" style="margin-top:14px"><span class="grow"><b>התקדמות ומגמות</b><small>כוח משוער לפי תרגיל, נפח, ספינינג ודופק</small></span>${svg(I.fwd, 22, 2.4)}</a>`;
-  if (coachOn()) h += `<button type="button" class="btn btn-big btn-block btn-ai" style="margin-top:18px" data-a="reportAsk">${svg(I.chat, 22, 2.2)}מה לשנות בשבוע הבא?</button><div class="sub sm" style="text-align:center;margin-top:8px">המאמן מקבל את הדוח ומציע שינוי אחד או שניים</div>`;
+  if (coachOn()) h += `<button type="button" class="btn btn-big btn-block rp-ask" style="margin-top:18px" data-a="reportAsk">${svg(I.spark, 22, 2)}מה לשנות בשבוע הבא?</button><div class="sub sm" style="text-align:center;margin-top:8px">המאמן מקבל את הדוח ומציע שינוי אחד או שניים</div>`;
   return h + nav('data');
 }
 function dashBody(onBody) {
@@ -7528,8 +7534,8 @@ function homeWins(t, ws) {
   if (st >= 2) W.push({ ic: 'flame', k: 'st', t: `${st} שבועות ברצף`, s: '4 אימונים ומעלה בכל שבוע' });
   if (!W.length) return '';
   /* 15.5: שורה אחת שנגללת לצדדים. כרטיס פשוט לכל ניצחון: אייקון, כותרת, ערך */
-  return `<section class="wn"><div class="wn-h"><b>ניצחונות השבוע</b><small>7 ימים</small></div>
-    <div class="wn-s" data-dots="1">${W.map(w => `<div class="wn-c ${w.k}"><b class="wn-t">${w.t}</b><span class="wn-n">${w.s}</span>${w.v ? `<span class="wn-v"><b dir="ltr" class="num">${w.v}</b>${w.g ? `<i class="num">${w.g}</i>` : ''}</span>` : ''}</div>`).join('')}</div>${W.length > 1 ? `<div class="wn-dots" aria-hidden="true">${W.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</section>`;
+  return `<section class="wn"><div class="wn-h"><b>${W.every(w => w.k === 'pr') ? 'שיאים חדשים' : 'ניצחונות השבוע'}</b><small>7 ימים</small></div>
+    <div class="wn-s" data-dots="1">${W.map(w => `<div class="wn-c ${w.k}">${w.k === 'pr' ? '' : `<b class="wn-t">${w.t}</b>`}<span class="wn-n">${w.s}</span>${w.v ? `<span class="wn-v"><b dir="ltr" class="num">${w.v}</b>${w.g ? `<i class="num">${w.g}</i>` : ''}</span>` : ''}</div>`).join('')}</div>${W.length > 1 ? `<div class="wn-dots" aria-hidden="true">${W.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</section>`;
 }
 function homeVol(t, ws) {
   const md = S.hdVol === 'a' ? 'a' : 't', fmt = v => v >= 1000 ? (v / 1000).toFixed(1) + 't' : String(Math.round(v));
@@ -7632,7 +7638,7 @@ function homeDash() {
   const rr = rideOnT(t, false), run = S.rideRun && S.rideRun.date === t && !S.rideRun.end && S.rideRun.type !== 'e';
   const rideRow = `<a class="hd-ride${rr ? ' ok' : ''}" href="#/ride/${t}"><span class="hd-ri">${svg(I.bike, 18, 2.4)}</span><span class="grow"><b>${run ? 'רכיבה פעילה' : rr ? 'היום נרשם' : spinOn(t) ? 'היום עוד לא רכבת' : 'היום אין ספינינג בתוכנית'}</b><small>${rr ? `${rr.avg_watts ? `<span class="ltr num">${Math.round(rr.avg_watts)}W</span> · ` : ''}<span class="ltr">${fmtDur(rr.duration_sec || 0)}</span>` : `יעד: ${sp.min} דקות ב־<span class="ltr num">${sp.w}W</span>`}</small></span><span class="hd-rb">${run ? 'לרכיבה' : rr ? 'עריכה' : 'דיווח'}</span></a>`;
   const ellH = ellCard('home');
-  h += `<section class="card hd-c hd-cardio"><a class="hd-ch hd-lk" href="#/report"><b>ספינינג</b><span class="hd-tag">יעד <span class="ltr num">${sp.w}W</span></span></a>${rideRow}<div class="hd-lk hd-spc" aria-label="מגמת וואט, 30 יום">${rs.length >= 2 ? tsChart(rs.map(r => ({ d: r.ride_date, v: Number(r.avg_watts) })), { from: from30, target: sp.w, c: 'var(--accent-cardio)', grad: true, glow: true, tips: rs.map(r => `${hrDayLbl(r.ride_date)}: ${Math.round(r.avg_watts)} וואט, ${fmtDur(r.duration_sec || 0)} דקות`), fmt: v => Math.round(v), minPad: 4, ghost: rsOff.map(r => ({ d: r.ride_date, v: Number(r.avg_watts) })), label: 'וואט ממוצע ברכיבות, 30 יום' }) : '<div class="prg-e">אחרי שתי רכיבות עם וואט יופיע כאן הגרף.</div>'}</div>${rsOff.length ? `<div class="hp-leg"><span><i class="ln" style="background:var(--accent-cardio)"></i>ימי ספינינג מתוכננים</span><span><i class="gh"></i>רכיבה ביום שחרור או חופש, לא בממוצע</span></div>` : ''}<div class="ts-tip" aria-live="polite">נגיעה בנקודה מציגה את הרכיבה</div></section>` + ellCompact(); void ellH;
+  h += `<section class="card hd-c hd-cardio"><a class="hd-ch hd-lk" href="#/report"><b>ספינינג</b><span class="hd-tag">יעד <span class="ltr num">${sp.w}W</span></span></a>${rideRow}<div class="hd-lk hd-spc" aria-label="מגמת וואט, 30 יום">${rs.length >= 2 ? tsChart(rs.map(r => ({ d: r.ride_date, v: Number(r.avg_watts) })), { from: from30, target: sp.w, c: 'var(--accent-cardio)', grad: true, glow: true, tips: rs.map(r => `${hrDayLbl(r.ride_date)}: ${Math.round(r.avg_watts)} וואט, ${fmtDur(r.duration_sec || 0)} דקות`), fmt: v => Math.round(v), minPad: 4, ghost: rsOff.map(r => ({ d: r.ride_date, v: Number(r.avg_watts) })), label: 'וואט ממוצע ברכיבות, 30 יום' }) : '<div class="prg-e">אחרי שתי רכיבות עם וואט יופיע כאן הגרף.</div>'}</div>${rsOff.length ? `<div class="hp-leg"><span><i class="ln" style="background:var(--accent-cardio)"></i>ימי ספינינג מתוכננים</span><span><i class="gh-dot"></i>רכיבה ביום שחרור או חופש, לא בממוצע</span></div>` : ''}<div class="ts-tip" aria-live="polite">נגיעה בנקודה מציגה את הרכיבה</div></section>` + ellCompact(); void ellH;
   /* סטים לפי שריר + עקביות */
   const tgt = weekAreaPlan(ws), cnt = {}, WD = weekAreaDone(ws, t); AREAS.forEach(a => { if (WD[a.k].v) cnt[a.k] = WD[a.k].v; });
   const ars = AREAS.filter(a => tgt[a.k] || cnt[a.k]).sort((a, b) => (tgt[b.k] || 0) - (tgt[a.k] || 0));
@@ -7858,18 +7864,19 @@ function dashHeat() {
   let sD = 0, sP = 0, rD = 0, rP = 0;
   const col = days.map(d => {
     const n = setsOn(d).length, r = rideOn(d), pl = !!templateFor(d), sp = spinOn(d), isT = d === t, on = !f0 || d >= f0;
-    if (n) sD++; if ((pl && on && !(isT && !n)) || n) sP++;
-    if (r) rD++; if ((sp && on && !(isT && !r)) || r) rP++;
-    const sc = n ? 'ok' : pl && on ? (isT ? 'due' : 'miss') : 'off';
-    const rc = r ? 'on' : sp && on ? (isT ? 'due' : 'miss') : 'off';
-    const pd = parseYmd(d), lab = `${fmtDate(d)}: ${n ? `${n} סטים` : pl ? (isT ? 'כוח מתוכנן' : 'כוח פוספס') : 'בלי כוח'}, ${r ? 'רכיבה' : sp ? (isT ? 'ספינינג מתוכנן' : 'ספינינג פוספס') : 'בלי ספינינג'}`;
+    /* 17.8: יום עבר בלי אימון רשום הוא יום חופש, לא פספוס, ולא נספר כמתוכנן */
+    if (n) sD++; if (n || (isT && pl && on)) sP++;
+    if (r) rD++; if (r || (isT && sp && on)) rP++;
+    const sc = n ? 'ok' : pl && on && isT ? 'due' : 'off';
+    const rc = r ? 'on' : sp && on && isT ? 'due' : 'off';
+    const pd = parseYmd(d), lab = `${fmtDate(d)}: ${n ? `${n} סטים` : pl && isT ? 'כוח מתוכנן' : 'יום חופש'}, ${r ? 'רכיבה' : sp ? (isT ? 'ספינינג מתוכנן' : 'ספינינג פוספס') : 'בלי ספינינג'}`;
     return `<a class="c10-d${isT ? ' td' : ''}" href="#/history/${d}" aria-label="${lab}"><span class="c10-l">${DAY_LETTERS[pd.getDay()]}</span><span class="c10-n num">${pd.getDate()}</span><span class="c10-s ${sc}">${n ? `<b class="num">${n}</b>` : ''}</span><span class="c10-r ${rc}">${r || sp ? svg(I.bike, 13, 2.6) : ''}</span></a>`;
   }).join('');
   const pc = sP + rP ? Math.round((sD + rD) / (sP + rP) * 100) : null;
   return `<div class="section-title"><span>עקביות</span><small>10 ימים אחרונים</small></div><section class="card c10" aria-label="עקביות ב־10 הימים האחרונים">
     <div class="c10-sum"><div><b class="num ltr">${sD}/${sP}</b><span>אימוני כוח</span></div><div><b class="num ltr">${rD}/${rP}</b><span>רכיבות</span></div><div><b class="num">${pc == null ? '-' : pc + '%'}</b><span>מהתוכנית</span></div></div>
-    <div class="c10-g">${col}</div>
-    <div class="c10-leg"><span><i class="c10-s ok"></i>כוח, מספר הסטים</span><span><i class="c10-r on">${svg(I.bike, 10, 2.6)}</i>ספינינג</span><span><i class="c10-s miss"></i>פוספס</span><span><i class="c10-s off"></i>לא מתוכנן</span></div></section>`;
+    <div class="c10-g c10-new-left">${col}</div>
+    <div class="c10-leg"><span><i class="c10-s ok"></i>כוח, מספר הסטים</span><span><i class="c10-r on">${svg(I.bike, 10, 2.6)}</i>ספינינג</span><span><i class="c10-s off"></i>יום חופש</span></div></section>`;
 }
 function dashAreas() {
   const t = today(), ws = weekStartOf(t), days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)), mm = Object.fromEntries(S.machines.map(m => [m.id, m]));
@@ -13177,6 +13184,11 @@ document.addEventListener('input', e => {
   if (t.dataset.bm) { updBmDelta(t); if (SF_KEYS.includes(t.dataset.bm)) updBfPreview(); }
 });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'msq') filterMachines(e.target.value); });
+/* 17.8: צביטה מגדילה, ובשחרור המסך חוזר לגודל הרגיל */
+(() => { const vm = document.querySelector('meta[name=viewport]'), base = 'width=device-width, initial-scale=1, viewport-fit=cover'; let t0 = 0;
+  document.addEventListener('touchend', e => { if (e.touches.length) return; const vv = window.visualViewport; if (!vv || vv.scale <= 1.01) return;
+    clearTimeout(t0); t0 = setTimeout(() => { vm.setAttribute('content', base + ', maximum-scale=1'); setTimeout(() => { vm.setAttribute('content', base); window.scrollTo(window.scrollX, window.scrollY); }, 350); }, 80); }, { passive: true });
+})();
 document.addEventListener('scroll', e => { const el = e.target; if (!el || !el.dataset || !el.dataset.dots) return; const cs = [...el.children]; if (!cs.length) return;
   const w = cs[0].getBoundingClientRect().width + 8, i = Math.min(cs.length - 1, Math.round(Math.abs(el.scrollLeft) / w)), d = el.parentElement.querySelector('.wn-dots'); if (d) [...d.children].forEach((x, k) => x.classList.toggle('on', k === i)); }, true);
 /* 17.0: גרירה על גרף: קו, נקודה ותווית צפה, ורטט קל במעבר בין נקודות */
