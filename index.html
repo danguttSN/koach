@@ -5048,6 +5048,8 @@ body{touch-action:pan-y pinch-zoom}
 .rt-h{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;font-size:14px!important;line-height:18px!important;text-align:right}
 .rt-h svg{width:17px!important;height:17px!important;flex:none;display:block}
 .rt-v,.rt-f{text-align:right;justify-content:flex-start}
+/* 17.9: התוכן בכרטיסי ספינינג ודופק נמתח לרוחב, וכך הכל מיושר לימין */
+.rt-c{align-items:stretch!important;text-align:right}.rt-h,.rt-v,.rt-f{width:100%;justify-content:flex-start!important}
 </style>
 </head>
 <body>
@@ -5104,7 +5106,7 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
-const APP_VERSION = '17.8';
+const APP_VERSION = '17.9';
 const BUCKET = 'machine-photos';
 
 /* ---------- יומן תקלות ---------- */
